@@ -332,6 +332,11 @@
               <td><span class="kind write" data-i18n="mcpWrite"></span></td>
               <td data-i18n="mcpReport"></td>
             </tr>
+            <tr>
+              <td><code>list_results</code></td>
+              <td><span class="kind read" data-i18n="mcpReadKey"></span></td>
+              <td data-i18n="mcpResults"></td>
+            </tr>
           </tbody>
         </table>
         <pre><code>claude mcp add --transport http last-blackhole https://c0mpiled-kfc.taikid16.workers.dev/api/mcp</code></pre>
@@ -404,17 +409,21 @@
           footer: "2026-12-05 時点",
           mcpTitle: "MCP で Last Blackhole を参照・操作する",
           mcpBody:
-            "coding agent に URL を 1 つ足すと、agent が Last Blackhole の決定と根拠を読み、実装の結果を書き戻せる。読み取りはキーなしで、書き込みはワークスペースごとの API キーで行う。",
+            "coding agent に URL を 1 つ足すと、agent が Last Blackhole の決定と根拠を読み、実装の結果を書き戻せる。決定と根拠の読み取りはキーなしで、結果の書き込みと読み返しはワークスペースごとの API キーで行う。",
           mcpTool: "ツール",
           mcpKind: "種類",
           mcpWhat: "できること",
           mcpRead: "参照",
           mcpWrite: "操作(API キー)",
+          mcpReadKey: "参照(API キー)",
           mcpList: "合意した決定の一覧を返す。「作らない」と決めた施策は含まない",
           mcpGet:
-            "決定 1 件をプロンプトの形で返す。結論と理由、変える行動、根拠の引用、測り方、任せ方の段階と予算の上限が入る",
-          mcpSearch: "根拠になった声を探す。実装の途中で、本当にそう言っているかを確かめる",
+            "決定 1 件をプロンプトの形で返す。結論と理由、変える行動、根拠の引用、測り方、任せ方の段階と予算の上限が入る。結論と測り方(イベント名・閾値・判定日)は値でも返す",
+          mcpSearch:
+            "根拠になった声を探す。決定の ID だけを渡すと、その根拠の声をすべて返す。実装の途中で、本当にそう言っているかを確かめる",
           mcpReport: "PR の URL、検証の証拠、計測値、費用を、決定に付けて返す。Ledger に残る",
+          mcpResults:
+            "自分のワークスペースが返した結果を新しい順に読み返す。再開したセッションが、同じ結果を二重に返さずに済む",
           mcpDocs: "MCP の登録と認証の手順(Developer Docs)→",
         },
         en: {
@@ -444,19 +453,22 @@
           footer: "As of 2026-12-05",
           mcpTitle: "Read and operate Last Blackhole over MCP",
           mcpBody:
-            "Add one URL to a coding agent, and the agent can read Last Blackhole's decisions and evidence and write its results back. Reads need no key; writes use a per-workspace API key.",
+            "Add one URL to a coding agent, and the agent can read Last Blackhole's decisions and evidence and write its results back. Reading decisions and evidence needs no key; writing and reading back results uses a per-workspace API key.",
           mcpTool: "Tool",
           mcpKind: "Kind",
           mcpWhat: "What it does",
           mcpRead: "Read",
           mcpWrite: "Write (API key)",
+          mcpReadKey: "Read (API key)",
           mcpList: 'Lists agreed decisions. Initiatives decided as "don\'t build" are left out',
           mcpGet:
-            "Returns one decision as a prompt: conclusion and reasons, the behavior to change, quoted evidence, the metric, autonomy level and budget cap",
+            "Returns one decision as a prompt: conclusion and reasons, the behavior to change, quoted evidence, the metric, autonomy level and budget cap. The conclusion and the measurement (event, threshold, judging date) also come back as values",
           mcpSearch:
-            "Searches the feedback behind a decision, to check mid-implementation that people really said it",
+            "Searches the feedback behind a decision; pass only a decision ID to get all of its evidence. Checks mid-implementation that people really said it",
           mcpReport:
             "Returns PR URLs, verification evidence, metrics and cost, attached to the decision and kept in the Ledger",
+          mcpResults:
+            "Reads back the results your workspace returned, newest first, so a resumed session does not report the same result twice",
           mcpDocs: "How to register the MCP server and authenticate (Developer Docs) →",
         },
       };
@@ -510,8 +522,9 @@
           w: 240,
           s: "done",
           icons: ["lastblackhole"],
-          ja: ["Signals", "届いた声と RICE の順位"],
-          en: ["Signals", "feedback ranked by RICE"],
+          h: 74,
+          ja: ["Signals", "商談・問い合わせ・アンケートなど", "6 種類の声と RICE の順位"],
+          en: ["Signals", "deals, inquiries, surveys, ...", "6 kinds of feedback, ranked by RICE"],
         },
         branches: {
           x: 40,
@@ -557,8 +570,8 @@
           h: 74,
           s: "done",
           icons: ["lastblackhole"],
-          ja: ["Org Ontology", "顧客の業務とプロダクトを", "オブジェクトと関係で分析"],
-          en: ["Org Ontology", "customer work and the product", "as objects and relations"],
+          ja: ["Org Ontology", "顧客の業務・担当者・プロダクトを", "オブジェクトと関係で分析"],
+          en: ["Org Ontology", "customer work, specialists, product", "as objects and relations"],
         },
         world: {
           x: 300,
@@ -567,10 +580,10 @@
           h: 74,
           s: "done",
           icons: ["lastblackhole"],
-          ja: ["World Ontology", "先行サービスのモデルを", "出典つきで比較(Model atlas)"],
+          ja: ["World Ontology", "競合など 7 テーマ 22 モデルを", "出典つきで比較(Model atlas)"],
           en: [
             "World Ontology",
-            "compare incumbents' models",
+            "22 models in 7 themes, incl. rivals,",
             "with official sources (Model atlas)",
           ],
         },
@@ -596,18 +609,20 @@
           x: 375,
           y: 400,
           w: 250,
-          h: 90,
+          h: 106,
           s: "done",
           icons: ["modelcontextprotocol"],
           ja: [
             "MCP サーバー",
             "参照: list_decisions・get_decision・",
-            "search_signals / 操作: report_result",
+            "search_signals・list_results",
+            "操作: report_result",
           ],
           en: [
             "MCP server",
             "read: list_decisions, get_decision,",
-            "search_signals / write: report_result",
+            "search_signals, list_results",
+            "write: report_result",
           ],
         },
         agent: {
