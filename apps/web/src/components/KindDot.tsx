@@ -7,6 +7,7 @@ const kindColor: Record<Signal["kind"], string> = {
   inquiry: "var(--entity-5)",
   usage: "var(--entity-3)",
   competitor: "var(--entity-2)",
+  survey: "var(--entity-6)",
 };
 
 // Decorative: the kind is always written next to it.

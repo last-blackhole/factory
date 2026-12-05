@@ -59,6 +59,7 @@ const words: Record<Locale, Words> = {
       inquiry: "問い合わせ",
       usage: "利用データ",
       competitor: "競合の動き",
+      survey: "アンケート",
     },
     conclusions: conclusionLabels,
     approaches: approachLabels,
@@ -97,6 +98,7 @@ const words: Record<Locale, Words> = {
       inquiry: "inquiry",
       usage: "usage data",
       competitor: "competitor move",
+      survey: "survey",
     },
     conclusions: {
       build: "Build",

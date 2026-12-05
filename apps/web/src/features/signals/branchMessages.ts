@@ -9,6 +9,7 @@ export const branchMessages = defineMessages({
     signal: "選んだ声",
     sampleNote: "分岐とプロトタイプは、すべて作り物の見本データです。",
     history: "経過",
+    historyShipped: "担当者のテーブルと一覧を出荷",
     historyProposed: "Blackhole が 3 つの分岐を提案",
     historyStruck: "C を取り消し · 転送と重複",
     historyBuilt: "A と B の UI を生成",
@@ -18,7 +19,7 @@ export const branchMessages = defineMessages({
       ({
         a: "答えを通話ごとに 1 対多でつなぐ",
         b: "通話に答えの項目を足す",
-        c: "担当者のテーブルを足す",
+        c: "最初に作った担当者のテーブルを使う",
       })[id] ?? "",
     rice: (score: number) => `RICE ${score}`,
     uiReady: "UI あり",
@@ -26,7 +27,7 @@ export const branchMessages = defineMessages({
     prototype: "プロトタイプ",
     prototypeOf: (letter: string) => `分岐 ${letter} のプロトタイプ`,
     struckBanner:
-      "この分岐は取り消しました。担当者を探す画面は、いまの転送と同じことをもう一度作ります。比べるために残しています。",
+      "この分岐は取り消しました。最初に作った担当者のテーブルと、担当者を探す画面は、いまの転送と同じことをもう一度作っています。比べるために残しています。",
     // The prototype: Callwell's operator console.
     console: "Callwell オペレーター画面",
     navLiveCall: "通話中",
@@ -76,6 +77,7 @@ export const branchMessages = defineMessages({
     signal: "Chosen voice",
     sampleNote: "Every branch and prototype here is made-up demo data.",
     history: "History",
+    historyShipped: "Shipped the Specialist table and directory",
     historyProposed: "Blackhole proposed 3 branches",
     historyStruck: "Struck C · duplicates Transfer",
     historyBuilt: "UI built for A and B",
@@ -85,7 +87,7 @@ export const branchMessages = defineMessages({
       ({
         a: "Link Answers to each Call",
         b: "Add answer fields to Call",
-        c: "Add a Specialist table",
+        c: "Keep the Specialist table built first",
       })[id] ?? "",
     rice: (score: number) => `RICE ${score}`,
     uiReady: "UI ready",
@@ -93,7 +95,7 @@ export const branchMessages = defineMessages({
     prototype: "Prototype",
     prototypeOf: (letter: string) => `Prototype of branch ${letter}`,
     struckBanner:
-      "This branch is struck. A screen to find a specialist rebuilds what Transfer already does. It stays here to compare.",
+      "This branch is struck. The Specialist table built first, and its screen to find a specialist, rebuild what Transfer already does. It stays here to compare.",
     console: "Callwell operator console",
     navLiveCall: "Live call",
     navQueue: "Queue",

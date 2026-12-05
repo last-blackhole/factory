@@ -37,8 +37,8 @@ export const englishDescriptions: Readonly<Record<string, string>> = {
   "指定すると、その決定の根拠になった声だけを探す":
     "When set, searches only the signals behind that decision",
   "声の引用。元の文のまま": "A quote of the signal, in its original wording",
-  "声の種類。deal: 商談、interview: インタビュー、inquiry: 問い合わせ、usage: 利用データ、competitor: 競合の動き":
-    "The kind of signal. deal: a sales deal, interview: an interview, inquiry: a support inquiry, usage: usage data, competitor: a competitor's move",
+  "声の種類。deal: 商談、interview: インタビュー、inquiry: 問い合わせ、usage: 利用データ、competitor: 競合の動き、survey: アンケート":
+    "The kind of signal. deal: a sales deal, interview: an interview, inquiry: a support inquiry, usage: usage data, competitor: a competitor's move, survey: a survey",
   "出典。元の場所の URL や ID": "The source. The URL or ID of where it came from",
   "出典の中の位置。例: 3 件目": "The position within the source. Example: the third item",
   取得した日時: "When it was fetched",

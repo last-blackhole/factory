@@ -112,6 +112,7 @@ export const SignalKind = {
   inquiry: "inquiry",
   usage: "usage",
   competitor: "competitor",
+  survey: "survey",
 } as const;
 
 export type SignalSource = {

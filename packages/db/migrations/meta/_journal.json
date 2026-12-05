@@ -71,6 +71,20 @@
       "when": 1796459854254,
       "tag": "0009_seed_agreed",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "6",
+      "when": 1796462865805,
+      "tag": "0010_survey_kind",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "6",
+      "when": 1796462882768,
+      "tag": "0011_seed_survey",
+      "breakpoints": true
     }
   ]
 }

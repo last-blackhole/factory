@@ -16,6 +16,7 @@ const kindLabel = {
   inquiry: "問い合わせ",
   usage: "利用データ",
   competitor: "競合",
+  survey: "アンケート",
 };
 
 let closed = 0;
@@ -46,6 +47,7 @@ describe("signal branches", () => {
       "true",
     );
     expect(screen.getByText("取り消し · 転送と重複")).toBeDefined();
+    expect(screen.getByText("最初に作った担当者のテーブルを使う")).toBeDefined();
     expect(within(prototype()).getByText(/免責額 \$500/)).toBeDefined();
   });
 

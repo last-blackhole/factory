@@ -41,7 +41,7 @@ export const signals = sqliteTable(
   {
     id: text("id").primaryKey(),
     kind: text("kind", {
-      enum: ["deal", "interview", "inquiry", "usage", "competitor"],
+      enum: ["deal", "interview", "inquiry", "usage", "competitor", "survey"],
     }).notNull(),
     quoteJa: text("quote_ja").notNull(),
     quoteEn: text("quote_en").notNull(),
@@ -54,7 +54,7 @@ export const signals = sqliteTable(
     index("signals_fetched_at_idx").on(table.fetchedAt),
     check(
       "signals_kind_check",
-      sql`${table.kind} IN ('deal', 'interview', 'inquiry', 'usage', 'competitor')`,
+      sql`${table.kind} IN ('deal', 'interview', 'inquiry', 'usage', 'competitor', 'survey')`,
     ),
     check(
       "signals_not_blank_check",

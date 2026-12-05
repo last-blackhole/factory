@@ -53,7 +53,7 @@ taiki が決めた。Issue #3(成功指標)が決まったら見直す。
 `packages/shared` に Zod のスキーマとして置く。下は、そこから出る型の形である。
 
 ```ts
-type ObserverKind = "deal" | "interview" | "inquiry" | "usage" | "competitor";
+type ObserverKind = "deal" | "interview" | "inquiry" | "usage" | "competitor" | "survey";
 
 interface Signal {
   id: string;

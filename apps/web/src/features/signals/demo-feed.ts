@@ -4,7 +4,7 @@ type Kind = Signal["kind"];
 // Writes a made-up voice: its kind, the initiative it is about (null: none), and its number.
 export type QuoteWriter = (kind: Kind, title: string | null, n: number) => string;
 
-const kinds: Kind[] = ["deal", "interview", "inquiry", "usage", "competitor"];
+const kinds: Kind[] = ["deal", "interview", "inquiry", "usage", "competitor", "survey"];
 const weekMs = 7 * 86_400_000;
 // How far back the made-up voices start before the newest real one.
 const spanWeeks = 10;

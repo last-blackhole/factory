@@ -1,7 +1,14 @@
 import * as z from "zod";
 
-// What a voice was observed from (ADR 0029). A sixth kind cannot be read from the LP.
-export const observerKinds = ["deal", "interview", "inquiry", "usage", "competitor"] as const;
+// What a voice was observed from (ADR 0029). The sixth, surveys, is not named on the LP.
+export const observerKinds = [
+  "deal",
+  "interview",
+  "inquiry",
+  "usage",
+  "competitor",
+  "survey",
+] as const;
 export const observerKindSchema = z.enum(observerKinds);
 export type ObserverKind = z.output<typeof observerKindSchema>;
 

@@ -23,6 +23,7 @@ export const signalsMessages = defineMessages({
     kindInquiry: "問い合わせ",
     kindUsage: "利用データ",
     kindCompetitor: "競合",
+    kindSurvey: "アンケート",
     week: (week: number) => `第${week}週`,
     advanceWeek: "週を進める（デモ）",
     replayEnd: "デモを終える",
@@ -44,6 +45,7 @@ export const signalsMessages = defineMessages({
           inquiry: `問い合わせ #${n}: 請求書の宛名を変えたい`,
           usage: `利用データ #${n}: ログインの回数は先週と変わらない`,
           competitor: `競合 #${n}: 競合が料金プランを改定した`,
+          survey: `アンケート #${n}: 満足度は先月と変わらない`,
         }[kind];
       }
       return {
@@ -52,6 +54,7 @@ export const signalsMessages = defineMessages({
         inquiry: `問い合わせ #${n}: 「${title}」はいつできるのかと聞かれた`,
         usage: `利用データ #${n}: 「${title}」に関わる操作で、やり直しが増えている`,
         competitor: `競合 #${n}: 競合が「${title}」に近い機能を出した`,
+        survey: `アンケート #${n}: 「${title}」を自由記述で挙げる回答が増えている`,
       }[kind];
     },
   },
@@ -74,6 +77,7 @@ export const signalsMessages = defineMessages({
     kindInquiry: "Inquiry",
     kindUsage: "Usage",
     kindCompetitor: "Competitor",
+    kindSurvey: "Survey",
     week: (week: number) => `Week ${week}`,
     advanceWeek: "Next week (demo)",
     replayEnd: "End demo",
@@ -95,6 +99,7 @@ export const signalsMessages = defineMessages({
           inquiry: `Inquiry #${n}: they want to change the name on the invoice`,
           usage: `Usage #${n}: sign-ins are flat week over week`,
           competitor: `Competitor #${n}: a competitor changed its pricing plans`,
+          survey: `Survey #${n}: satisfaction is flat month over month`,
         }[kind];
       }
       return {
@@ -103,6 +108,7 @@ export const signalsMessages = defineMessages({
         inquiry: `Inquiry #${n}: they asked when "${title}" is coming`,
         usage: `Usage #${n}: redos are rising in the steps around "${title}"`,
         competitor: `Competitor #${n}: a competitor shipped something close to "${title}"`,
+        survey: `Survey #${n}: more open-ended answers name "${title}"`,
       }[kind];
     },
   },
