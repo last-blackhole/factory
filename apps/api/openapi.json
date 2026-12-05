@@ -819,6 +819,34 @@
         "required": [
           "error"
         ]
+      },
+      "NewBehaviorEvent": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "enum": [
+              "prompt_copied"
+            ]
+          },
+          "actor": {
+            "type": "string",
+            "enum": [
+              "simulated",
+              "real"
+            ]
+          },
+          "sessionId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "name",
+          "actor",
+          "sessionId"
+        ],
+        "additionalProperties": false
       }
     },
     "parameters": {}
@@ -1308,6 +1336,41 @@
           },
           "404": {
             "description": "demo_reset_disabled (the environment does not turn the reset on, as in production)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/events": {
+      "post": {
+        "operationId": "recordBehaviorEvent",
+        "tags": [
+          "events"
+        ],
+        "summary": "Record what a person did in Last Blackhole (ADR 0013). Events are only ever added, never updated or deleted",
+        "requestBody": {
+          "description": "The behavior event",
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewBehaviorEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "The event was recorded"
+          },
+          "400": {
+            "description": "invalid_event (the name is not a known event, or a field is missing)",
             "content": {
               "application/json": {
                 "schema": {

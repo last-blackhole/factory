@@ -4,6 +4,7 @@ import { captureException } from "@sentry/cloudflare";
 import { resetDemoHandler } from "./demo/handlers.ts";
 import { type Bindings, createDatabase } from "./env.ts";
 import { createErrorHandler } from "./error-handler.ts";
+import { recordBehaviorEventHandler } from "./events/handlers.ts";
 import {
   createInitiativeDecisionHandler,
   getInitiativeHandler,
@@ -21,6 +22,7 @@ import {
   listDecisionsRoute,
   listInitiativesRoute,
   listSignalsRoute,
+  recordBehaviorEventRoute,
   resetDemoRoute,
 } from "./routes.ts";
 import { launchFactoryRunHandler } from "./runs/handlers.ts";
@@ -47,7 +49,12 @@ export const app = new OpenAPIHono<{ Bindings: Bindings }>()
       : c.json({ error: "invalid_decision", issues: result.error.issues }, 400),
   )
   .openapi(launchFactoryRunRoute, launchFactoryRunHandler)
-  .openapi(resetDemoRoute, resetDemoHandler);
+  .openapi(resetDemoRoute, resetDemoHandler)
+  .openapi(recordBehaviorEventRoute, recordBehaviorEventHandler, (result, c) =>
+    result.success
+      ? undefined
+      : c.json({ error: "invalid_event", issues: result.error.issues }, 400),
+  );
 
 app.onError(createErrorHandler(captureException));
 

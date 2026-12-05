@@ -98,6 +98,7 @@ describe("GET /api/openapi.json", () => {
     expect(Object.keys(doc.paths).sort()).toEqual([
       "/api/decisions",
       "/api/demo/reset",
+      "/api/events",
       "/api/health",
       "/api/initiatives",
       "/api/initiatives/{id}",
@@ -120,6 +121,7 @@ describe("GET /api/openapi.json", () => {
       "InitiativeDecision",
       "InitiativeDetail",
       "InitiativeSummary",
+      "NewBehaviorEvent",
       "NewDecision",
       "NewInitiativeDecision",
       "NotLaunchableResponse",
