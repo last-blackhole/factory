@@ -46,6 +46,7 @@
 | [0037](0037-model-atlas.md) | Model atlas は、公式資料の出典つきの参照データとして持つ | |
 | [0038](0038-bring-your-own-factory.md) | factory は持ち込みにし、受け渡しを MCP の契約にする | 一部(0054) |
 | [0054](0054-launch-factory-session-from-decision.md) | 決定の画面から Claude Code の routine を起動し、PR の URL を report_result で受け取る | |
+| [0056](0056-agent-telemetry-grafana-cloud.md) | factory の実行(Claude Code の routine)のテレメトリーを、OTel で Grafana Cloud に送る | |
 
 ### アプリの構成
 
