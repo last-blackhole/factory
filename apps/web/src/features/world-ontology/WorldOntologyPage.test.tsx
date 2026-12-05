@@ -274,4 +274,15 @@ describe("world ontology screen", () => {
       within(diagram()).getByRole("button", { name: "FNOL" }).getAttribute("aria-pressed"),
     ).toBe("true");
   });
+
+  test("opens the model named in the URL", async () => {
+    renderApp("/world-ontology?model=twilio-task-transfers");
+    await screen.findByRole("heading", { name: "World Ontology" });
+    const model = MODEL_ATLAS.flatMap((t) => t.models).find(
+      (m) => m.id === "twilio-task-transfers",
+    )!;
+    for (const object of model.objects) {
+      expect(within(diagram()).getByRole("button", { name: object.name })).toBeDefined();
+    }
+  });
 });

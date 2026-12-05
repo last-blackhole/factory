@@ -20,7 +20,13 @@ import { useDiagramView } from "./useDiagramView.ts";
 const ZOOM_STEP = 1.2;
 
 // The objects and relations of the ontology, as a diagram that flows left to right.
-export function OrgOntologyPage({ data = SAMPLE_ONTOLOGY }: { data?: OntologyData }) {
+export function OrgOntologyPage({
+  data = SAMPLE_ONTOLOGY,
+  initialObjectId,
+}: {
+  data?: OntologyData;
+  initialObjectId?: string | undefined;
+}) {
   const t = useMessages(orgOntologyMessages);
   const actorLabel: Record<Actor, string> = {
     user: t.actorUser,
@@ -33,7 +39,7 @@ export function OrgOntologyPage({ data = SAMPLE_ONTOLOGY }: { data?: OntologyDat
   const [detail, setDetail] = useState<Detail>("full");
   const [showAllLabels, setShowAllLabels] = useState(false);
   const [query, setQuery] = useState("");
-  const [chosenId, setChosenId] = useState<string | null>(null);
+  const [chosenId, setChosenId] = useState<string | null>(initialObjectId ?? null);
   // Where the user dragged objects to. They stay there when the layout changes.
   const [moved, setMoved] = useState<ReadonlyMap<string, Point>>(new Map());
 

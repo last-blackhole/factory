@@ -70,13 +70,29 @@ const ledgerRoute = createRoute({
 const orgOntologyRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/org-ontology",
-  component: OrgOntologyPage,
+  // The object to select on arrival, e.g. from a branch's references.
+  validateSearch: (search: Record<string, unknown>): { object?: string | undefined } => {
+    const object = search["object"];
+    return typeof object === "string" && object !== "" ? { object } : {};
+  },
+  component: function OrgOntology() {
+    const { object } = orgOntologyRoute.useSearch();
+    return <OrgOntologyPage key={object} initialObjectId={object} />;
+  },
 });
 
 const worldOntologyRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/world-ontology",
-  component: WorldOntologyPage,
+  // The model to open on arrival, e.g. from a branch's references.
+  validateSearch: (search: Record<string, unknown>): { model?: string | undefined } => {
+    const model = search["model"];
+    return typeof model === "string" && model !== "" ? { model } : {};
+  },
+  component: function WorldOntology() {
+    const { model } = worldOntologyRoute.useSearch();
+    return <WorldOntologyPage key={model} initialModelId={model} />;
+  },
 });
 
 const routeTree = rootRoute.addChildren([

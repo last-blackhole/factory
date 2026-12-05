@@ -23,6 +23,9 @@ export const branchMessages = defineMessages({
     rice: (score: number) => `RICE ${score}`,
     uiReady: "UI あり",
     struck: "取り消し · 転送と重複",
+    references: "参照",
+    worldOntology: "World Ontology · 他のサービスの型",
+    orgOntology: "Org Ontology · Callwell にある表",
     prototype: "プロトタイプ",
     prototypeOf: (letter: string) => `分岐 ${letter} のプロトタイプ`,
     struckBanner:
@@ -90,6 +93,9 @@ export const branchMessages = defineMessages({
     rice: (score: number) => `RICE ${score}`,
     uiReady: "UI ready",
     struck: "Struck · duplicates Transfer",
+    references: "References",
+    worldOntology: "World Ontology · how others model it",
+    orgOntology: "Org Ontology · tables Callwell has",
     prototype: "Prototype",
     prototypeOf: (letter: string) => `Prototype of branch ${letter}`,
     struckBanner:

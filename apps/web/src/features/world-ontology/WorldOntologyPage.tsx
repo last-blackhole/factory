@@ -9,11 +9,13 @@ import { ModelAtlasComparison } from "./ModelAtlasComparison.tsx";
 import { ModelAtlasSidebar } from "./ModelAtlasSidebar.tsx";
 import { worldOntologyMessages } from "./world-ontology-messages.ts";
 
-export function WorldOntologyPage() {
+export function WorldOntologyPage({ initialModelId }: { initialModelId?: string | undefined }) {
   const t = useMessages(worldOntologyMessages);
   const [query, setQuery] = useState("");
-  const [topicId, setTopicId] = useState(MODEL_ATLAS[0]?.id ?? "");
-  const [modelId, setModelId] = useState(MODEL_ATLAS[0]?.models[0]?.id ?? "");
+  const initialTopic =
+    MODEL_ATLAS.find((item) => item.models.some((m) => m.id === initialModelId)) ?? MODEL_ATLAS[0];
+  const [topicId, setTopicId] = useState(initialTopic?.id ?? "");
+  const [modelId, setModelId] = useState(initialModelId ?? initialTopic?.models[0]?.id ?? "");
   const [objectId, setObjectId] = useState<string | null>(null);
   const results = useMemo(() => searchAtlas(MODEL_ATLAS, query), [query]);
   const topic = results.find((item) => item.id === topicId) ?? results[0];

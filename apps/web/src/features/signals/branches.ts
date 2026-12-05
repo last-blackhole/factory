@@ -6,10 +6,15 @@ export type BranchId = "a" | "b" | "c";
 // One piece of the model, read left to right: an object (new ones are marked) or the line between two.
 type ModelPart = { entity: string; added?: boolean } | { relation: string };
 
+// What the model draws on: how others model it (World Ontology, model ids from the atlas) and the
+// tables Callwell already has (Org Ontology, object ids).
+type References = { world: string[]; org: string[] };
+
 export type Branch = {
   id: BranchId;
   letter: string;
   model: ModelPart[];
+  references: References;
   // Null when the branch is struck: a struck branch is not scored.
   rice: number | null;
   struck: boolean;
@@ -26,6 +31,10 @@ export const branches: [Branch, Branch, Branch] = [
       { relation: "cites" },
       { entity: "Policy" },
     ],
+    references: {
+      world: ["zendesk-knowledge", "connect-knowledge"],
+      org: ["calls", "ai_suggestions", "knowledge_articles", "policies"],
+    },
     rice: 540,
     struck: false,
   },
@@ -33,6 +42,7 @@ export const branches: [Branch, Branch, Branch] = [
     id: "b",
     letter: "B",
     model: [{ entity: "Call" }, { relation: "+" }, { entity: "answer_text", added: true }],
+    references: { world: ["connect-after-contact-work"], org: ["calls"] },
     rice: 210,
     struck: false,
   },
@@ -40,6 +50,10 @@ export const branches: [Branch, Branch, Branch] = [
     id: "c",
     letter: "C",
     model: [{ entity: "Call" }, { relation: "→" }, { entity: "Specialist", added: true }],
+    references: {
+      world: ["twilio-task-transfers", "genesys-conversation-transfers"],
+      org: ["transfers", "queues", "user_skills"],
+    },
     rice: null,
     struck: true,
   },

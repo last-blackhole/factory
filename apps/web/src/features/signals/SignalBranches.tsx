@@ -13,6 +13,7 @@ import {
 import type { Signal } from "@/generated/api.ts";
 import { useMessages } from "@/i18n/messages.ts";
 import { BranchPrototype } from "./BranchPrototype.tsx";
+import { BranchReferences } from "./BranchReferences.tsx";
 import { branchMessages } from "./branchMessages.ts";
 import { type Branch, type BranchId, branches, firstBranch } from "./branches.ts";
 
@@ -136,6 +137,7 @@ export function SignalBranches({ signal, kindLabel, linkedTitles, onClose }: Pro
                 </p>
               )}
               <BranchPrototype key={branch.id} branch={branch.id} />
+              <BranchReferences references={branch.references} />
             </section>
           </div>
         )}

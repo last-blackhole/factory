@@ -161,4 +161,11 @@ describe("org ontology screen", () => {
     fireEvent.click(screen.getByRole("button", { name: "縮小" }));
     expect(screen.getByText("83%")).toBeDefined();
   });
+
+  test("selects the object named in the URL", async () => {
+    renderApp("/org-ontology?object=transfers");
+    await screen.findByRole("heading", { name: "Org Ontology" });
+    const diagram = screen.getByRole("group", { name: "オブジェクトとつながりの図" });
+    expect(node(diagram, "転送").getAttribute("aria-pressed")).toBe("true");
+  });
 });
