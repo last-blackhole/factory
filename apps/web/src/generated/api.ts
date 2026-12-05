@@ -432,6 +432,14 @@ export interface NewBehaviorEvent {
   sessionId: string;
 }
 
+export interface SlackNotification {
+  /**
+   * @minLength 1
+   * @maxLength 40000
+   */
+  text: string;
+}
+
 export type GetHealth200 = {
   ok: true;
 };
@@ -1775,4 +1783,126 @@ export const useRecordBehaviorEvent = <TError = ErrorResponse, TContext = unknow
   TContext
 > => {
   return useMutation(getRecordBehaviorEventMutationOptions(options), queryClient);
+};
+
+export type notifySlackResponse202 = {
+  data: void;
+  status: 202;
+};
+
+export type notifySlackResponse400 = {
+  data: ErrorResponse;
+  status: 400;
+};
+
+export type notifySlackResponse401 = {
+  data: ErrorResponse;
+  status: 401;
+};
+
+export type notifySlackResponse502 = {
+  data: ErrorResponse;
+  status: 502;
+};
+
+export type notifySlackResponse503 = {
+  data: ErrorResponse;
+  status: 503;
+};
+
+export type notifySlackResponseSuccess = notifySlackResponse202 & {
+  headers: Headers;
+};
+export type notifySlackResponseError = (
+  | notifySlackResponse400
+  | notifySlackResponse401
+  | notifySlackResponse502
+  | notifySlackResponse503
+) & {
+  headers: Headers;
+};
+
+export type notifySlackResponse = notifySlackResponseSuccess | notifySlackResponseError;
+
+export const getNotifySlackUrl = () => {
+  return `/api/notifications/slack`;
+};
+
+/**
+ * @summary Post a message to the team's Slack channel through the Worker (ADR 0057). Called by GitHub Actions with the NOTIFICATIONS_TOKEN as a bearer token
+ */
+export const notifySlack = async (
+  slackNotification: SlackNotification,
+  options?: Parameters<typeof fetcher>[1],
+): Promise<notifySlackResponse> => {
+  return fetcher<notifySlackResponse>(getNotifySlackUrl(), {
+    ...options,
+    method: "POST",
+    headers: getHeaders({ "Content-Type": "application/json" }, options?.headers),
+    body: JSON.stringify(slackNotification),
+  });
+};
+
+export const getNotifySlackMutationKey = () => ["notifySlack"] as const;
+
+export const getNotifySlackMutationOptions = <
+  TError = ErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof notifySlack>>,
+    TError,
+    NotifySlackMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof fetcher>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof notifySlack>>,
+  TError,
+  NotifySlackMutationVariables,
+  TContext
+> => {
+  const mutationKey = getNotifySlackMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && "mutationKey" in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof notifySlack>>,
+    NotifySlackMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return notifySlack(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type NotifySlackMutationResult = NonNullable<Awaited<ReturnType<typeof notifySlack>>>;
+export type NotifySlackMutationBody = SlackNotification;
+export type NotifySlackMutationError = ErrorResponse;
+export type NotifySlackMutationVariables = { data: SlackNotification };
+
+/** @summary Post a message to the team's Slack channel through the Worker (ADR 0057). Called by GitHub Actions with the NOTIFICATIONS_TOKEN as a bearer token */
+export const useNotifySlack = <TError = ErrorResponse, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof notifySlack>>,
+      TError,
+      NotifySlackMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof fetcher>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof notifySlack>>,
+  TError,
+  NotifySlackMutationVariables,
+  TContext
+> => {
+  return useMutation(getNotifySlackMutationOptions(options), queryClient);
 };

@@ -104,6 +104,7 @@ describe("GET /api/openapi.json", () => {
       "/api/initiatives/{id}",
       "/api/initiatives/{id}/decisions",
       "/api/initiatives/{id}/runs",
+      "/api/notifications/slack",
       "/api/signals",
     ]);
     expect(Object.keys(doc.paths["/api/decisions"] ?? {}).sort()).toEqual(["get", "post"]);
@@ -127,6 +128,7 @@ describe("GET /api/openapi.json", () => {
       "NotLaunchableResponse",
       "RunInProgressResponse",
       "Signal",
+      "SlackNotification",
     ]);
   });
 });

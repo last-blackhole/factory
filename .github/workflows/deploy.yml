@@ -8,6 +8,8 @@ name: Deploy
 # Repository secrets:
 #   CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID  required to deploy
 #   SLACK_WEBHOOK_URL                            optional, for the notification
+#   NOTIFICATIONS_TOKEN                          optional, to send the notification
+#                                                through the Worker (ADR 0057)
 #
 # Repository variables:
 #   SENTRY_DSN                                   optional, for error monitoring
@@ -176,15 +178,13 @@ jobs:
         working-directory: .
         env:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          NOTIFICATIONS_TOKEN: ${{ secrets.NOTIFICATIONS_TOKEN }}
+          NOTIFICATIONS_URL: https://c0mpiled-kfc.taikid16.workers.dev/api/notifications/slack
           OUTCOME: ${{ steps.migrate.outcome }}
           COMMIT: ${{ github.sha }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           set -euo pipefail
-          if [ -z "${SLACK_WEBHOOK_URL}" ]; then
-            echo "::notice::Skipping the Slack notification: SLACK_WEBHOOK_URL is not set."
-            exit 0
-          fi
           applied="$(jq -r '.[]? | "• \(.name)"' "${RUNNER_TEMP}/migrations.json" 2>/dev/null || true)"
           if [ "${OUTCOME}" = "success" ]; then
             if [ -z "${applied}" ]; then
@@ -203,10 +203,7 @@ jobs:
             --arg run_url "${RUN_URL}" \
             '{text: "\($headline)\n\($applied)\n\nCommit \($short) / <\($run_url)|View the run>"}' \
             > "${RUNNER_TEMP}/slack-migrations.json"
-          curl --fail --silent --show-error --retry 2 \
-            -H "Content-Type: application/json" \
-            --data @"${RUNNER_TEMP}/slack-migrations.json" \
-            "${SLACK_WEBHOOK_URL}"
+          scripts/notify-slack.sh "${RUNNER_TEMP}/slack-migrations.json"
 
       - name: Deploy the Worker
         id: deploy
@@ -223,6 +220,8 @@ jobs:
         working-directory: .
         env:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          NOTIFICATIONS_TOKEN: ${{ secrets.NOTIFICATIONS_TOKEN }}
+          NOTIFICATIONS_URL: https://c0mpiled-kfc.taikid16.workers.dev/api/notifications/slack
           JOB_STATUS: ${{ job.status }}
           CHECK: ${{ steps.check.outcome }}
           MIGRATE: ${{ steps.migrate.outcome }}
@@ -234,10 +233,6 @@ jobs:
           COMMIT_URL: ${{ github.server_url }}/${{ github.repository }}/commit/${{ github.sha }}
         run: |
           set -euo pipefail
-          if [ -z "${SLACK_WEBHOOK_URL}" ]; then
-            echo "::notice::Skipping the Slack notification: SLACK_WEBHOOK_URL is not set."
-            exit 0
-          fi
           case "${JOB_STATUS}" in
             success) headline=":white_check_mark: Production deploy succeeded" ;;
             cancelled) headline=":warning: Production deploy was cancelled" ;;
@@ -253,10 +248,7 @@ jobs:
             --arg run_url "${RUN_URL}" \
             '{text: "\($headline)\n\($notes)\n\n<\($commit_url)|\($short)> by \($actor)\n\($steps)\n<\($run_url)|View the run>"}' \
             > "${RUNNER_TEMP}/slack.json"
-          curl --fail --silent --show-error --retry 2 \
-            -H "Content-Type: application/json" \
-            --data @"${RUNNER_TEMP}/slack.json" \
-            "${SLACK_WEBHOOK_URL}"
+          scripts/notify-slack.sh "${RUNNER_TEMP}/slack.json"
 
   dev-docs:
     # The developer docs are a separate, assets-only Worker (ADR 0048). They
@@ -356,6 +348,8 @@ jobs:
         working-directory: .
         env:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          NOTIFICATIONS_TOKEN: ${{ secrets.NOTIFICATIONS_TOKEN }}
+          NOTIFICATIONS_URL: https://c0mpiled-kfc.taikid16.workers.dev/api/notifications/slack
           JOB_STATUS: ${{ job.status }}
           BUILD: ${{ steps.build.outcome }}
           DEPLOY: ${{ steps.deploy.outcome }}
@@ -365,10 +359,6 @@ jobs:
           COMMIT_URL: ${{ github.server_url }}/${{ github.repository }}/commit/${{ github.sha }}
         run: |
           set -euo pipefail
-          if [ -z "${SLACK_WEBHOOK_URL}" ]; then
-            echo "::notice::Skipping the Slack notification: SLACK_WEBHOOK_URL is not set."
-            exit 0
-          fi
           case "${JOB_STATUS}" in
             success) headline=":books: Developer docs deploy succeeded" ;;
             cancelled) headline=":warning: Developer docs deploy was cancelled" ;;
@@ -383,7 +373,4 @@ jobs:
             --arg run_url "${RUN_URL}" \
             '{text: "\($headline)\n<\($commit_url)|\($short)> by \($actor)\n\($steps)\n<\($run_url)|View the run>"}' \
             > "${RUNNER_TEMP}/slack-dev-docs.json"
-          curl --fail --silent --show-error --retry 2 \
-            -H "Content-Type: application/json" \
-            --data @"${RUNNER_TEMP}/slack-dev-docs.json" \
-            "${SLACK_WEBHOOK_URL}"
+          scripts/notify-slack.sh "${RUNNER_TEMP}/slack-dev-docs.json"

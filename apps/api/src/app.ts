@@ -12,6 +12,7 @@ import {
 } from "./initiatives/handlers.ts";
 import { createDecisionHandler, listDecisionsHandler } from "./ledger/handlers.ts";
 import { createMcpServer } from "./mcp.ts";
+import { notifySlackHandler } from "./notifications/handlers.ts";
 import { resolveCaller } from "./mcp-auth.ts";
 import {
   createDecisionRoute,
@@ -22,6 +23,7 @@ import {
   listDecisionsRoute,
   listInitiativesRoute,
   listSignalsRoute,
+  notifySlackRoute,
   recordBehaviorEventRoute,
   resetDemoRoute,
 } from "./routes.ts";
@@ -54,6 +56,11 @@ export const app = new OpenAPIHono<{ Bindings: Bindings }>()
     result.success
       ? undefined
       : c.json({ error: "invalid_event", issues: result.error.issues }, 400),
+  )
+  .openapi(notifySlackRoute, notifySlackHandler, (result, c) =>
+    result.success
+      ? undefined
+      : c.json({ error: "invalid_notification", issues: result.error.issues }, 400),
   );
 
 app.onError(createErrorHandler(captureException));
