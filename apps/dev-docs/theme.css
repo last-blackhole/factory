@@ -1,0 +1,38 @@
+/*
+ * Shows the language switcher as two buttons, "En" and "Ja", instead of
+ * Blume's dropdown (ADR 0051). Blume has no slot for the switcher alone, so
+ * this restyles its markup: a <details> whose panel holds one link per
+ * language. Each link still comes from Blume, so it points at the same page
+ * in the other language and the choice is remembered.
+ *
+ * A browser without ::details-content cannot show the panel of a closed
+ * <details>. It keeps the dropdown.
+ */
+@supports selector(::details-content) {
+  details:has(> div > a[data-blume-locale-choice]) {
+    & > summary {
+      display: none;
+    }
+
+    &::details-content {
+      content-visibility: visible;
+    }
+
+    & > div {
+      @apply static mt-0 flex w-auto min-w-0 gap-0.5 rounded-full border-0 bg-muted p-0.5 shadow-none;
+    }
+
+    & a[data-blume-locale-choice] {
+      @apply w-auto flex-1 justify-center rounded-full px-3 py-1 font-medium hover:bg-transparent;
+    }
+
+    & a[data-blume-locale-choice][aria-current="true"] {
+      @apply bg-background shadow-sm;
+    }
+
+    /* The check mark of the dropdown. The filled button marks the language. */
+    & a[data-blume-locale-choice] > span + span {
+      display: none;
+    }
+  }
+}

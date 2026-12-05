@@ -1,0 +1,66 @@
+---
+title: Set up your repository
+description: Add the playbook, the principles, and the Gate to your repository, and turn your coding agent into a factory.
+sidebar:
+  order: 3
+---
+
+After [Add the MCP server](/mcp), decisions reach your coding agent. This page covers what to write in your repository so the agent knows how to carry a decision out.
+
+There are three things to add.
+
+## 1. Add the playbook to `AGENTS.md` [#1-playbook-を-agentsmd-に足す]
+
+A coding agent reads `AGENTS.md` in the repository before it works. Add this section.
+
+```md
+## When implementing a Last Blackhole decision
+
+1. Receive the decision with `get_decision`. Do not change the content of the prompt
+2. To check the evidence, look up the original signals with `search_signals`
+3. Include the measurement written in the decision (the behavior event and the success threshold) in the implementation
+4. Create a branch and open a pull request. Put the decision ID at the end of the pull request title
+   - Example: `feat: Let approvers finish approval from the invoice detail page [LB-42]`
+   - When one decision leads to several pull requests, put the same ID in all of them
+5. Do not merge the pull request. A person merges it
+6. Report the result with `report_result`. Include the pull request URL, the verification evidence, and the measurements. If you stopped partway, report the reason
+7. Stay within the autonomy level and the budget limit written in the decision
+```
+
+## 2. Add the principles [#2-principle-を置く]
+
+Write the rules to judge by in `principles/outcome.md` in your repository, and point to it from `AGENTS.md`. These are the six principles Last Blackhole uses for its own development. You can use them as they are.
+
+```md
+# Outcome principles
+
+1. Before building, write where it connects in the outcome tree (business metric → behavior change). If you cannot draw the line, do not build it
+2. For each feature, decide first which behavior should change and how, and how to measure it. Do not build what you cannot measure
+3. Start with the smallest intervention. Do not add features because they "might be handy"
+4. When the expected behavior does not show up, consider removing the feature before fixing it
+5. Record each decision (built, not built, removed) and its reason
+6. People decide and change the outcome itself. Agents only propose
+```
+
+## 3. Prepare the Gate [#3-gate-を用意する]
+
+Pass or fail is decided by the CI in your repository, not by Last Blackhole. Have CI check the following.
+
+- Type check, lint, and tests
+- The behavior event written in the decision is in the implementation
+
+So that the coding agent cannot loosen the check on its own, a person reviews with extra care any pull request that changes the Gate scripts or the CI settings.
+
+## Permissions of the coding agent [#coding-agent-の権限]
+
+The coding agent runs in your environment, not in an isolated one. Limit what it can do and reach over the network with its permission settings.
+
+- Do not let it push to main directly. Use GitHub branch protection
+- Do not let it merge or deploy without a person's approval
+
+## Try it [#動かしてみる]
+
+1. Agree on one decision in the Decision room
+2. Ask your coding agent to "implement the Last Blackhole decision"
+3. Check that the decision ID is at the end of the pull request title
+4. Check that your coding agent called `report_result` and got `ok: true` back. The result is stored with the decision. It does not show on the Last Blackhole screen yet
