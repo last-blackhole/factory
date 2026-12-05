@@ -1,5 +1,11 @@
 # c0mpiled-15: SanFransokyo #3
 
+<p align="center">
+  <a href="https://c0mpiled-kfc.taikid16.workers.dev"><strong>▶ Try it live: c0mpiled-kfc.taikid16.workers.dev</strong></a>
+</p>
+
+[![Last Blackhole: Signals](docs/images/signals.png)](https://c0mpiled-kfc.taikid16.workers.dev/signals)
+
 Hackathon project for [c0mpiled-15: SanFransokyo #3](https://luma.com/tptokyo2026_c0mpiled15) (Transpose Japan Summit 2026).
 
 - **Date:** 2026-12-05 (Sat) 12:00–21:30 JST
@@ -12,13 +18,22 @@ Build an AI agent-powered **Software Factory** that automates or reinvents one o
 (spec, design, codegen, testing/QA, review/security, deploy/infra, ops/monitoring, maintenance/migration),
 and use it to build a product tackling a challenge from YC's Requests for Startups (Winter 2027).
 
+## Screens
+
+Every screen runs on made-up demo data for Callwell, an AI agent for insurance call centers.
+
+| | |
+|---|---|
+| [![Signals](docs/images/signals.png)](https://c0mpiled-kfc.taikid16.workers.dev/signals)<br>**[Signals](https://c0mpiled-kfc.taikid16.workers.dev/signals)**: customer voices and usage data, linked to the initiatives they support, with a RICE ranking | [![Decision room](docs/images/decision-room.png)](https://c0mpiled-kfc.taikid16.workers.dev/decision-room)<br>**[Decision room](https://c0mpiled-kfc.taikid16.workers.dev/decision-room)**: compare each initiative's options by RICE and UI change, then choose |
+| [![Org Ontology](docs/images/org-ontology.png)](https://c0mpiled-kfc.taikid16.workers.dev/org-ontology)<br>**[Org Ontology](https://c0mpiled-kfc.taikid16.workers.dev/org-ontology)**: the customer's work and the product as objects and relations | [![World Ontology](docs/images/world-ontology.png)](https://c0mpiled-kfc.taikid16.workers.dev/world-ontology)<br>**[World Ontology](https://c0mpiled-kfc.taikid16.workers.dev/world-ontology)**: data models of existing services, compared side by side |
+
 ## Live deployment
 
 Merging a PR into `main` deploys these (ADR 0041, 0048).
 
 | | URL | |
 |---|---|---|
-| App | https://c0mpiled-kfc.taikid16.workers.dev | Web app (React SPA) |
+| **App** | **https://c0mpiled-kfc.taikid16.workers.dev** | Web app (React SPA) |
 | MCP server | https://c0mpiled-kfc.taikid16.workers.dev/api/mcp | Handoff MCP server (ADR 0049). `report_result` needs a per-workspace API key (ADR 0050, 0052) |
 | Developer Docs | https://c0mpiled-kfc-dev-docs.taikid16.workers.dev | Developer docs (Blume), Japanese and English |
 
