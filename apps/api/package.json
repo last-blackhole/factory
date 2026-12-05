@@ -10,12 +10,15 @@
   "scripts": {
     "typecheck": "tsrs --noEmit --fast",
     "test": "bun test",
-    "openapi": "bun scripts/write-openapi.ts"
+    "openapi": "bun scripts/write-openapi.ts",
+    "mcp:issue-key": "bun scripts/issue-mcp-key.ts"
   },
   "dependencies": {
+    "@hono/mcp": "0.4.0",
     "@hono/zod-openapi": "1.6.4",
     "@kfc/db": "workspace:*",
     "@kfc/shared": "workspace:*",
+    "@modelcontextprotocol/sdk": "1.32.2",
     "drizzle-orm": "0.45.4",
     "hono": "4.13.23",
     "zod": "4.6.7"
