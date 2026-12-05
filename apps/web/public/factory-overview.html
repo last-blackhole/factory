@@ -397,10 +397,10 @@
             "声をオントロジーで分析して分岐を出し、Decision room で合意した決定が、コピー、MCP、起動ボタンで agent に渡る。PR になり、承認で本番まで自動で届く。",
           s2Title: "輪はまだ閉じていない",
           s2Body:
-            "出した機能が期待した行動を生んだかを測り(Gate B)、外れたら消す後半がない。行動イベントの計測もまだ。",
+            "OpenTelemetry のトレースと Sentry で動きとエラーは見える。行動イベントの記録も始まった(prompt_copied だけ)。ただ、期待した行動が出たかの判定(Gate B)と、外れたら消す後半がない。",
           s3Title: "次に作るもの",
           s3Body:
-            "行動イベントの計測と、イベントが発火しない PR を落とす CI の Gate(#16)。その次が、外れた施策を削除の PR にする流れ。",
+            "記録する行動イベントを増やし、イベントが発火しない PR を落とす CI の Gate を足す。その次が、Gate B と、外れた施策を削除の PR にする流れ。",
           footer: "2026-12-05 時点",
           mcpTitle: "MCP で Last Blackhole を参照・操作する",
           mcpBody:
@@ -437,10 +437,10 @@
             "Feedback is analyzed against the ontology into branches; the decision agreed in the Decision room reaches the agent by copy, MCP or the launch button, becomes a PR, and an approval carries it to production.",
           s2Title: "The loop is not closed",
           s2Body:
-            "Missing: measuring whether a shipped feature changed behavior (Gate B), and removing it when it did not. Behavior events are not recorded yet.",
+            "OpenTelemetry traces and Sentry show requests and errors, and behavior events are now recorded (prompt_copied only). Still missing: judging whether the expected behavior showed up (Gate B), and removing what missed.",
           s3Title: "Next",
           s3Body:
-            "Record behavior events and add a CI gate that fails PRs whose events never fire (#16). Then turn missed initiatives into removal PRs.",
+            "Record more behavior events and add a CI gate that fails PRs whose events never fire. Then Gate B, and turning missed initiatives into removal PRs.",
           footer: "As of 2026-12-05",
           mcpTitle: "Read and operate Last Blackhole over MCP",
           mcpBody:
@@ -496,9 +496,9 @@
         {
           x: 1090,
           w: 370,
-          icons: ["cloudflare"],
-          ja: ["本番", "Cloudflare"],
-          en: ["Production", "Cloudflare"],
+          icons: ["cloudflare", "opentelemetry"],
+          ja: ["本番", "Cloudflare・OpenTelemetry で観測"],
+          en: ["Production", "Cloudflare, observed with OpenTelemetry"],
         },
       ];
 
@@ -646,14 +646,14 @@
           ],
           h: 74,
         },
-        events: {
+        eventgate: {
           x: 705,
           y: 420,
           w: 330,
           s: "todo",
           icons: [],
-          ja: ["行動イベントの Gate", "イベントが発火しない PR を落とす(#16)"],
-          en: ["Behavior event gate", "fail PRs whose events never fire (#16)"],
+          ja: ["行動イベントの Gate", "イベントが発火しない PR を落とす"],
+          en: ["Behavior event gate", "fail PRs whose events never fire"],
         },
         verify: {
           x: 705,
@@ -700,18 +700,39 @@
           ja: ["Workers + D1", "Web と API を 1 つの Worker・PR ごとにプレビュー"],
           en: ["Workers + D1", "web + API in one Worker, preview per PR"],
         },
-        sentry: {
+        otel: {
           x: 1110,
           y: 340,
+          w: 175,
+          s: "done",
+          icons: ["opentelemetry"],
+          ja: ["OpenTelemetry", "全リクエストのトレース", "fetch と D1 のスパン"],
+          en: ["OpenTelemetry", "a trace per request,", "spans for fetch and D1"],
+          h: 74,
+        },
+        sentry: {
+          x: 1310,
+          y: 340,
+          w: 130,
+          s: "done",
+          icons: ["sentry"],
+          ja: ["Sentry", "ブラウザと Worker", "のエラー"],
+          en: ["Sentry", "errors from the", "browser and Worker"],
+          h: 74,
+        },
+        events: {
+          x: 1110,
+          y: 450,
           w: 330,
           s: "partial",
-          icons: ["sentry"],
-          ja: ["Sentry", "エラー監視だけ"],
-          en: ["Sentry", "error monitoring only"],
+          icons: ["cloudflare"],
+          ja: ["行動イベントの記録", "POST /api/events → D1", "今は prompt_copied だけ"],
+          h: 74,
+          en: ["Behavior events", "POST /api/events → D1", "prompt_copied only, for now"],
         },
         gateb: {
           x: 1110,
-          y: 440,
+          y: 550,
           w: 330,
           s: "todo",
           icons: [],
@@ -720,7 +741,7 @@
         },
         remove: {
           x: 1110,
-          y: 540,
+          y: 650,
           w: 330,
           s: "todo",
           icons: [],
@@ -771,14 +792,16 @@
         { p: hvh(at("mcp", "r"), at("agent", "l", 12), 905), both: true },
         { p: down("agent", "pr") },
         { p: down("pr", "ci") },
-        { p: down("ci", "events"), dashed: true },
-        { p: down("events", "verify"), dashed: true },
+        { p: down("ci", "eventgate"), dashed: true },
+        { p: down("eventgate", "verify"), dashed: true },
         { p: down("verify", "approve"), dashed: true },
         { p: hvh(at("approve", "r"), at("deploy", "l"), 1315) },
         { p: [at("deploy", "r"), at("slack", "l")] },
         { p: [at("deploy", "b", -62), [at("deploy", "b", -62)[0], N.worker.y]] },
-        { p: down("worker", "sentry") },
-        { p: down("sentry", "gateb"), dashed: true },
+        { p: [at("worker", "b", -77.5), at("otel", "t")] },
+        { p: [at("worker", "b", 100), at("sentry", "t")] },
+        { p: [at("worker", "b", 20), [at("worker", "b", 20)[0], N.events.y]] },
+        { p: down("events", "gateb"), dashed: true },
         { p: down("gateb", "remove"), dashed: true },
         {
           p: [
