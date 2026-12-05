@@ -87,15 +87,20 @@ export function AppSidebar() {
           <SidebarGroupContent>
             <SidebarMenu>
               <SidebarMenuItem>
+                {/* Tinted with the connection's color and taller than the entries around it, so the connected product stands out. */}
                 <SidebarMenuButton
+                  size="lg"
                   tooltip={t.connectedTo("CallWell")}
-                  className="cursor-default border border-sidebar-border hover:bg-transparent active:bg-transparent"
+                  className="cursor-default border border-success/40 bg-success/10 shadow-sm hover:bg-success/10 active:bg-success/10 group-data-[collapsible=icon]:border-0"
                   render={<div />}
                 >
-                  <CallWellSymbol className="shrink-0" />
-                  <CallWellWordmark className="h-3.5! w-auto! shrink-0" />
-                  <span className="ml-auto flex items-center gap-1.5 text-xs text-muted-foreground">
-                    <span aria-hidden className="size-1.5 rounded-full bg-success" />
+                  <CallWellSymbol className="size-6! shrink-0" />
+                  <CallWellWordmark className="h-[18px]! w-auto! shrink-0" />
+                  <span className="ml-auto flex items-center gap-1.5 rounded-full bg-success/15 px-2 py-0.5 text-xs font-medium text-success">
+                    <span aria-hidden className="relative flex size-2">
+                      <span className="absolute inline-flex size-full animate-ping rounded-full bg-success opacity-60 motion-reduce:hidden" />
+                      <span className="relative inline-flex size-2 rounded-full bg-success" />
+                    </span>
                     {t.connected}
                   </span>
                 </SidebarMenuButton>
