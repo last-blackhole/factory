@@ -1,5 +1,6 @@
 import * as z from "zod";
 import { candidateApproachSchema, conclusionSchema } from "./conclusion.ts";
+import { factoryRunSchema } from "./factory-run.ts";
 import { gateSchema } from "./gate.ts";
 import { riceSchema } from "./rice.ts";
 import { localeSchema } from "./locale.ts";
@@ -94,6 +95,8 @@ export const initiativeDetailSchema = z
     evidence: z.array(signalSchema),
     // The current decision: the one with the largest number.
     decision: initiativeDecisionSchema.nullable(),
+    // The factory sessions started for the current decision, newest first (ADR 0054).
+    runs: z.array(factoryRunSchema),
   })
   .meta({ id: "InitiativeDetail" });
 export type InitiativeDetail = z.output<typeof initiativeDetailSchema>;

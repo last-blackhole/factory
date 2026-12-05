@@ -18,6 +18,7 @@ import {
   riceScore,
 } from "@kfc/shared";
 import { desc, eq, inArray, max } from "drizzle-orm";
+import { loadFactoryRuns } from "../runs/runs.ts";
 import type { Database } from "../env.ts";
 import { pick } from "../locale.ts";
 import { groupInitiativeIds, toSignal } from "../signals/queries.ts";
@@ -159,6 +160,7 @@ export const getInitiativeDetail = async (
   db: Database,
   id: string,
   locale: Locale,
+  now: Date,
 ): Promise<InitiativeDetail | null> => {
   const linkedSignalIds = db
     .select({ id: evidence.signalId })
@@ -205,6 +207,7 @@ export const getInitiativeDetail = async (
       toSignal(signal, initiativeIds.get(signal.id) ?? [], locale),
     ),
     decision: decisionRow === undefined ? null : toDecision(decisionRow),
+    runs: decisionRow === undefined ? [] : await loadFactoryRuns(db, decisionRow.number, now),
   };
 };
 
