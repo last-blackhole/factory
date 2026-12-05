@@ -1,5 +1,5 @@
 import { cn } from "cn";
-import { ChevronDown, ChevronUp, Minus, Plus } from "lucide-react";
+import { ChevronDown, ChevronUp, Maximize2, Minus, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button.tsx";
 import { Checkbox } from "@/components/ui/checkbox.tsx";
 import { Input } from "@/components/ui/input.tsx";
@@ -135,12 +135,13 @@ function Choice<T extends string>(props: {
   );
 }
 
-// Below the diagram: how to use it, the legend, and the zoom.
+// Below the diagram: how to use it, the legend, the zoom, and fitting the whole diagram.
 export function OntologyFooter(props: {
   actorLabel: Record<Actor, string>;
   zoom: number;
   onZoomOut: () => void;
   onZoomIn: () => void;
+  onFitAll: () => void;
 }) {
   const t = useMessages(orgOntologyMessages);
   return (
@@ -161,6 +162,15 @@ export function OntologyFooter(props: {
         <output className="w-10 text-center tabular-nums">{Math.round(props.zoom * 100)}%</output>
         <Button variant="ghost" size="icon-xs" aria-label={t.zoomIn} onClick={props.onZoomIn}>
           <Plus />
+        </Button>
+        <Button
+          variant="ghost"
+          size="icon-xs"
+          aria-label={t.fitAll}
+          title={t.fitAll}
+          onClick={props.onFitAll}
+        >
+          <Maximize2 />
         </Button>
       </div>
     </div>

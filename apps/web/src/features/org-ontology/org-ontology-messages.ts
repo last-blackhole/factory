@@ -4,7 +4,7 @@ export const orgOntologyMessages = defineMessages({
   ja: {
     title: "Org ontology",
     lead: "顧客の業務とプロダクトを、同じオブジェクトと関係で表す(ADR 0028)。今は架空の会社 Callwell(保険のコールセンター向けの AI エージェント)のデータを表示している。",
-    fitAll: "全展開",
+    fitAll: "全体を表示",
     objectsHeading: "オブジェクト",
     objectCount: (shown: number, total: number) => `${shown} / ${total}`,
     checkAll: "すべて",

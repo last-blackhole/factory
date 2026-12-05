@@ -104,7 +104,7 @@ test("narrow the diagram down to one object and its neighbors", async ({ page })
   await expect(canvas(page).locator('[data-relation="policies->coverages"]')).toHaveCount(0);
 
   // "Fit all" brings the smaller diagram back to the middle, at most at 100 %.
-  await page.getByRole("button", { name: "全展開" }).click();
+  await page.getByRole("button", { name: "全体を表示" }).click();
   expect(await zoom(page)).toBeLessThanOrEqual(100);
   const frame = await box(canvas(page));
   for (const n of await canvas(page).getByRole("button").all()) {
@@ -135,7 +135,7 @@ test("find an object by a field and step through the matches", async ({ page }) 
 });
 
 test("move objects and the canvas by dragging, and zoom with Ctrl/⌘ + scroll", async ({ page }) => {
-  await page.getByRole("button", { name: "全展開" }).click();
+  await page.getByRole("button", { name: "全体を表示" }).click();
   const a = node(page, "アカウント");
   const relation = canvas(page).locator('[data-relation="accounts->memberships"] path').first();
 
