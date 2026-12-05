@@ -42,9 +42,17 @@
         flex-wrap: wrap;
       }
       h1 {
+        display: flex;
+        align-items: center;
+        gap: 12px;
         margin: 0;
         font-size: 26px;
         letter-spacing: 0.01em;
+      }
+      .logo {
+        width: 36px;
+        height: 36px;
+        border-radius: 9px;
       }
       .lead {
         margin: 6px 0 0;
@@ -184,7 +192,11 @@
     <main>
       <header>
         <div>
-          <h1 data-i18n="title"></h1>
+          <h1>
+            <img class="logo" src="/apple-touch-icon.png" alt="Last Blackhole" /><span
+              data-i18n="title"
+            ></span>
+          </h1>
           <p class="lead" data-i18n="lead"></p>
         </div>
         <div class="lang" role="group" aria-label="Language">
@@ -305,17 +317,19 @@
       };
 
       const icon = (slug) =>
-        // Simple Icons' brand-color CDN has no Slack or OpenAI; use the monochrome file.
-        slug === "openai" || slug === "slack"
-          ? `https://cdn.jsdelivr.net/npm/simple-icons@15/icons/${slug}.svg`
-          : `https://cdn.simpleicons.org/${slug}`;
+        slug === "lastblackhole"
+          ? "/apple-touch-icon.png"
+          : // Simple Icons' brand-color CDN has no Slack or OpenAI; use the monochrome file.
+            slug === "openai" || slug === "slack"
+            ? `https://cdn.jsdelivr.net/npm/simple-icons@15/icons/${slug}.svg`
+            : `https://cdn.simpleicons.org/${slug}`;
 
       // Zones: x, y, w, h, header icons.
       const ZONES = [
         {
           x: 20,
           w: 300,
-          icons: ["cloudflareworkers"],
+          icons: ["lastblackhole"],
           ja: ["Last Blackhole", "何を作るか決める"],
           en: ["Last Blackhole", "decide what to build"],
         },
@@ -350,7 +364,7 @@
           y: 150,
           w: 250,
           s: "done",
-          icons: [],
+          icons: ["lastblackhole"],
           ja: ["Signals", "届いた声と RICE の順位"],
           en: ["Signals", "feedback ranked by RICE"],
         },
@@ -359,7 +373,7 @@
           y: 290,
           w: 250,
           s: "done",
-          icons: [],
+          icons: ["lastblackhole"],
           ja: ["Decision room", "4 つの確認と測り方が必須"],
           en: ["Decision room", "4 checks + a metric to agree"],
         },
@@ -368,7 +382,7 @@
           y: 435,
           w: 250,
           s: "done",
-          icons: [],
+          icons: ["lastblackhole"],
           ja: ["Ledger", "作った / 作らない / 消した"],
           en: ["Ledger", "built / not built / removed"],
         },
@@ -377,7 +391,7 @@
           y: 600,
           w: 250,
           s: "done",
-          icons: [],
+          icons: ["lastblackhole"],
           ja: ["Org / World ontology", "データモデルとモデル比較"],
           en: ["Org / World ontology", "data model, model atlas"],
         },
@@ -386,7 +400,7 @@
           y: 160,
           w: 250,
           s: "done",
-          icons: [],
+          icons: ["lastblackhole"],
           ja: ["コピーボタン", "決定をプロンプトにする"],
           en: ["Copy button", "decision as a prompt"],
         },
