@@ -1,5 +1,5 @@
 // The branches a voice grows into: one data model each, and a prototype built from that model.
-// Demo data for Callwell. Every voice grows the same three branches for now.
+// Demo data for Callwell. Branch C adds nothing: it keeps the Specialist table the factory built first. Every voice grows the same three branches for now.
 
 export type BranchId = "a" | "b" | "c";
 
@@ -39,7 +39,7 @@ export const branches: [Branch, Branch, Branch] = [
   {
     id: "c",
     letter: "C",
-    model: [{ entity: "Call" }, { relation: "→" }, { entity: "Specialist", added: true }],
+    model: [{ entity: "Call" }, { relation: "→" }, { entity: "Specialist" }],
     rice: null,
     struck: true,
   },

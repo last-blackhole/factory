@@ -6,6 +6,7 @@
 import {
   decisionResults,
   evidence,
+  factoryRuns,
   initiativeCandidates,
   initiativeDecisions,
   initiatives,
@@ -61,6 +62,17 @@ const handedOver = (db: Database) =>
     ne(initiativeDecisions.conclusion, "dont_build"),
     eq(initiatives.status, "agreed"),
   );
+
+/** The session of the decision's latest factory run, if it was ever started (ADR 0054). */
+async function latestRunSession(db: Database, decisionNumber: number) {
+  const [run] = await db
+    .select({ sessionId: factoryRuns.sessionId })
+    .from(factoryRuns)
+    .where(eq(factoryRuns.decisionNumber, decisionNumber))
+    .orderBy(desc(factoryRuns.startedAt))
+    .limit(1);
+  return run?.sessionId;
+}
 
 /** The decision behind an ID and its initiative, if the decision is handed over. */
 async function findHandedOver(db: Database, id: string) {
@@ -211,9 +223,13 @@ const handlers: Handlers = {
       snapshots: input.snapshots ?? [],
       abandonedReason: input.abandonedReason ?? null,
     };
-    // The same workspace sending the same report again is the same row. The keys are in a fixed
-    // order, so the JSON does not depend on how the caller ordered them.
-    const id = await sha256Hex(JSON.stringify({ workspace, ...report }));
+    // The same workspace sending the same report again during the same factory run is the same
+    // row. A later run that reports the same thing (it updated the same pull request) gets a row
+    // of its own, so that its time puts the result on that run (ADR 0054). The keys are in a
+    // fixed order, so the JSON does not depend on how the caller ordered them. With no run, `run`
+    // is left out of the JSON, so the ID is the same as before runs existed.
+    const run = await latestRunSession(db, number);
+    const id = await sha256Hex(JSON.stringify({ workspace, ...report, run }));
     // One statement: the row is added only if the decision is handed over at that moment, so a
     // decision that is replaced or reset in between never gets a result, and the foreign key never
     // fails.

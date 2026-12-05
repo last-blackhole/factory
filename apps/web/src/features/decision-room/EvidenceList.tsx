@@ -16,6 +16,7 @@ export function EvidenceList({ evidence }: { evidence: Signal[] }) {
     inquiry: t.kindInquiry,
     usage: t.kindUsage,
     competitor: t.kindCompetitor,
+    survey: t.kindSurvey,
   };
 
   if (evidence.length === 0) {

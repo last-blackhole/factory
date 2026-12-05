@@ -39,7 +39,7 @@ const decisionSummarySchema = z.object({
 const foundSignalSchema = z.object({
   kind: z.enum(observerKinds).meta({
     description:
-      "声の種類。deal: 商談、interview: インタビュー、inquiry: 問い合わせ、usage: 利用データ、competitor: 競合の動き",
+      "声の種類。deal: 商談、interview: インタビュー、inquiry: 問い合わせ、usage: 利用データ、competitor: 競合の動き、survey: アンケート",
   }),
   quote: z.string().meta({ description: "声の引用。元の文のまま" }),
   sourceLocation: z.string().meta({ description: "出典。元の場所の URL や ID" }),

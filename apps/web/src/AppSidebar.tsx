@@ -1,6 +1,5 @@
 import { Link, useLocation } from "@tanstack/react-router";
 import { BookText, Ellipsis, Globe, MessagesSquare, Network, Target } from "lucide-react";
-import { BlackholeMark } from "@/components/BlackholeMark.tsx";
 import { CallWellSymbol, CallWellWordmark } from "@/components/CallWellLogo.tsx";
 import {
   DropdownMenu,
@@ -20,6 +19,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarRail,
+  SidebarTrigger,
 } from "@/components/ui/sidebar.tsx";
 import { useLocale } from "@/i18n/locale.ts";
 import { useMessages } from "@/i18n/messages.ts";
@@ -31,7 +31,7 @@ const languages = [
   { locale: "ja", code: "JA", name: "日本語", label: "日本語" },
 ] as const;
 
-// The mark, one entry per main screen, and at the foot the rarer screens (under More) and the settings. Collapsed, it shows the icons
+// One entry per main screen, and at the foot the rarer screens (under More) and the settings. Collapsed, it shows the icons
 // only: each entry keeps its name for screen readers and as a tooltip.
 export function AppSidebar() {
   const t = useMessages(shellMessages);
@@ -47,17 +47,9 @@ export function AppSidebar() {
 
   return (
     <Sidebar collapsible="icon">
-      <SidebarHeader>
-        <SidebarMenu>
-          <SidebarMenuItem>
-            <SidebarMenuButton size="lg" render={<Link to="/signals" aria-label={t.appName} />}>
-              <span className="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
-                <BlackholeMark />
-              </span>
-              <span className="font-heading text-lg">{t.appName}</span>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-        </SidebarMenu>
+      {/* As tall as the bar beside it, so their lines meet. Folded, the button sits above the icons. */}
+      <SidebarHeader className="h-12 flex-row items-center justify-end border-b group-data-[collapsible=icon]:justify-center">
+        <SidebarTrigger />
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
@@ -87,15 +79,20 @@ export function AppSidebar() {
           <SidebarGroupContent>
             <SidebarMenu>
               <SidebarMenuItem>
+                {/* Tinted with the connection's color and taller than the entries around it, so the connected product stands out. */}
                 <SidebarMenuButton
+                  size="lg"
                   tooltip={t.connectedTo("CallWell")}
-                  className="cursor-default border border-sidebar-border hover:bg-transparent active:bg-transparent"
+                  className="cursor-default border border-success/40 bg-success/10 shadow-sm hover:bg-success/10 active:bg-success/10 group-data-[collapsible=icon]:border-0"
                   render={<div />}
                 >
-                  <CallWellSymbol className="shrink-0" />
-                  <CallWellWordmark className="h-3.5! w-auto! shrink-0" />
-                  <span className="ml-auto flex items-center gap-1.5 text-xs text-muted-foreground">
-                    <span aria-hidden className="size-1.5 rounded-full bg-success" />
+                  <CallWellSymbol className="size-6! shrink-0" />
+                  <CallWellWordmark className="h-[18px]! w-auto! shrink-0" />
+                  <span className="ml-auto flex items-center gap-1.5 rounded-full bg-success/15 px-2 py-0.5 text-xs font-medium text-success">
+                    <span aria-hidden className="relative flex size-2">
+                      <span className="absolute inline-flex size-full animate-ping rounded-full bg-success opacity-60 motion-reduce:hidden" />
+                      <span className="relative inline-flex size-2 rounded-full bg-success" />
+                    </span>
                     {t.connected}
                   </span>
                 </SidebarMenuButton>

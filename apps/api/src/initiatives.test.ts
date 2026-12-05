@@ -540,7 +540,7 @@ describe("the demo seed through the API", () => {
       { userStory: true, alignment: true, reuse: false, evidence: false },
       { userStory: true, alignment: true, reuse: true, evidence: true },
     ]);
-    expect((await get<{ signals: Signal[] }>("/api/signals")).body.signals).toHaveLength(8);
+    expect((await get<{ signals: Signal[] }>("/api/signals")).body.signals).toHaveLength(9);
   });
 
   test("the seed has natural text in both languages, with the same scores and order", async () => {
@@ -562,7 +562,7 @@ describe("the demo seed through the API", () => {
     ]);
     expect(en.map((i) => [i.id, i.score, i.gate])).toEqual(ja.map((i) => [i.id, i.score, i.gate]));
     const signals = (await get<{ signals: Signal[] }>("/api/signals?locale=en")).body.signals;
-    expect(signals).toHaveLength(8);
+    expect(signals).toHaveLength(9);
     expect(signals.every((s) => !/[ぁ-んァ-ヶ一-龠]/.test(s.quote))).toBe(true);
     const detail = (
       await get<{ initiative: InitiativeDetail }>("/api/initiatives/instant-ai-answer?locale=en")
