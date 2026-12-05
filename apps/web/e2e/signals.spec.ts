@@ -74,9 +74,9 @@ test("choosing an initiative highlights its voices and the URL remembers it", as
 
 test("the reset button asks before it deletes anything", async ({ page }) => {
   await page.goto("/signals");
-  await page.getByRole("button", { name: "デモのデータを消す" }).click();
+  await page.getByRole("button", { name: "デモデータをリセット" }).click();
   const dialog = page.getByRole("alertdialog");
-  await expect(dialog.getByText("決定をすべて消して、最初の状態に戻します。")).toBeVisible();
-  await dialog.getByRole("button", { name: "やめる" }).click();
+  await expect(dialog.getByText("すべての決定を削除して、最初の状態に戻します。")).toBeVisible();
+  await dialog.getByRole("button", { name: "キャンセル" }).click();
   await expect(dialog).toBeHidden();
 });

@@ -273,8 +273,8 @@ describe("POST /api/initiatives/{id}/decisions", () => {
     });
     expect(decision.prompt).toContain("# [LB-1] 案 a-extend");
     expect(decision.prompt).toContain("「声 a-signal\n二行目」");
-    expect(decision.prompt).toContain("- [選んだ案] 案 a-extend(既存を広げる): 96.0");
-    expect(decision.prompt).toContain("- 案 a-add(別に足す): 32.0");
+    expect(decision.prompt).toContain("- [選んだ案] 案 a-extend(既存を拡張する): 96.0");
+    expect(decision.prompt).toContain("- 案 a-add(新しく追加する): 32.0");
 
     const initiative = await detail("a");
     expect(initiative.status).toBe("agreed");
@@ -602,7 +602,7 @@ describe("the demo seed through the API", () => {
       candidateId: "claim-status-lookup-extend",
     });
     const prompt = initiative.decision?.prompt ?? "";
-    expect(prompt).toStartWith("# [LB-1] 通話画面に請求の状況を出す\n");
+    expect(prompt).toStartWith("# [LB-1] 通話画面に請求状況を出す\n");
     expect(prompt).toContain("[LB-1] を付ける");
     expect(prompt).not.toContain("{{id}}");
     expect(prompt.match(/^- 「/gm)).toHaveLength(2);
@@ -624,7 +624,7 @@ describe("the demo seed through the API", () => {
       conclusion: "reuse",
       candidateId: "call-recap-extend",
     });
-    expect(recap?.prompt).toStartWith("# [LB-3] 前回の通話のまとめを、いまの通話画面に出す\n");
+    expect(recap?.prompt).toStartWith("# [LB-3] 前回の通話のまとめを、既存の通話画面に出す\n");
     expect(recap?.prompt).toContain("[LB-3] を付ける");
     expect(recap?.prompt).not.toContain("{{id}}");
     expect(recap?.prompt?.match(/^- 「/gm)).toHaveLength(4);

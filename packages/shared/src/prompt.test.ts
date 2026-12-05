@@ -85,7 +85,7 @@ describe("buildPrompt", () => {
   });
 
   test("states the conclusion, the dates and the reason", () => {
-    expect(prompt).toContain("- 結論: 既存を活かす(入れ方: 既存を広げる)");
+    expect(prompt).toContain("- 結論: 既存を活かす(入れ方: 既存を拡張する)");
     expect(prompt).toContain("- 合意した日程: 2026-12-19");
     expect(prompt).toContain("- 成果を判定する日: 2027-01-16");
     expect(prompt).toContain("- 理由: いちばん点数が高く、既存の画面で足りる");
@@ -93,9 +93,9 @@ describe("buildPrompt", () => {
 
   test("compares every candidate and marks the chosen one, with the score at decision time", () => {
     expect(prompt).toContain(
-      "- [選んだ案] 請求詳細から承認まで完了できるようにする(既存を広げる): 96.0",
+      "- [選んだ案] 請求詳細から承認まで完了できるようにする(既存を拡張する): 96.0",
     );
-    expect(prompt).toContain("- 承認機能を新しく作る(別に足す): 32.0");
+    expect(prompt).toContain("- 承認機能を新しく作る(新しく追加する): 32.0");
   });
 
   test("shows the counts before and after", () => {

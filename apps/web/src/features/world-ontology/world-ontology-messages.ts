@@ -3,7 +3,7 @@ import { defineMessages } from "@/i18n/messages.ts";
 export const worldOntologyMessages = defineMessages({
   ja: {
     title: "World Ontology",
-    lead: "先行サービスのモデルを、出典つきで持ち込む。オブジェクト・属性・操作・関係から、設計の違いを比べる。",
+    lead: "先行サービスのモデルを出典つきで取り込み、オブジェクト・属性・操作・関係から設計の違いを比べます。",
     atlas: "Model atlas",
     topics: "比較するテーマ",
     search: "オントロジー・サービス・オブジェクトを検索",
@@ -22,7 +22,7 @@ export const worldOntologyMessages = defineMessages({
     detail: "詳細度",
     simple: "簡易",
     full: "全項目",
-    relations: "つながりの名前を表示",
+    relations: "関係の名前を表示",
     hint: "ドラッグで移動・Ctrl/⌘＋スクロールで拡大・クリックで詳細",
     zoomOut: "縮小",
     zoomIn: "拡大",

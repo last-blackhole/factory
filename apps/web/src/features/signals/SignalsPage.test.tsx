@@ -285,16 +285,18 @@ describe("resetting the demo data", () => {
     );
   const openDialog = async () => {
     await screen.findByText("施策 done");
-    fireEvent.click(screen.getByRole("button", { name: "デモのデータを消す" }));
+    fireEvent.click(screen.getByRole("button", { name: "デモデータをリセット" }));
     return screen.findByRole("alertdialog");
   };
 
   test("asks first, and does nothing when cancelled", async () => {
     const { container } = renderApp("/signals");
     const dialog = await openDialog();
-    expect(within(dialog).getByText("決定をすべて消して、最初の状態に戻します。")).toBeDefined();
+    expect(
+      within(dialog).getByText("すべての決定を削除して、最初の状態に戻します。"),
+    ).toBeDefined();
 
-    fireEvent.click(within(dialog).getByRole("button", { name: "やめる" }));
+    fireEvent.click(within(dialog).getByRole("button", { name: "キャンセル" }));
 
     await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
     expect(agreedIds(container)).toEqual(["done"]);
@@ -304,9 +306,9 @@ describe("resetting the demo data", () => {
     const { container } = renderApp("/signals");
     const dialog = await openDialog();
 
-    fireEvent.click(within(dialog).getByRole("button", { name: "消す" }));
+    fireEvent.click(within(dialog).getByRole("button", { name: "リセット" }));
 
-    expect((await screen.findByRole("status")).textContent).toBe("決定を 1 件消しました。");
+    expect((await screen.findByRole("status")).textContent).toBe("決定を 1 件削除しました。");
     // Nothing is agreed any more: the initiative is back in the ranking.
     await waitFor(() => expect(agreedIds(container)).toEqual([]));
     expect(container.querySelector('ol [data-initiative-id="done"]')).not.toBeNull();
@@ -324,9 +326,11 @@ describe("resetting the demo data", () => {
     renderApp("/signals");
     const dialog = await openDialog();
 
-    fireEvent.click(within(dialog).getByRole("button", { name: "消す" }));
+    fireEvent.click(within(dialog).getByRole("button", { name: "リセット" }));
 
-    expect((await within(dialog).findByRole("alert")).textContent).toContain("消せませんでした");
+    expect((await within(dialog).findByRole("alert")).textContent).toContain(
+      "リセットできませんでした",
+    );
     // The dialog stays open and the data is untouched.
     expect(screen.queryByRole("status")).toBeNull();
   });

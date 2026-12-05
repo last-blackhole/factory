@@ -57,10 +57,10 @@ test("the demo path: open an initiative, compare, agree, copy the prompt, see it
   // Choose the best option on its card (the form follows), fill in the decision and agree.
   await cards
     .nth(0)
-    .getByRole("button", { name: /^A .+に決める$/ })
+    .getByRole("button", { name: /^A「.+」に決める$/ })
     .click();
   await expect(cards.nth(0)).toHaveAttribute("data-chosen", "true");
-  await expect(page.getByRole("radio", { name: /^A .+を採用する$/ })).toBeChecked();
+  await expect(page.getByRole("radio", { name: /^A「.+」を採用する$/ })).toBeChecked();
   await page.screenshot({ path: `${screenshotDir}decision-room-chosen.png`, fullPage: true });
   await expect(page.getByText(/→ 既存を活かす/)).toBeVisible();
   await page.getByLabel("理由").fill("操作が 7 回から 2 回に減る");
@@ -108,7 +108,7 @@ test("a small trial can be chosen once an option is, and 'don't build' has no pr
 
   const trial = page.getByRole("checkbox", { name: "小さく試す" });
   await expect(trial).toHaveAttribute("aria-disabled", "true");
-  await page.getByRole("radio", { name: /^B .+を採用する$/ }).click();
+  await page.getByRole("radio", { name: /^B「.+」を採用する$/ }).click();
   await trial.click();
   await expect(trial).toBeChecked();
   await expect(page.getByText(/→ 小さく試す/)).toBeVisible();

@@ -7,7 +7,7 @@ export const initiativeDecisionMessages = defineMessages({
     loadFailed: "読み込めませんでした。時間をおいて、もう一度開いてください。",
     empty: "まだ決定がありません。",
     title: "決定と根拠",
-    lead: "Decision room で決めたこと。どの案を、どの根拠で選んだか。",
+    lead: "Decision room での決定と、どの案をどの根拠で選んだかの記録です。",
     decisionId: (id: string) => `決定 · ${id}`,
     evidence: (count: number) => `根拠 ${count} 件`,
     withReason: "理由つき",
