@@ -1,12 +1,15 @@
+import { StreamableHTTPTransport } from "@hono/mcp";
 import { OpenAPIHono } from "@hono/zod-openapi";
 import { resetDemoHandler } from "./demo/handlers.ts";
-import type { Bindings } from "./env.ts";
+import { type Bindings, createDatabase } from "./env.ts";
 import {
   createInitiativeDecisionHandler,
   getInitiativeHandler,
   listInitiativesHandler,
 } from "./initiatives/handlers.ts";
 import { createDecisionHandler, listDecisionsHandler } from "./ledger/handlers.ts";
+import { createMcpServer } from "./mcp.ts";
+import { resolveCaller } from "./mcp-auth.ts";
 import {
   createDecisionRoute,
   createInitiativeDecisionRoute,
@@ -40,6 +43,24 @@ export const app = new OpenAPIHono<{ Bindings: Bindings }>()
       : c.json({ error: "invalid_decision", issues: result.error.issues }, 400),
   )
   .openapi(resetDemoRoute, resetDemoHandler);
+
+// The handoff MCP server (ADR 0038), as remote MCP over Streamable HTTP.
+// There are no sessions: every request gets its own server and transport.
+// A key that is sent is checked before anything else, for reads as well (ADR 0050). Only this
+// route is checked: `/api/*` stays open (ADR 0011).
+app.all("/mcp", async (c) => {
+  const db = createDatabase(c.env.DB);
+  const caller = await resolveCaller(db, c.req.header("Authorization"));
+  if (caller === "rejected") {
+    return c.json({ error: "unauthorized", message: "API キーを確かめてください。" }, 401, {
+      "WWW-Authenticate": "Bearer",
+    });
+  }
+  const server = createMcpServer(db, caller);
+  const transport = new StreamableHTTPTransport();
+  await server.connect(transport);
+  return (await transport.handleRequest(c)) ?? c.body(null, 204);
+});
 
 export const openApiConfig = {
   openapi: "3.1.0",
