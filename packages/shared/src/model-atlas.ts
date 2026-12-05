@@ -34,6 +34,8 @@ export const atlasModelSchema = z
     service: textSchema,
     title: localizedTextSchema,
     summary: localizedTextSchema,
+    // Public product concepts are useful references without claiming an API schema exists.
+    basis: z.enum(["api", "product"]).default("api"),
     objects: z.tuple([atlasObjectSchema], atlasObjectSchema),
     relations: z.array(atlasRelationSchema),
     sources: z.tuple([sourceSchema], sourceSchema),
