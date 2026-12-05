@@ -93,6 +93,10 @@ Last Blackhole の決定 ──「factory を起動」ボタン(ADR 0054)
 - PR 1 件あたり、人が手元のマシンで実行したコマンドの数。目標は 0
 - PR を開いてから、プレビューと検証の証拠が PR に揃うまでの時間
 
+### 図
+
+全体の流れ、実行の状態、部品のつながりの図は [docs/design/cloud-pr-lifecycle.md](../design/cloud-pr-lifecycle.md) にある。
+
 ## 4. 決定の理由
 
 - 実装をクラウドセッションに移しても、使う人の coding agent をそのまま使う形は変わらない(ADR 0038)。Last Blackhole が実行環境をホストすることもない

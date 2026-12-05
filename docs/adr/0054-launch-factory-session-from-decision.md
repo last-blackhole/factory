@@ -91,6 +91,10 @@ Claude Code の routine(クラウドセッション)
 - 決定の画面でボタンを押してから、PR の URL が画面に出るまでの時間
 - 起動した実行のうち、`report_result` まで戻ってきた割合
 
+### 図
+
+全体の流れ、実行の状態、部品のつながりの図は [docs/design/cloud-pr-lifecycle.md](../design/cloud-pr-lifecycle.md) にある。
+
 ## 4. 決定の理由
 
 - routine を使えば、実行環境を自分たちで持たずに、画面から factory を始められる。ADR 0038 がボタンを棄却した理由(実行環境をホストすることになる)が、なくなった
