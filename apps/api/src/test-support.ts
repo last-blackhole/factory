@@ -73,7 +73,9 @@ export function createTestDatabase({ seed = false }: Options = {}): D1Database {
   sqlite.exec("PRAGMA foreign_keys = ON");
   for (const file of readdirSync(migrationsDir).sort()) {
     if (!file.endsWith(".sql") || (isSeedMigration(file) && !seed)) continue;
-    sqlite.exec(readFileSync(join(migrationsDir, file), "utf8"));
+    // D1 applies each migration file in one transaction, so deferred foreign keys are checked at its end.
+    const sql = readFileSync(join(migrationsDir, file), "utf8");
+    sqlite.transaction(() => sqlite.exec(sql))();
   }
 
   const statement = (sql: string, params: Param[]): Statement => ({

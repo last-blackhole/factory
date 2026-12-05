@@ -240,6 +240,16 @@ export const SAMPLE_ONTOLOGY: OntologyData = {
       actor: "admin",
       fields: [f("user_id"), f("skill_id"), f("level"), f("verified_by_user_id")],
     },
+    // The table behind the specialist directory, the first thing the factory shipped. It names who to
+    // transfer to, which users, user_skills and transfers already say: branch C on Signals strikes it.
+    {
+      id: "specialists",
+      name: "担当者",
+      sub: "specialists",
+      group: "knowhow",
+      actor: "admin",
+      fields: [f("id"), f("user_id"), f("area"), f("status"), f("extension")],
+    },
     {
       id: "ai_suggestions",
       name: "AI の提案",
@@ -318,6 +328,7 @@ export const SAMPLE_ONTOLOGY: OntologyData = {
     // Who knows what.
     { from: "users", to: "user_skills", label: "スキル", fromCard: "1", toCard: "0..n" },
     { from: "skills", to: "user_skills", label: "持つ人", fromCard: "1", toCard: "0..n" },
+    { from: "specialists", to: "users", label: "本人", fromCard: "0..1", toCard: "1" },
     { from: "calls", to: "ai_suggestions", label: "AI の提案", fromCard: "1", toCard: "0..n" },
     {
       from: "ai_suggestions",

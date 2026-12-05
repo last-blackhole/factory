@@ -96,9 +96,11 @@ export function SignalBranches({ signal, kindLabel, linkedTitles, onClose }: Pro
                     {t.history}
                   </span>
                   <ol className="flex flex-col gap-1.5 text-xs text-muted-foreground">
-                    {[t.historyProposed, t.historyStruck, t.historyBuilt].map((line) => (
-                      <li key={line}>{line}</li>
-                    ))}
+                    {[t.historyShipped, t.historyProposed, t.historyStruck, t.historyBuilt].map(
+                      (line) => (
+                        <li key={line}>{line}</li>
+                      ),
+                    )}
                   </ol>
                 </div>
               )}

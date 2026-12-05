@@ -27,15 +27,15 @@ describe("org ontology screen", () => {
     expect(within(nav).getByRole("link", { name: "Org Ontology" }).getAttribute("href")).toBe(
       "/org-ontology",
     );
-    expect(within(sidebar).getByText("21 / 21")).toBeDefined();
-    expect(within(diagram).getAllByRole("button")).toHaveLength(21);
-    expect(relations(diagram)).toHaveLength(29);
+    expect(within(sidebar).getByText("22 / 22")).toBeDefined();
+    expect(within(diagram).getAllByRole("button")).toHaveLength(22);
+    expect(relations(diagram)).toHaveLength(30);
   });
 
   test("unchecking an object removes it and its relations from the diagram", async () => {
     const { sidebar, diagram } = await open();
     fireEvent.click(within(sidebar).getByRole("checkbox", { name: "通話" }));
-    expect(within(sidebar).getByText("20 / 21")).toBeDefined();
+    expect(within(sidebar).getByText("21 / 22")).toBeDefined();
     expect(within(diagram).queryByRole("button", { name: "通話" })).toBeNull();
     expect(relations(diagram).some((r) => r?.startsWith("calls->") || r?.endsWith("->calls"))).toBe(
       false,
@@ -48,9 +48,9 @@ describe("org ontology screen", () => {
     expect(within(diagram).queryAllByRole("button")).toHaveLength(0);
     fireEvent.click(within(sidebar).getByRole("checkbox", { name: "契約" }));
     fireEvent.click(within(sidebar).getByRole("button", { name: "＋つながり" }));
-    expect(within(sidebar).getByText("4 / 21")).toBeDefined();
+    expect(within(sidebar).getByText("4 / 22")).toBeDefined();
     fireEvent.click(within(sidebar).getByRole("button", { name: "すべて" }));
-    expect(within(sidebar).getByText("21 / 21")).toBeDefined();
+    expect(within(sidebar).getByText("22 / 22")).toBeDefined();
   });
 
   test("clicking an object selects it and puts the unrelated ones out of focus", async () => {

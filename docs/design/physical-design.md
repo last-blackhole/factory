@@ -117,7 +117,7 @@ erDiagram
 | 列 | 型 | NULL | 説明 |
 |---|---|---|---|
 | `id` | text | 不可 | 主キー |
-| `kind` | text | 不可 | 観測の種類。`deal`(商談)、`interview`(インタビュー)、`inquiry`(問い合わせ)、`usage`(利用データ)、`competitor`(競合の動き) |
+| `kind` | text | 不可 | 観測の種類。`deal`(商談)、`interview`(インタビュー)、`inquiry`(問い合わせ)、`usage`(利用データ)、`competitor`(競合の動き)、`survey`(アンケート) |
 | `quote_ja`、`quote_en` | text | 不可 | 引用。日本語と英語 |
 | `source_location` | text | 不可 | 元の場所(URL または ID) |
 | `source_position` | text | 不可 | その中の位置(例: `#3`)。言語によらない書き方にする |
@@ -241,7 +241,7 @@ CREATE TABLE `signals` (
   `source_position` text NOT NULL,
   `fetched_at` integer NOT NULL,
   CONSTRAINT `signals_kind_check`
-    CHECK (`kind` IN ('deal', 'interview', 'inquiry', 'usage', 'competitor')),
+    CHECK (`kind` IN ('deal', 'interview', 'inquiry', 'usage', 'competitor', 'survey')),
   CONSTRAINT `signals_not_blank_check`
     CHECK (length(trim(`quote_ja`)) > 0
        AND length(trim(`quote_en`)) > 0
@@ -540,6 +540,7 @@ Org ontology のサンプルと同じ、Callwell(保険のコールセンター�
 | 競合の動き | 競合が、通話のあとの記録を自動で書く機能を出した | なし |
 | 問い合わせ | 請求がいまどうなっているか聞かれるたびに、保留にして請求のシステムを開いている | `claim-status-lookup` |
 | 利用データ | 請求の状況の質問で、通話の 31% が平均 90 秒の保留になっている | `claim-status-lookup` |
+| アンケート | 専門の担当の 6 割が、転送されてきた通話の経緯がわからないことを、いちばんの負担に挙げた | `transfer-handoff-memo` |
 
 - 競合の動きの声は、どの施策にもつなげない。「根拠のリンクは 0 件でもよい」(ADR 0029)を画面で見せる
 - 数値は、デモ用の対象アプリに合わせて直す(ピッチ台本の注意書きと同じ)

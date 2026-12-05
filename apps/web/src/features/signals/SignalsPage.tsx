@@ -24,7 +24,7 @@ type Props = {
 
 type Kind = Signal["kind"];
 // The order of the filters. Only the kinds that have a voice get one.
-const kinds: Kind[] = ["deal", "interview", "inquiry", "usage", "competitor"];
+const kinds: Kind[] = ["deal", "interview", "inquiry", "usage", "competitor", "survey"];
 // The filter that shows every kind.
 const all = "all";
 
@@ -45,6 +45,7 @@ export function SignalsPage({ selectedInitiativeId, onSelectInitiative }: Props)
     inquiry: t.kindInquiry,
     usage: t.kindUsage,
     competitor: t.kindCompetitor,
+    survey: t.kindSurvey,
   };
   const demo = useSignalsDemo(signals.data, initiatives.data);
   const fedIn = demo.signals;
