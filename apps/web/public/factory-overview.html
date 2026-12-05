@@ -30,7 +30,7 @@
           "Hiragino Sans", "Noto Sans JP", system-ui, -apple-system, "Segoe UI", sans-serif;
       }
       main {
-        max-width: 1520px;
+        max-width: 1760px;
         margin: 0 auto;
         padding: 28px 24px 48px;
       }
@@ -132,7 +132,7 @@
       .diagram svg {
         display: block;
         width: 100%;
-        min-width: 1100px;
+        min-width: 1300px;
         height: auto;
       }
       .legend {
@@ -230,7 +230,7 @@
       </section>
 
       <section class="diagram" aria-label="Architecture">
-        <svg id="diagram" viewBox="0 55 1480 760" role="img"></svg>
+        <svg id="diagram" viewBox="0 55 1720 760" role="img"></svg>
       </section>
       <div class="legend">
         <span class="done" data-i18n="legendDone"></span>
@@ -264,10 +264,10 @@
       const TEXT = {
         ja: {
           title: "Software Factory の現状",
-          lead: "2026-12-05 時点の main。Last Blackhole が何を作るか(作らないか)を決め、使う人の coding agent が factory になる。",
-          conceptTitle: "コンセプト: outcome を出す factory",
+          lead: "2026-12-05 時点の main。Demand Factory(Last Blackhole)が何を作るか(作らないか)を決め、使う人の coding agent が Software Factory になる。",
+          conceptTitle: "コンセプト: Demand と Outcome",
           conceptBody:
-            "Last Blackhole は factory をホストしない。決定と根拠を MCP で渡し、結果を受け取るだけ。コードは Last Blackhole の側に来ない(ADR 0038)。",
+            "Demand Factory(Last Blackhole)が、届いた声とオントロジーの分析から、何を作るか(作らないか)を決める。Software Factory がその決定を実装して outcome を出し、行動が変わったかで測る。間を渡るのは決定と根拠だけ(ADR 0027)。",
           byofTitle: "Bring Your Own Factory",
           byofBody:
             "factory は使う人のリポジトリに置く。進め方と規範は AGENTS.md と principles/、合否は CI の Gate が決める。",
@@ -279,7 +279,7 @@
           legendTodo: "まだない",
           s1Title: "決める → 出す はつながった",
           s1Body:
-            "Decision room で合意した決定が、コピー、MCP、起動ボタンで agent に渡り、PR になり、承認で本番まで自動で届く。",
+            "声をオントロジーで分析して分岐を出し、Decision room で合意した決定が、コピー、MCP、起動ボタンで agent に渡る。PR になり、承認で本番まで自動で届く。",
           s2Title: "輪はまだ閉じていない",
           s2Body:
             "出した機能が期待した行動を生んだかを測り(Gate B)、外れたら消す後半がない。行動イベントの計測もまだ。",
@@ -290,10 +290,10 @@
         },
         en: {
           title: "Software Factory: where it stands",
-          lead: "main as of 2026-12-05. Last Blackhole decides what to build (and what not to build); the user's own coding agent becomes the factory.",
-          conceptTitle: "Concept: a factory that ships outcomes",
+          lead: "main as of 2026-12-05. The Demand Factory (Last Blackhole) decides what to build, and what not to; the user's own coding agent becomes the Software Factory.",
+          conceptTitle: "Concept: Demand and Outcome",
           conceptBody:
-            "Last Blackhole does not host the factory. It hands over decisions and evidence over MCP and takes results back. Code never comes to Last Blackhole (ADR 0038).",
+            "The Demand Factory (Last Blackhole) decides what to build, and what not to, from incoming feedback and ontology analysis. The Software Factory implements the decision and ships an outcome, measured by whether behavior changed. Only decisions and their evidence cross between them (ADR 0027).",
           byofTitle: "Bring Your Own Factory",
           byofBody:
             "The factory lives in the user's repository: AGENTS.md and principles/ set the playbook, and CI gates decide pass or fail.",
@@ -305,7 +305,7 @@
           legendTodo: "Not built yet",
           s1Title: "Decide → ship is connected",
           s1Body:
-            "A decision agreed in the Decision room reaches the agent by copy, MCP or the launch button, becomes a PR, and an approval carries it to production.",
+            "Feedback is analyzed against the ontology into branches; the decision agreed in the Decision room reaches the agent by copy, MCP or the launch button, becomes a PR, and an approval carries it to production.",
           s2Title: "The loop is not closed",
           s2Body:
             "Missing: measuring whether a shipped feature changed behavior (Gate B), and removing it when it did not. Behavior events are not recorded yet.",
@@ -328,10 +328,10 @@
       const ZONES = [
         {
           x: 20,
-          w: 300,
+          w: 540,
           icons: ["lastblackhole"],
-          ja: ["Last Blackhole", "何を作るか決める"],
-          en: ["Last Blackhole", "decide what to build"],
+          ja: ["Demand Factory", "Last Blackhole: 何を作るか(作らないか)を決める"],
+          en: ["Demand Factory", "Last Blackhole: decide what to build, and what not to"],
         },
         {
           x: 350,
@@ -344,8 +344,8 @@
           x: 680,
           w: 380,
           icons: ["github"],
-          ja: ["Software Factory", "使う人のリポジトリと agent"],
-          en: ["Software Factory", "the user's repo and agent"],
+          ja: ["Software Factory", "outcome を出す: 使う人のリポジトリと agent"],
+          en: ["Software Factory", "ships outcomes: the user's repo and agent"],
           badges: ["BYOF", "BYOA"],
         },
         {
@@ -360,40 +360,74 @@
       // Nodes: status is done | partial | todo.
       const N = {
         signals: {
-          x: 45,
+          x: 40,
           y: 150,
-          w: 250,
+          w: 240,
           s: "done",
           icons: ["lastblackhole"],
           ja: ["Signals", "届いた声と RICE の順位"],
           en: ["Signals", "feedback ranked by RICE"],
         },
+        branches: {
+          x: 40,
+          y: 270,
+          w: 240,
+          h: 74,
+          s: "partial",
+          icons: ["lastblackhole"],
+          ja: [
+            "分岐とプロトタイプ",
+            "声からデータモデルの案を出し",
+            "案ごとに UI を生成(見本データ)",
+          ],
+          en: [
+            "Branches + prototypes",
+            "data-model options per signal,",
+            "a UI for each (sample data)",
+          ],
+        },
         decision: {
-          x: 45,
-          y: 290,
-          w: 250,
+          x: 40,
+          y: 400,
+          w: 240,
+          h: 74,
           s: "done",
           icons: ["lastblackhole"],
-          ja: ["Decision room", "4 つの確認と測り方が必須"],
-          en: ["Decision room", "4 checks + a metric to agree"],
+          ja: ["Decision room", "案ごとの RICE を比べる", "4 つの確認と測り方が揃って合意"],
+          en: ["Decision room", "compare RICE per option", "agree only with 4 checks + a metric"],
         },
         ledger: {
-          x: 45,
-          y: 435,
-          w: 250,
+          x: 40,
+          y: 530,
+          w: 240,
           s: "done",
           icons: ["lastblackhole"],
           ja: ["Ledger", "作った / 作らない / 消した"],
           en: ["Ledger", "built / not built / removed"],
         },
-        ontology: {
-          x: 45,
-          y: 600,
-          w: 250,
+        org: {
+          x: 300,
+          y: 160,
+          w: 240,
+          h: 74,
           s: "done",
           icons: ["lastblackhole"],
-          ja: ["Org / World ontology", "データモデルとモデル比較"],
-          en: ["Org / World ontology", "data model, model atlas"],
+          ja: ["Org Ontology", "顧客の業務とプロダクトを", "オブジェクトと関係で分析"],
+          en: ["Org Ontology", "customer work and the product", "as objects and relations"],
+        },
+        world: {
+          x: 300,
+          y: 265,
+          w: 240,
+          h: 74,
+          s: "done",
+          icons: ["lastblackhole"],
+          ja: ["World Ontology", "先行サービスのモデルを", "出典つきで比較(Model atlas)"],
+          en: [
+            "World Ontology",
+            "compare incumbents' models",
+            "with official sources (Model atlas)",
+          ],
         },
         copy: {
           x: 375,
@@ -542,6 +576,10 @@
         },
       };
       for (const n of Object.values(N)) n.h ??= 64;
+      // Zones after the first sit DX to the right of where their x values say.
+      const DX = 240;
+      for (const z of ZONES.slice(1)) z.x += DX;
+      for (const n of Object.values(N)) if (n.x > 560 - DX) n.x += DX;
 
       const at = (id, side, off = 0) => {
         const n = N[id];
@@ -556,21 +594,34 @@
 
       // Edges: points, dashed, both ends, label + label position.
       const EDGES = [
-        { p: down("signals", "decision") },
+        { p: down("signals", "branches") },
+        { p: hvh(at("org", "l"), at("branches", "r", -10), 290) },
+        { p: hvh(at("world", "l"), at("branches", "r", 10), 290) },
+        { p: down("branches", "decision") },
         { p: down("decision", "ledger") },
-        { p: hvh(at("decision", "r"), at("copy", "l"), 335) },
-        { p: hvh(at("decision", "r"), at("launch", "l"), 335) },
-        { p: hvh(at("decision", "r"), at("mcp", "l", -22), 335) },
-        { p: [at("mcp", "l", 22), at("ledger", "r", 0)], label: "report_result", lx: 335, ly: 515 },
-        { p: hvh(at("copy", "r"), at("agent", "l", -12), 665) },
-        { p: hvh(at("launch", "r"), at("agent", "l", -12), 665) },
-        { p: hvh(at("mcp", "r"), at("agent", "l", 12), 665), both: true },
+        { p: hvh(at("decision", "r"), at("copy", "l"), 575) },
+        { p: hvh(at("decision", "r"), at("launch", "l"), 575) },
+        { p: hvh(at("decision", "r"), at("mcp", "l", -22), 575) },
+        {
+          p: [
+            at("mcp", "l", 22),
+            [565, at("mcp", "l", 22)[1]],
+            [565, at("ledger", "r")[1]],
+            at("ledger", "r"),
+          ],
+          label: "report_result",
+          lx: 420,
+          ly: at("ledger", "r")[1] + 4,
+        },
+        { p: hvh(at("copy", "r"), at("agent", "l", -12), 905) },
+        { p: hvh(at("launch", "r"), at("agent", "l", -12), 905) },
+        { p: hvh(at("mcp", "r"), at("agent", "l", 12), 905), both: true },
         { p: down("agent", "pr") },
         { p: down("pr", "ci") },
         { p: down("ci", "events"), dashed: true },
         { p: down("events", "verify"), dashed: true },
         { p: down("verify", "approve"), dashed: true },
-        { p: hvh(at("approve", "r"), at("deploy", "l"), 1075) },
+        { p: hvh(at("approve", "r"), at("deploy", "l"), 1315) },
         { p: [at("deploy", "r"), at("slack", "l")] },
         { p: [at("deploy", "b", -62), [at("deploy", "b", -62)[0], N.worker.y]] },
         { p: down("worker", "sentry") },
@@ -580,16 +631,18 @@
           p: [
             at("remove", "b"),
             [at("remove", "b")[0], 790],
-            [32, 790],
-            [32, at("decision", "l")[1]],
+            [30, 790],
+            [30, at("decision", "l")[1]],
             at("decision", "l"),
           ],
           dashed: true,
           labelKey: "loop",
-          lx: 700,
+          lx: 860,
           ly: 780,
         },
+        { p: [], labelKey: "analyze", lx: 420, ly: 372 },
       ];
+      const ANALYZE = { ja: "オントロジーで分析", en: "analyze with the ontology" };
       const LOOP = {
         ja: "消す決定を Decision room に戻す",
         en: "decision to remove goes back to the Decision room",
@@ -633,6 +686,7 @@
           });
         }
         for (const e of EDGES) {
+          if (!e.p.length) continue;
           const d = e.p.map((pt, i) => `${i ? "L" : "M"}${pt[0]},${pt[1]}`).join(" ");
           out.push(
             `<path d="${d}" fill="none" stroke="#7b8794" stroke-width="1.6" ${e.dashed ? 'stroke-dasharray="5 4"' : ""} marker-end="url(#arrow)" ${e.both ? 'marker-start="url(#arrow)"' : ""}/>`,
@@ -660,7 +714,7 @@
           });
         }
         for (const e of EDGES) {
-          const label = e.labelKey === "loop" ? LOOP[lang] : e.label;
+          const label = { loop: LOOP, analyze: ANALYZE }[e.labelKey]?.[lang] ?? e.label;
           if (label) {
             const w = label.length * (lang === "ja" && e.labelKey ? 12 : 6.6) + 12;
             out.push(
