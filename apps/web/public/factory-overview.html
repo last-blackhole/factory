@@ -122,6 +122,72 @@
         width: 20px;
         height: 20px;
       }
+      .mcp {
+        margin-bottom: 18px;
+      }
+      .mcp-head {
+        display: flex;
+        gap: 12px;
+        align-items: flex-start;
+      }
+      .mcp-head img {
+        width: 28px;
+        height: 28px;
+        margin-top: 2px;
+      }
+      .mcp table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 12px;
+        font-size: 13px;
+      }
+      .mcp th,
+      .mcp td {
+        text-align: left;
+        padding: 7px 10px;
+        border-bottom: 1px solid var(--line);
+        vertical-align: top;
+      }
+      .mcp th {
+        color: var(--muted);
+        font-weight: 600;
+        font-size: 12px;
+      }
+      .mcp td:first-child {
+        white-space: nowrap;
+      }
+      .kind {
+        display: inline-block;
+        font-size: 11.5px;
+        font-weight: 700;
+        border-radius: 6px;
+        padding: 1px 8px;
+        white-space: nowrap;
+      }
+      .kind.read {
+        background: #e7f0ff;
+        color: #1d4ed8;
+      }
+      .kind.write {
+        background: #fde8e8;
+        color: #b42318;
+      }
+      .mcp pre {
+        margin: 12px 0 0;
+        padding: 10px 12px;
+        background: var(--ink);
+        color: #fff;
+        border-radius: 8px;
+        font-size: 12.5px;
+        overflow-x: auto;
+      }
+      .mcp-more {
+        margin: 10px 0 0;
+        font-size: 13px;
+      }
+      .mcp-more a {
+        color: var(--accent);
+      }
       .diagram {
         background: #fff;
         border: 1px solid var(--line);
@@ -229,6 +295,55 @@
         </div>
       </section>
 
+      <section class="card mcp">
+        <div class="mcp-head">
+          <img src="https://cdn.simpleicons.org/modelcontextprotocol" alt="MCP" />
+          <div>
+            <h2 data-i18n="mcpTitle"></h2>
+            <p data-i18n="mcpBody"></p>
+          </div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th data-i18n="mcpTool"></th>
+              <th data-i18n="mcpKind"></th>
+              <th data-i18n="mcpWhat"></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>list_decisions</code></td>
+              <td><span class="kind read" data-i18n="mcpRead"></span></td>
+              <td data-i18n="mcpList"></td>
+            </tr>
+            <tr>
+              <td><code>get_decision</code></td>
+              <td><span class="kind read" data-i18n="mcpRead"></span></td>
+              <td data-i18n="mcpGet"></td>
+            </tr>
+            <tr>
+              <td><code>search_signals</code></td>
+              <td><span class="kind read" data-i18n="mcpRead"></span></td>
+              <td data-i18n="mcpSearch"></td>
+            </tr>
+            <tr>
+              <td><code>report_result</code></td>
+              <td><span class="kind write" data-i18n="mcpWrite"></span></td>
+              <td data-i18n="mcpReport"></td>
+            </tr>
+          </tbody>
+        </table>
+        <pre><code>claude mcp add --transport http last-blackhole https://c0mpiled-kfc.taikid16.workers.dev/api/mcp</code></pre>
+        <p class="mcp-more">
+          <a
+            data-i18n="mcpDocs"
+            data-href-ja="https://c0mpiled-kfc-dev-docs.taikid16.workers.dev/mcp"
+            data-href-en="https://c0mpiled-kfc-dev-docs.taikid16.workers.dev/en/mcp"
+          ></a>
+        </p>
+      </section>
+
       <section class="diagram" aria-label="Architecture">
         <svg id="diagram" viewBox="0 55 1720 760" role="img"></svg>
       </section>
@@ -287,6 +402,20 @@
           s3Body:
             "行動イベントの計測と、イベントが発火しない PR を落とす CI の Gate(#16)。その次が、外れた施策を削除の PR にする流れ。",
           footer: "2026-12-05 時点",
+          mcpTitle: "MCP で Last Blackhole を参照・操作する",
+          mcpBody:
+            "coding agent に URL を 1 つ足すと、agent が Last Blackhole の決定と根拠を読み、実装の結果を書き戻せる(ADR 0049)。読み取りはキーなしで、書き込みはワークスペースごとの API キーで行う(ADR 0050)。",
+          mcpTool: "ツール",
+          mcpKind: "種類",
+          mcpWhat: "できること",
+          mcpRead: "参照",
+          mcpWrite: "操作(API キー)",
+          mcpList: "合意した決定の一覧を返す。「作らない」と決めた施策は含まない",
+          mcpGet:
+            "決定 1 件をプロンプトの形で返す。結論と理由、変える行動、根拠の引用、測り方、任せ方の段階と予算の上限が入る",
+          mcpSearch: "根拠になった声を探す。実装の途中で、本当にそう言っているかを確かめる",
+          mcpReport: "PR の URL、検証の証拠、計測値、費用を、決定に付けて返す。Ledger に残る",
+          mcpDocs: "MCP の登録と認証の手順(Developer Docs)→",
         },
         en: {
           title: "Software Factory: where it stands",
@@ -313,6 +442,22 @@
           s3Body:
             "Record behavior events and add a CI gate that fails PRs whose events never fire (#16). Then turn missed initiatives into removal PRs.",
           footer: "As of 2026-12-05",
+          mcpTitle: "Read and operate Last Blackhole over MCP",
+          mcpBody:
+            "Add one URL to a coding agent, and the agent can read Last Blackhole's decisions and evidence and write its results back (ADR 0049). Reads need no key; writes use a per-workspace API key (ADR 0050).",
+          mcpTool: "Tool",
+          mcpKind: "Kind",
+          mcpWhat: "What it does",
+          mcpRead: "Read",
+          mcpWrite: "Write (API key)",
+          mcpList: 'Lists agreed decisions. Initiatives decided as "don\'t build" are left out',
+          mcpGet:
+            "Returns one decision as a prompt: conclusion and reasons, the behavior to change, quoted evidence, the metric, autonomy level and budget cap",
+          mcpSearch:
+            "Searches the feedback behind a decision, to check mid-implementation that people really said it",
+          mcpReport:
+            "Returns PR URLs, verification evidence, metrics and cost, attached to the decision and kept in the Ledger",
+          mcpDocs: "How to register the MCP server and authenticate (Developer Docs) →",
         },
       };
 
@@ -454,8 +599,16 @@
           h: 90,
           s: "done",
           icons: ["modelcontextprotocol"],
-          ja: ["MCP サーバー", "list_decisions・get_decision", "search_signals・report_result"],
-          en: ["MCP server", "list_decisions, get_decision", "search_signals, report_result"],
+          ja: [
+            "MCP サーバー",
+            "参照: list_decisions・get_decision・",
+            "search_signals / 操作: report_result",
+          ],
+          en: [
+            "MCP server",
+            "read: list_decisions, get_decision,",
+            "search_signals / write: report_result",
+          ],
         },
         agent: {
           x: 705,
@@ -732,6 +885,9 @@
         document.documentElement.lang = lang;
         for (const el of document.querySelectorAll("[data-i18n]")) {
           el.textContent = TEXT[lang][el.dataset.i18n];
+        }
+        for (const a of document.querySelectorAll("[data-href-ja]")) {
+          a.href = a.dataset[lang === "ja" ? "hrefJa" : "hrefEn"];
         }
         for (const b of document.querySelectorAll("[data-lang]")) {
           b.setAttribute("aria-pressed", String(b.dataset.lang === lang));
