@@ -65,6 +65,14 @@ jobs:
           echo "Affected between ${base} and ${head}"
           bun nx affected -t typecheck test build --base="${base}" --head="${head}"
 
+      - name: Diff coverage (lines changed in the pull request)
+        if: github.event_name == 'pull_request'
+        env:
+          # The checkout is the merge of the pull request into its base, so the
+          # diff against the base is exactly what the pull request changes.
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+        run: bun run coverage:diff --base "${PR_BASE}" --threshold 80
+
   terraform:
     runs-on: ubuntu-latest
     timeout-minutes: 5
