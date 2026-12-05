@@ -46,9 +46,9 @@ describe("signal branches", () => {
     expect(screen.getByRole("button", { name: /分岐 A/ }).getAttribute("aria-pressed")).toBe(
       "true",
     );
-    expect(screen.getByText("取り消し · 転送と重複")).toBeDefined();
-    expect(screen.getByText("最初に作った担当者のテーブルを使う")).toBeDefined();
-    expect(within(prototype()).getByText(/免責額 \$500/)).toBeDefined();
+    expect(screen.getByText("却下 · 転送と重複")).toBeDefined();
+    expect(screen.getByText("先に作った担当者のテーブルを使う")).toBeDefined();
+    expect(within(prototype()).getByText(/免責額の \$500/)).toBeDefined();
   });
 
   test("branch A keeps an answer per question", () => {
@@ -59,7 +59,7 @@ describe("signal branches", () => {
     expect(prototype().querySelectorAll("[data-answer]")).toHaveLength(2);
     expect(within(prototype()).getByText("この通話の答え 2 件")).toBeDefined();
     fireEvent.click(within(prototype()).getAllByRole("button", { name: "お客さまに伝えた" })[0]!);
-    expect(within(prototype()).getByText("伝えた · 転送なし")).toBeDefined();
+    expect(within(prototype()).getByText("伝達済み · 転送なし")).toBeDefined();
   });
 
   test("branch B overwrites the answer when the next question comes", () => {
@@ -75,11 +75,11 @@ describe("signal branches", () => {
   test("branch C is struck and its directory only transfers", () => {
     open();
     fireEvent.click(screen.getByRole("button", { name: /分岐 C/ }));
-    expect(screen.getByText(/この分岐は取り消しました/)).toBeDefined();
+    expect(screen.getByText(/この分岐は却下しました/)).toBeDefined();
     fireEvent.change(within(prototype()).getByRole("textbox", { name: "担当者を探す" }), {
       target: { value: "zzz" },
     });
-    expect(within(prototype()).getByText("当てはまる担当者はいません。")).toBeDefined();
+    expect(within(prototype()).getByText("条件に合う担当者はいません。")).toBeDefined();
     fireEvent.change(within(prototype()).getByRole("textbox", { name: "担当者を探す" }), {
       target: { value: "" },
     });

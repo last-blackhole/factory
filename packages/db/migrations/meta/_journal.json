@@ -85,6 +85,13 @@
       "when": 1796462882768,
       "tag": "0011_seed_survey",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "6",
+      "when": 1796515200000,
+      "tag": "0012_seed_ja_copy",
+      "breakpoints": true
     }
   ]
 }
