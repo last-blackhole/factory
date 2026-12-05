@@ -36,6 +36,11 @@ pre-push:
       # (ADR 0023, 0024, 0015).
       run: mise exec -- bun nx affected -t typecheck test build
 
+    - name: fallow
+      # Dead code, duplication and complexity that the commits not yet on main
+      # introduce. Findings that were already on main do not fail the push.
+      run: mise exec -- bun run fallow:audit --base origin/main
+
     - name: terraform-validate
       # Only when the commits not yet on main touch Terraform.
       run: |
