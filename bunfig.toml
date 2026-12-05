@@ -1,0 +1,3 @@
+[run]
+# Run package.json scripts and binaries on Bun instead of Node.js (ADR 0007).
+bun = true

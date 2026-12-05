@@ -1,0 +1,28 @@
+{
+  "name": "c0mpiled-kfc",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "type": "module",
+  "scripts": {
+    "prepare": "lefthook install",
+    "build": "nx run-many -t build",
+    "typecheck": "nx run-many -t typecheck",
+    "test": "nx run-many -t test",
+    "coverage:diff": "bun scripts/diff-coverage.ts",
+    "lint": "oxlint --deny-warnings",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check"
+  },
+  "devDependencies": {
+    "eslint-plugin-zod": "5.4.0",
+    "lefthook": "2.2.4",
+    "nx": "24.1.0",
+    "oxfmt": "0.81.0",
+    "oxlint": "1.96.0",
+    "tsrs": "7.1.0-beta.tsrs9"
+  },
+  "packageManager": "bun@1.4.5"
+}

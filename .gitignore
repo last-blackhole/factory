@@ -1,0 +1,30 @@
+.DS_Store
+node_modules/
+.env
+.env.*
+__pycache__/
+.venv/
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+tfplan
+
+# Nx
+.nx/cache
+.nx/workspace-data
+
+# Cloudflare (cf CLI build output, generated types, local state)
+.cloudflare/
+.wrangler/
+.dev.vars*
+dist/
+
+# Local evidence (E2E output, screenshots)
+tmp/
+test-results/
+
+# Personal mise settings (environment variables for scripts/terraform.sh)
+mise.local.toml
