@@ -12,6 +12,13 @@ Build an AI agent-powered **Software Factory** that automates or reinvents one o
 (spec, design, codegen, testing/QA, review/security, deploy/infra, ops/monitoring, maintenance/migration),
 and use it to build a product tackling a challenge from YC's Requests for Startups (Winter 2027).
 
+## Factory overview
+
+**[Software Factory: where it stands](https://c0mpiled-kfc.taikid16.workers.dev/factory-overview.html)** (日本語 / English)
+
+One architecture picture of the factory: the BYOF (Bring Your Own Factory) and BYOA (Bring Your Own Agent) concept, and which parts work today.
+The page is `apps/web/public/factory-overview.html`, served by the app's Worker.
+
 ## Run locally
 
 Web (`apps/web`, React + Vite) and API (`apps/api`, Hono) run as one Cloudflare Worker (ADR 0040).
