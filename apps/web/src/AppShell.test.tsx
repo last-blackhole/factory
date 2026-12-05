@@ -29,7 +29,7 @@ describe("the frame around the screens", () => {
     fireEvent.click(toggle);
     expect(state()).toBe("collapsed");
     // Folded, the screens keep their names.
-    expect(within(nav).getByRole("link", { name: "記録" })).toBeDefined();
+    expect(within(nav).getByRole("link", { name: "シグナル" })).toBeDefined();
 
     fireEvent.click(toggle);
     expect(state()).toBe("expanded");
@@ -44,6 +44,17 @@ describe("the frame around the screens", () => {
     fireEvent.click(screen.getByRole("button", { name: "Toggle Sidebar" }));
 
     const nav = await screen.findByRole("navigation", { name: "メイン" });
-    await waitFor(() => expect(within(nav).getAllByRole("link")).toHaveLength(5));
+    await waitFor(() => expect(within(nav).getAllByRole("link")).toHaveLength(4));
+  });
+
+  test("the ledger opens from More at the sidebar's foot", async () => {
+    renderApp("/signals");
+    const nav = await screen.findByRole("navigation", { name: "メイン" });
+    expect(within(nav).queryByRole("link", { name: "記録" })).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "その他" }));
+
+    const ledger = await screen.findByRole("menuitem", { name: "記録" });
+    expect(ledger.getAttribute("href")).toBe("/ledger");
   });
 });

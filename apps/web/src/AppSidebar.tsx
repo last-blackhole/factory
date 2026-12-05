@@ -1,6 +1,12 @@
 import { Link, useLocation } from "@tanstack/react-router";
-import { BookText, Globe, MessagesSquare, Network, Target } from "lucide-react";
+import { BookText, Ellipsis, Globe, MessagesSquare, Network, Target } from "lucide-react";
 import { BlackholeMark } from "@/components/BlackholeMark.tsx";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuLinkItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu.tsx";
 import {
   Sidebar,
   SidebarContent,
@@ -24,7 +30,7 @@ const languages = [
   { locale: "ja", code: "JA", name: "日本語", label: "日本語" },
 ] as const;
 
-// The mark, one entry per screen, and the settings at the foot. Collapsed, it shows the icons
+// The mark, one entry per main screen, and at the foot the rarer screens (under More) and the settings. Collapsed, it shows the icons
 // only: each entry keeps its name for screen readers and as a tooltip.
 export function AppSidebar() {
   const t = useMessages(shellMessages);
@@ -34,7 +40,6 @@ export function AppSidebar() {
   const screens = [
     { to: "/signals", label: t.signals, icon: Target },
     { to: "/decision-room", label: t.decisionRoom, icon: MessagesSquare },
-    { to: "/ledger", label: t.ledger, icon: BookText },
     { to: "/org-ontology", label: t.orgOntology, icon: Network },
     { to: "/world-ontology", label: t.worldOntology, icon: Globe },
   ] as const;
@@ -76,6 +81,30 @@ export function AppSidebar() {
         </SidebarGroup>
       </SidebarContent>
       <SidebarFooter>
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                render={
+                  <SidebarMenuButton
+                    tooltip={t.more}
+                    isActive={pathname.startsWith("/ledger")}
+                    aria-label={t.more}
+                  />
+                }
+              >
+                <Ellipsis aria-hidden />
+                <span>{t.more}</span>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent side="right" align="end">
+                <DropdownMenuLinkItem render={<Link to="/ledger" />}>
+                  <BookText aria-hidden />
+                  {t.ledger}
+                </DropdownMenuLinkItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </SidebarMenuItem>
+        </SidebarMenu>
         <SidebarGroup className="p-0">
           <SidebarGroupLabel>{t.language}</SidebarGroupLabel>
           <SidebarGroupContent role="group" aria-label={t.language}>
