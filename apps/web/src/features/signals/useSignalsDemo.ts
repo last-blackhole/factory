@@ -32,18 +32,9 @@ export function useSignalsDemo(
   const extras = demoInitiatives(t.demoInitiative);
   const everyInitiative = [...(initiatives ?? []), ...extras];
   const order = arrivalOrder(demoFeed(real ?? [], everyInitiative, t.demoQuote, today));
-  const active = arrived !== null;
-  const latest = active ? order[Math.max(0, arrived - 1)] : undefined;
-
-  return {
-    active,
-    // The voices on screen, the newest first.
-    signals: active ? order.slice(0, arrived).reverse() : real,
-    // The made-up initiatives in the race (none outside the demo).
-    extras: active ? extras : [],
-    freshId: arrived ? latest?.id : undefined,
-    week: isoWeek(latest ? new Date(latest.source.fetchedAt) : today),
-    scores: active ? replayScores(everyInitiative, order, arrived) : undefined,
+  const weekOf = (signal: Signal | undefined) =>
+    isoWeek(signal ? new Date(signal.source.fetchedAt) : today);
+  const controls = {
     canAdvance: order.length > 0 && target < order.length,
     advance: () => {
       setArrived((n) => n ?? 0);
@@ -53,5 +44,30 @@ export function useSignalsDemo(
       setArrived(null);
       setTarget(0);
     },
+  };
+
+  if (arrived === null) {
+    // Outside the demo: what the API sends, in the week the page was opened in.
+    return {
+      ...controls,
+      active: false,
+      signals: real,
+      extras: [] as InitiativeSummary[],
+      freshId: undefined,
+      week: weekOf(undefined),
+      scores: undefined,
+    };
+  }
+  return {
+    ...controls,
+    active: true,
+    // The voices on screen, the newest first.
+    signals: order.slice(0, arrived).reverse(),
+    // The made-up initiatives in the race.
+    extras,
+    freshId: order[arrived - 1]?.id,
+    // The week being fed: it changes as soon as the button is pressed, before its voices are in.
+    week: weekOf(order[Math.max(0, target - 1)]),
+    scores: replayScores(everyInitiative, order, arrived),
   };
 }

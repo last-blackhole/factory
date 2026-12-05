@@ -199,8 +199,9 @@ describe("signals screen", () => {
 
     await waitFor(() => expect(voices()).toBeGreaterThan(0));
     expect(screen.getByText("いま投入")).toBeDefined();
+    // The week moves on as soon as the button is pressed.
     fireEvent.click(screen.getByRole("button", { name: "週を進める（デモ）" }));
-    await waitFor(() => expect(screen.getByText("第40週")).toBeDefined(), { timeout: 5000 });
+    expect(screen.getByText("第40週")).toBeDefined();
 
     fireEvent.click(screen.getByRole("button", { name: "デモを終える" }));
     expect(voices()).toBe(3);
