@@ -381,7 +381,8 @@ describe("ledger of decisions", () => {
     fireEvent.click(screen.getByRole("button", { name: "合意する" }));
     await screen.findByTestId("prompt");
 
-    fireEvent.click(screen.getByRole("link", { name: "記録" }));
+    fireEvent.click(screen.getByRole("button", { name: "その他" }));
+    fireEvent.click(await screen.findByRole("menuitem", { name: "記録" }));
 
     const row = await waitFor(() => {
       const found = container.querySelector('li[data-decision-id="LB-1"]');
