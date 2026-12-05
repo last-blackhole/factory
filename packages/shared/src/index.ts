@@ -1,4 +1,5 @@
 // Code shared between the web app and the API lives here.
+export * from "./behavior-event.ts";
 export * from "./conclusion.ts";
 export * from "./decision.ts";
 export * from "./gate.ts";

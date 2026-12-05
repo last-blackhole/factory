@@ -1,5 +1,6 @@
 export * as schema from "./schema.ts";
 export {
+  behaviorEvents,
   decisionNumberHighWater,
   decisionResults,
   decisions,

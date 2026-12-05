@@ -18,6 +18,15 @@ const decision = {
 };
 
 let open: ReturnType<typeof mock>;
+let beacon: ReturnType<typeof mock>;
+
+// The names of the behavior events sent so far.
+const sentEvents = async () =>
+  Promise.all(
+    beacon.mock.calls.map(
+      async ([, blob]) => (JSON.parse(await (blob as Blob).text()) as { name: string }).name,
+    ),
+  );
 
 const useClipboard = (writeText: () => Promise<void>) =>
   Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
@@ -39,6 +48,8 @@ beforeEach(() => {
   localStorage.setItem("locale", "ja");
   open = mock();
   window.open = open as unknown as typeof window.open;
+  beacon = mock(() => true);
+  Object.defineProperty(navigator, "sendBeacon", { value: beacon, configurable: true });
   render(<PromptCard decision={decision} />);
 });
 afterEach(cleanup);
@@ -50,6 +61,18 @@ test("a prompt too long for the link opens the app once the copy has worked", as
 
   expect(screen.getByRole("status").textContent).toBe("コピーしました");
   expect(open).toHaveBeenCalledWith("claude://", "_self");
+  expect(await sentEvents()).toEqual(["prompt_copied"]);
+});
+
+test("the copy button records that the prompt was copied", async () => {
+  useClipboard(() => Promise.resolve());
+
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: "コピー" }));
+  });
+
+  expect(screen.getByRole("status").textContent).toBe("コピーしました");
+  expect(await sentEvents()).toEqual(["prompt_copied"]);
 });
 
 test("a prompt too long for the link does not open the app when the copy is refused", async () => {
@@ -59,4 +82,5 @@ test("a prompt too long for the link does not open the app when the copy is refu
 
   expect(screen.getByRole("alert").textContent).toContain("コピーできませんでした");
   expect(open).not.toHaveBeenCalled();
+  expect(beacon).not.toHaveBeenCalled();
 });

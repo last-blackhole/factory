@@ -351,6 +351,26 @@ export type NewInitiativeDecision =
       locale: "ja" | "en";
     };
 
+export type NewBehaviorEventName = (typeof NewBehaviorEventName)[keyof typeof NewBehaviorEventName];
+
+export const NewBehaviorEventName = {
+  prompt_copied: "prompt_copied",
+} as const;
+
+export type NewBehaviorEventActor =
+  (typeof NewBehaviorEventActor)[keyof typeof NewBehaviorEventActor];
+
+export const NewBehaviorEventActor = {
+  simulated: "simulated",
+  real: "real",
+} as const;
+
+export interface NewBehaviorEvent {
+  name: NewBehaviorEventName;
+  actor: NewBehaviorEventActor;
+  sessionId: string;
+}
+
 export type GetHealth200 = {
   ok: true;
 };
@@ -1442,4 +1462,110 @@ export const useResetDemo = <TError = ErrorResponse, TContext = unknown>(
   queryClient?: QueryClient,
 ): UseMutationResult<Awaited<ReturnType<typeof resetDemo>>, TError, void, TContext> => {
   return useMutation(getResetDemoMutationOptions(options), queryClient);
+};
+
+export type recordBehaviorEventResponse202 = {
+  data: void;
+  status: 202;
+};
+
+export type recordBehaviorEventResponse400 = {
+  data: ErrorResponse;
+  status: 400;
+};
+
+export type recordBehaviorEventResponseSuccess = recordBehaviorEventResponse202 & {
+  headers: Headers;
+};
+export type recordBehaviorEventResponseError = recordBehaviorEventResponse400 & {
+  headers: Headers;
+};
+
+export type recordBehaviorEventResponse =
+  | recordBehaviorEventResponseSuccess
+  | recordBehaviorEventResponseError;
+
+export const getRecordBehaviorEventUrl = () => {
+  return `/api/events`;
+};
+
+/**
+ * @summary Record what a person did in Last Blackhole (ADR 0013). Events are only ever added, never updated or deleted
+ */
+export const recordBehaviorEvent = async (
+  newBehaviorEvent: NewBehaviorEvent,
+  options?: Parameters<typeof fetcher>[1],
+): Promise<recordBehaviorEventResponse> => {
+  return fetcher<recordBehaviorEventResponse>(getRecordBehaviorEventUrl(), {
+    ...options,
+    method: "POST",
+    headers: getHeaders({ "Content-Type": "application/json" }, options?.headers),
+    body: JSON.stringify(newBehaviorEvent),
+  });
+};
+
+export const getRecordBehaviorEventMutationKey = () => ["recordBehaviorEvent"] as const;
+
+export const getRecordBehaviorEventMutationOptions = <
+  TError = ErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof recordBehaviorEvent>>,
+    TError,
+    RecordBehaviorEventMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof fetcher>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof recordBehaviorEvent>>,
+  TError,
+  RecordBehaviorEventMutationVariables,
+  TContext
+> => {
+  const mutationKey = getRecordBehaviorEventMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && "mutationKey" in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof recordBehaviorEvent>>,
+    RecordBehaviorEventMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return recordBehaviorEvent(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type RecordBehaviorEventMutationResult = NonNullable<
+  Awaited<ReturnType<typeof recordBehaviorEvent>>
+>;
+export type RecordBehaviorEventMutationBody = NewBehaviorEvent;
+export type RecordBehaviorEventMutationError = ErrorResponse;
+export type RecordBehaviorEventMutationVariables = { data: NewBehaviorEvent };
+
+/** @summary Record what a person did in Last Blackhole (ADR 0013). Events are only ever added, never updated or deleted */
+export const useRecordBehaviorEvent = <TError = ErrorResponse, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof recordBehaviorEvent>>,
+      TError,
+      RecordBehaviorEventMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof fetcher>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof recordBehaviorEvent>>,
+  TError,
+  RecordBehaviorEventMutationVariables,
+  TContext
+> => {
+  return useMutation(getRecordBehaviorEventMutationOptions(options), queryClient);
 };
