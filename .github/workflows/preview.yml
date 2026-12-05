@@ -25,6 +25,10 @@ jobs:
       CF_SEND_TELEMETRY: "false"
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      # Sentry (ADR 0053). Previews report under their own environment.
+      SENTRY_DSN: ${{ vars.SENTRY_DSN }}
+      SENTRY_ENVIRONMENT: preview
+      SENTRY_RELEASE: ${{ github.event.pull_request.head.sha }}
     defaults:
       run:
         working-directory: apps/web

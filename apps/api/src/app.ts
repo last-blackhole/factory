@@ -1,7 +1,9 @@
 import { StreamableHTTPTransport } from "@hono/mcp";
 import { OpenAPIHono } from "@hono/zod-openapi";
+import { captureException } from "@sentry/cloudflare";
 import { resetDemoHandler } from "./demo/handlers.ts";
 import { type Bindings, createDatabase } from "./env.ts";
+import { createErrorHandler } from "./error-handler.ts";
 import {
   createInitiativeDecisionHandler,
   getInitiativeHandler,
@@ -43,6 +45,8 @@ export const app = new OpenAPIHono<{ Bindings: Bindings }>()
       : c.json({ error: "invalid_decision", issues: result.error.issues }, 400),
   )
   .openapi(resetDemoRoute, resetDemoHandler);
+
+app.onError(createErrorHandler(captureException));
 
 // The handoff MCP server (ADR 0038), as remote MCP over Streamable HTTP.
 // There are no sessions: every request gets its own server and transport.

@@ -97,6 +97,7 @@ bun run cf auth login  # cf のその他のコマンドは `bun run cf ...` で�
 - 受け渡しの MCP サーバーは `/api/mcp` で動く(ADR 0049)。手元では `bun run dev` のあと、`http://localhost:5173/api/mcp` につなぐ。ツールを足すときは、`packages/shared/src/mcp-tools.ts` の `available` を真にし、`apps/api/src/mcp.ts` にハンドラを書く
   - `report_result` には、ワークスペースごとの API キーが要る(ADR 0050、0052)。手元のキーは、`apps/api` で `bun run mcp:issue-key <workspace>` を実行し、表示された手順で手元の D1 に登録する。本番のキーの登録は、人が行う
 - リポジトリの secrets: `CLOUDFLARE_API_TOKEN` と `CLOUDFLARE_ACCOUNT_ID`(プレビューとデプロイ)、`SLACK_WEBHOOK_URL`(デプロイ結果の通知。Slack の Incoming Webhook の URL)
+- リポジトリの variables: `SENTRY_DSN`(エラー監視、ADR 0053)。プレビューとデプロイのビルドが、Worker とブラウザの両方に埋め込む。なければ Sentry に何も送らない
 
 ### タスクの実行
 

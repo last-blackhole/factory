@@ -22,12 +22,29 @@ const database = (mode: string | undefined, isPreview: boolean) => {
   return { name: "c0mpiled-kfc" };
 };
 
+// Sentry (ADR 0053). The deploy and preview workflows set these; locally they
+// are unset, and the SDK sends nothing. vite.config.ts gives the same values to
+// the browser.
+const sentry = () => {
+  const dsn = process.env["SENTRY_DSN"];
+  if (!dsn) return {};
+  return {
+    SENTRY_DSN: bindings.text(dsn),
+    SENTRY_ENVIRONMENT: bindings.text(process.env["SENTRY_ENVIRONMENT"] ?? "production"),
+    ...(process.env["SENTRY_RELEASE"]
+      ? { SENTRY_RELEASE: bindings.text(process.env["SENTRY_RELEASE"]) }
+      : {}),
+  };
+};
+
 // One Worker serves everything (ADR 0017, 0040): the API (apps/api) answers
 // /api/*, and every other path gets this app's Vite build as static assets.
 export default defineConfig(({ mode, isPreview }) => ({
   worker: {
     name: "c0mpiled-kfc",
     compatibilityDate: "2026-11-27",
+    // @sentry/cloudflare needs AsyncLocalStorage, from nodejs_compat.
+    compatibilityFlags: ["nodejs_compat"],
     entrypoint,
     assets: {
       // Unknown paths get index.html, so that the SPA can route them.
@@ -42,6 +59,7 @@ export default defineConfig(({ mode, isPreview }) => ({
       // POST /api/demo/reset deletes every decision and has no auth, so it is on only for local
       // development and previews. Production leaves it off.
       ...(mode === "development" || isPreview ? { DEMO_RESET_ENABLED: bindings.text("true") } : {}),
+      ...sentry(),
     },
   },
 }));
