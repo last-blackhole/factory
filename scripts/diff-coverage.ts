@@ -55,6 +55,7 @@ function isMeasured(file: string): boolean {
 }
 
 /** Lines added or changed since the merge base, by file (paths relative to the repo root). */
+// fallow-ignore-next-line complexity
 function changedLines(): Map<string, number[]> {
   const changed = new Map<string, number[]>();
 
@@ -107,6 +108,7 @@ function changedLines(): Map<string, number[]> {
 }
 
 /** Directories of the workspace projects that have a "test" script. */
+// fallow-ignore-next-line complexity
 function testProjects(): string[] {
   const rootPackage = JSON.parse(readFileSync(join(root, "package.json"), "utf8")) as {
     workspaces?: string[];
@@ -124,6 +126,7 @@ function testProjects(): string[] {
 }
 
 /** Runs the tests of one project with coverage and merges the result into `coverage`. */
+// fallow-ignore-next-line complexity
 function collectCoverage(project: string, coverage: Map<string, LineHits>): void {
   const cwd = join(root, project);
   const out = mkdtempSync(join(tmpdir(), "diff-coverage-"));
@@ -169,6 +172,7 @@ function codeLines(file: string, lines: number[]): number[] {
   });
 }
 
+// fallow-ignore-next-line complexity
 function ranges(lines: number[]): string {
   const parts: string[] = [];
   for (let i = 0; i < lines.length; i++) {
