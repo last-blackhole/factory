@@ -185,7 +185,7 @@ export function SpaceOntologyPage({ data = SAMPLE_ONTOLOGY }: { data?: OntologyD
                 type="search"
                 aria-label={t.search}
                 placeholder={t.search}
-                className="h-7 w-52"
+                className="h-7 w-64"
                 value={query}
                 onChange={(e) => {
                   setQuery(e.target.value);
