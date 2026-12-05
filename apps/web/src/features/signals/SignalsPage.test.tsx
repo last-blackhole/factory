@@ -241,7 +241,7 @@ describe("app shell", () => {
       within(nav)
         .getAllByRole("link")
         .map((a) => a.getAttribute("aria-label")),
-    ).toEqual(["シグナル", "Decision room", "記録", "Space ontology"]);
+    ).toEqual(["シグナル", "Decision room", "記録", "Org ontology"]);
     expect(within(nav).getByRole("link", { name: "記録" }).getAttribute("aria-current")).toBe(
       "page",
     );

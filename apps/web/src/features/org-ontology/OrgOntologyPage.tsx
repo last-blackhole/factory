@@ -16,14 +16,14 @@ import {
   visibleGraph,
   withRelated,
 } from "./ontology-view.ts";
-import { spaceOntologyMessages } from "./space-ontology-messages.ts";
+import { orgOntologyMessages } from "./org-ontology-messages.ts";
 import { useDiagramView } from "./useDiagramView.ts";
 
 const ZOOM_STEP = 1.2;
 
 // The objects and relations of the ontology, as a diagram that flows left to right.
-export function SpaceOntologyPage({ data = SAMPLE_ONTOLOGY }: { data?: OntologyData }) {
-  const t = useMessages(spaceOntologyMessages);
+export function OrgOntologyPage({ data = SAMPLE_ONTOLOGY }: { data?: OntologyData }) {
+  const t = useMessages(orgOntologyMessages);
   const actorLabel: Record<Actor, string> = {
     user: t.actorUser,
     admin: t.actorAdmin,

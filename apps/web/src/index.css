@@ -86,7 +86,7 @@
   --ring: #4a7bf2;
   --brand: #4a7bf2;
   --brand-foreground: #ffffff;
-  /* Who works with an ontology object (Space ontology). */
+  /* Who works with an ontology object (Org ontology). */
   --actor-user: #4a7bf2;
   --actor-admin: oklch(0.68 0.16 50);
   --actor-auto: oklch(0.62 0.12 160);

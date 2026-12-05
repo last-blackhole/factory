@@ -10,7 +10,7 @@ import type { Detail } from "./layout.ts";
 import { actorBg } from "./ObjectSidebar.tsx";
 import type { Actor } from "./ontology-data.ts";
 import type { ActorFilter } from "./ontology-view.ts";
-import { spaceOntologyMessages } from "./space-ontology-messages.ts";
+import { orgOntologyMessages } from "./org-ontology-messages.ts";
 
 const actors: Actor[] = ["user", "admin", "auto"];
 const actorFilters: ActorFilter[] = ["all", "user", "admin"];
@@ -33,7 +33,7 @@ type ToolbarProps = {
 
 // Above the diagram: the role, the detail level, the relation names, and the search.
 export function OntologyToolbar(props: ToolbarProps) {
-  const t = useMessages(spaceOntologyMessages);
+  const t = useMessages(orgOntologyMessages);
   const roleLabel: Record<ActorFilter, string> = {
     all: t.roleAll,
     user: t.actorUser,
@@ -142,7 +142,7 @@ export function OntologyFooter(props: {
   onZoomOut: () => void;
   onZoomIn: () => void;
 }) {
-  const t = useMessages(spaceOntologyMessages);
+  const t = useMessages(orgOntologyMessages);
   return (
     <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-muted-foreground">
       <span>{t.hint}</span>
