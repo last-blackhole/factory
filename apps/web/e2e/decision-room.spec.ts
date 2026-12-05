@@ -34,7 +34,7 @@ test("the demo path: open an initiative, compare, agree, copy the prompt, see it
   await expect(page).toHaveURL(/\/decision-room\/instant-ai-answer$/);
 
   // The evidence, the options with their scores, and the Gate.
-  await expect(page.getByRole("heading", { name: "その場で AI の答え" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "AI がその場で回答" })).toBeVisible();
   await expect(page.getByText("根拠(3 件)")).toBeVisible();
   const cards = page.locator("[data-candidate-id]");
   await expect(cards).toHaveCount(3);
@@ -93,7 +93,7 @@ test("the demo path: open an initiative, compare, agree, copy the prompt, see it
   await page.getByRole("link", { name: "記録" }).click();
   await expect(page).toHaveURL(/\/ledger$/);
   const row = page.locator('li[data-decision-id="LB-2"]');
-  await expect(row).toContainText("その場で AI の答え");
+  await expect(row).toContainText("AI がその場で回答");
   await expect(row).toContainText("既存を活かす");
   await expect(row).toContainText("taiki");
   await expect(row).toContainText("根拠 3 件 · RICE 480.0 · 理由つき");

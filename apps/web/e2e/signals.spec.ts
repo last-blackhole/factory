@@ -38,7 +38,7 @@ test("the EN / 日本語 switch changes the texts and the demo data, not the sco
 }) => {
   await page.goto("/signals");
   await expect(page.getByRole("heading", { name: "シグナル" })).toBeVisible();
-  await expect(page.getByText("その場で AI の答え").first()).toBeVisible();
+  await expect(page.getByText("AI がその場で回答").first()).toBeVisible();
   await page.screenshot({ path: `${screenshotDir}signals-ja.png`, fullPage: true });
 
   await page.getByRole("button", { name: "EN" }).click();
@@ -62,12 +62,12 @@ test("an initiative opens its Decision room", async ({ page }) => {
     .getByRole("link", { name: "Decision room で見る →" })
     .click();
   await expect(page).toHaveURL(/\/decision-room\/instant-ai-answer$/);
-  await expect(page.getByRole("heading", { name: "その場で AI の答え" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "AI がその場で回答" })).toBeVisible();
 });
 
 test("choosing an initiative highlights its voices and the URL remembers it", async ({ page }) => {
   await page.goto("/signals");
-  await page.getByRole("button", { name: "その場で AI の答え" }).click();
+  await page.getByRole("button", { name: "AI がその場で回答" }).click();
   await expect(page).toHaveURL(/\/signals\?initiative=instant-ai-answer$/);
   await expect(page.locator('[data-signal-id][data-active="true"]')).toHaveCount(3);
 });

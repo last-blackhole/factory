@@ -6,18 +6,18 @@ type Kind = Signal["kind"];
 export const signalsMessages = defineMessages({
   ja: {
     title: "シグナル",
-    counts: (voices: number, kinds: number) => `${voices} · 観測の種類 ${kinds}`,
-    filter: "観測の種類で絞る",
+    counts: (voices: number, kinds: number) => `${voices} 件 · ${kinds} 種類`,
+    filter: "種類で絞り込む",
     all: "すべて",
-    voicesHeading: "声",
-    initiativesHeading: "提案順位 · RICE",
+    voicesHeading: "顧客の声",
+    initiativesHeading: "施策の優先順位(RICE)",
     rankingNote:
-      "順位は提案です。チームが合意した日程は、根拠が増えても上書きしません。声と施策は、すべて作り物の見本データです。",
+      "順位は提案です。チームが合意した日程は、根拠が増えても変えません。ここにある声と施策は、すべて架空のデモデータです。",
     loading: "読み込み中…",
     loadFailed: "読み込めませんでした。時間をおいて、もう一度開いてください。",
     empty: "まだありません。",
-    leadsTo: "つながる施策",
-    noInitiative: "つながる施策はまだありません",
+    leadsTo: "関連する施策",
+    noInitiative: "関連する施策はまだありません",
     kindDeal: "商談",
     kindInterview: "インタビュー",
     kindInquiry: "問い合わせ",
@@ -25,23 +25,23 @@ export const signalsMessages = defineMessages({
     kindCompetitor: "競合",
     kindSurvey: "アンケート",
     week: (week: number) => `第${week}週`,
-    advanceWeek: "週を進める（デモ）",
+    advanceWeek: "次の週へ(デモ)",
     replayEnd: "デモを終える",
-    justIn: "いま投入",
+    justIn: "新着",
     demoInitiative: (i: number) =>
       [
-        "ログインの共通化（SSO）",
+        "シングルサインオン(SSO)",
         "センター長のダッシュボード",
         "監査ログ基盤",
         "権限ロールの共通化",
         "保険会社向け API v2",
-        "新人の練習のプロトタイプ",
+        "新人研修のプロトタイプ",
       ][i] ?? "",
     demoQuote: (kind: Kind, title: string | null, n: number) => {
       if (title === null) {
         return {
           deal: `商談 #${n}: 価格の比較表を送ってほしいと言われた`,
-          interview: `インタビュー #${n}: 今の運用には大きな不満はないと話していた`,
+          interview: `インタビュー #${n}: いまの運用に大きな不満はないと話していた`,
           inquiry: `問い合わせ #${n}: 請求書の宛名を変えたい`,
           usage: `利用データ #${n}: ログインの回数は先週と変わらない`,
           competitor: `競合 #${n}: 競合が料金プランを改定した`,
@@ -50,11 +50,11 @@ export const signalsMessages = defineMessages({
       }
       return {
         deal: `商談 #${n}: 「${title}」がないと導入を決められないと言われた`,
-        interview: `インタビュー #${n}: 「${title}」の話になると、毎日の手間を具体的に語ってくれた`,
-        inquiry: `問い合わせ #${n}: 「${title}」はいつできるのかと聞かれた`,
+        interview: `インタビュー #${n}: 「${title}」の話になると、日々の手間を具体的に語ってくれた`,
+        inquiry: `問い合わせ #${n}: 「${title}」はいつ使えるようになるのかと聞かれた`,
         usage: `利用データ #${n}: 「${title}」に関わる操作で、やり直しが増えている`,
-        competitor: `競合 #${n}: 競合が「${title}」に近い機能を出した`,
-        survey: `アンケート #${n}: 「${title}」を自由記述で挙げる回答が増えている`,
+        competitor: `競合 #${n}: 競合が「${title}」に近い機能をリリースした`,
+        survey: `アンケート #${n}: 自由記述で「${title}」を挙げる回答が増えている`,
       }[kind];
     },
   },
