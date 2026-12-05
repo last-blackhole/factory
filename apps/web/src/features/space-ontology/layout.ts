@@ -13,7 +13,7 @@ const MAX_WIDTH = 280;
 const PADDING_X = 14;
 export const NAME_SIZE = 13;
 export const SMALL_SIZE = 11;
-export const HEAD_SIMPLE = 34;
+const HEAD_SIMPLE = 34;
 export const HEAD = 48;
 export const FIELD_ROW = 18;
 const FIELDS_PADDING = 12;
@@ -88,48 +88,55 @@ export function layoutOntology(
   const ids = objects.map((o) => o.id);
   const column = columnsOf(ids, relations);
   const columns: string[][] = [];
-  for (const id of ids) {
-    const c = column.get(id) ?? 0;
-    (columns[c] ??= []).push(id);
-  }
-  const neighbors = new Map(ids.map((id) => [id, [] as string[]]));
+  for (const id of ids) (columns[column.get(id) ?? 0] ??= []).push(id);
+  orderColumns(columns, column, relations);
+  const size = new Map(objects.map((o) => [o.id, nodeSize(o, detail)]));
+  return placeColumns(columns, (id) => size.get(id) ?? { w: MIN_WIDTH, h: HEAD });
+}
+
+// Orders each column by the average row of the related objects, sweeping right then left, so
+// relations cross less.
+function orderColumns(
+  columns: string[][],
+  column: ReadonlyMap<string, number>,
+  relations: OntologyRelation[],
+) {
+  const neighbors = new Map<string, string[]>();
   for (const r of relations) {
-    if (!neighbors.has(r.from) || !neighbors.has(r.to)) continue;
-    neighbors.get(r.from)?.push(r.to);
-    neighbors.get(r.to)?.push(r.from);
+    if (!column.has(r.from) || !column.has(r.to)) continue;
+    neighbors.set(r.from, [...(neighbors.get(r.from) ?? []), r.to]);
+    neighbors.set(r.to, [...(neighbors.get(r.to) ?? []), r.from]);
   }
-  // Order within each column by the average row of the neighbors, sweeping right then left.
   const row = new Map<string, number>();
-  const setRows = () => columns.forEach((col) => col.forEach((id, i) => row.set(id, i)));
-  setRows();
-  const sortColumn = (col: string[], side: (c: number) => boolean) => {
-    const weight = new Map(
-      col.map((id, i) => {
-        const near = (neighbors.get(id) ?? []).filter((n) => side(column.get(n) ?? 0));
-        const avg =
-          near.length === 0 ? i : near.reduce((s, n) => s + (row.get(n) ?? 0), 0) / near.length;
-        return [id, avg];
-      }),
-    );
+  columns.forEach((col) => col.forEach((id, i) => row.set(id, i)));
+  const averageRow = (id: string, fallback: number, side: (c: number) => boolean) => {
+    const near = (neighbors.get(id) ?? []).filter((n) => side(column.get(n) ?? 0));
+    if (near.length === 0) return fallback;
+    return near.reduce((sum, n) => sum + (row.get(n) ?? 0), 0) / near.length;
+  };
+  const sortColumn = (col: string[] = [], side: (c: number) => boolean) => {
+    const weight = new Map(col.map((id, i) => [id, averageRow(id, i, side)]));
     col.sort((a, b) => (weight.get(a) ?? 0) - (weight.get(b) ?? 0));
     col.forEach((id, i) => row.set(id, i));
   };
   for (let sweep = 0; sweep < 4; sweep++) {
-    for (let c = 1; c < columns.length; c++) sortColumn(columns[c] ?? [], (n) => n < c);
-    for (let c = columns.length - 2; c >= 0; c--) sortColumn(columns[c] ?? [], (n) => n > c);
+    for (let c = 1; c < columns.length; c++) sortColumn(columns[c], (n) => n < c);
+    for (let c = columns.length - 2; c >= 0; c--) sortColumn(columns[c], (n) => n > c);
   }
-  setRows();
+}
 
-  const size = new Map(objects.map((o) => [o.id, nodeSize(o, detail)]));
+// Stacks each column around y = 0, the columns side by side.
+function placeColumns(
+  columns: string[][],
+  sizeOf: (id: string) => { w: number; h: number },
+): Map<string, Box> {
   const boxes = new Map<string, Box>();
   let x = 0;
-  for (const col of columns) {
-    if (!col) continue;
-    const sizes = col.map((id) => size.get(id) ?? { w: MIN_WIDTH, h: HEAD });
-    const height = sizes.reduce((s, b) => s + b.h, 0) + ROW_GAP * (col.length - 1);
-    let y = -height / 2;
-    col.forEach((id, i) => {
-      const { w, h } = sizes[i] ?? { w: MIN_WIDTH, h: HEAD };
+  for (const col of columns.filter(Boolean)) {
+    const sizes = col.map(sizeOf);
+    let y = -(sizes.reduce((sum, b) => sum + b.h, 0) + ROW_GAP * (col.length - 1)) / 2;
+    col.forEach((id) => {
+      const { w, h } = sizeOf(id);
       boxes.set(id, { x, y, w, h });
       y += h + ROW_GAP;
     });
@@ -152,7 +159,7 @@ export function boundsOf(boxes: Iterable<Box>): Box | null {
   return minX === Infinity ? null : { x: minX, y: minY, w: maxX - minX, h: maxY - minY };
 }
 
-export type EdgeRoute = {
+type EdgeRoute = {
   d: string;
   start: Point;
   end: Point;

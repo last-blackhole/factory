@@ -2,9 +2,9 @@ import type { Box, Point } from "./layout.ts";
 
 // The diagram is drawn at (x, y) on screen and scaled by k.
 export type View = { x: number; y: number; k: number };
-export type Size = { width: number; height: number };
+type Size = { width: number; height: number };
 
-export const MIN_ZOOM = 0.2;
+const MIN_ZOOM = 0.2;
 export const MAX_ZOOM = 3;
 const clampZoom = (k: number) => Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, k));
 
@@ -34,4 +34,16 @@ export function zoomAround(view: View, factor: number, at: Point): View {
 // Moves the view so a point of the diagram is in the middle of the screen.
 export function centerOn(view: View, point: Point, size: Size): View {
   return { k: view.k, x: size.width / 2 - point.x * view.k, y: size.height / 2 - point.y * view.k };
+}
+
+// Whether a box of the diagram is fully on screen.
+export function isOnScreen(view: View, box: Box, size: Size): boolean {
+  const left = view.x + box.x * view.k;
+  const top = view.y + box.y * view.k;
+  return (
+    left >= 0 &&
+    top >= 0 &&
+    left + box.w * view.k <= size.width &&
+    top + box.h * view.k <= size.height
+  );
 }

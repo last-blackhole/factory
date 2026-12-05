@@ -7,7 +7,6 @@ import {
   type Detail,
   FIELD_ROW,
   HEAD,
-  HEAD_SIMPLE,
   NAME_SIZE,
   type Point,
   routeEdge,
@@ -17,7 +16,7 @@ import {
 import type { View } from "./viewport.ts";
 
 // Tailwind needs the class names written out in full.
-export const actorFill: Record<Actor, string> = {
+const actorFill: Record<Actor, string> = {
   user: "fill-actor-user",
   admin: "fill-actor-admin",
   auto: "fill-actor-auto",
@@ -227,9 +226,15 @@ type NodeProps = {
   onFocus: () => void;
 };
 
+// The outline: the selection, a search match (dashed), or neither.
+const frame = (selected: boolean, matched: boolean) => {
+  if (selected) return { className: "stroke-ring", strokeWidth: 2.5 };
+  if (matched) return { className: "stroke-brand", strokeWidth: 1.8, strokeDasharray: "4 3" };
+  return { className: "stroke-border", strokeWidth: 1 };
+};
+
 function Node({ object, box, detail, actorLabel, dimmed, selected, matched, ...on }: NodeProps) {
-  const fields = shownFields(object, detail);
-  const head = detail === "simple" ? HEAD_SIMPLE : HEAD;
+  const { className: outline, ...stroke } = frame(selected, matched);
   return (
     <g
       role="button"
@@ -244,23 +249,12 @@ function Node({ object, box, detail, actorLabel, dimmed, selected, matched, ...o
       onPointerEnter={on.onEnter}
       onPointerLeave={on.onLeave}
       onKeyDown={(e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          on.onActivate();
-        }
+        if (e.key !== "Enter" && e.key !== " ") return;
+        e.preventDefault();
+        on.onActivate();
       }}
     >
-      <rect
-        width={box.w}
-        height={box.h}
-        rx={8}
-        className={cn(
-          "fill-card",
-          selected ? "stroke-ring" : matched ? "stroke-brand" : "stroke-border",
-        )}
-        strokeWidth={selected ? 2.5 : matched ? 1.8 : 1}
-        strokeDasharray={matched && !selected ? "4 3" : undefined}
-      />
+      <rect width={box.w} height={box.h} rx={8} className={cn("fill-card", outline)} {...stroke} />
       {/* The keyboard focus: a ring around the box, only when focused from the keyboard. */}
       <rect
         data-focus-ring
@@ -274,37 +268,50 @@ function Node({ object, box, detail, actorLabel, dimmed, selected, matched, ...o
         className="hidden stroke-ring group-focus-visible:block"
       />
       <rect x={0} y={6} width={4} height={box.h - 12} rx={2} className={actorFill[object.actor]} />
-      <text
-        x={14}
-        y={detail === "simple" ? 21 : 20}
-        fontSize={NAME_SIZE}
-        className="fill-foreground font-medium"
-      >
-        {object.name}
-      </text>
-      {detail !== "simple" && (
-        <text x={14} y={37} fontSize={SMALL_SIZE} className="fill-muted-foreground">
-          <tspan className={actorFill[object.actor]}>● </tspan>
-          {object.sub} · {actorLabel}
+      {detail === "simple" ? (
+        <text x={14} y={21} fontSize={NAME_SIZE} className="fill-foreground font-medium">
+          {object.name}
         </text>
-      )}
-      {fields.length > 0 && (
-        <>
-          <line x1={0} x2={box.w} y1={head} y2={head} className="stroke-border" />
-          {fields.map((f, i) => (
-            <text
-              key={f.name}
-              x={14}
-              y={head + 18 + i * FIELD_ROW}
-              fontSize={SMALL_SIZE}
-              className={f.key ? "fill-foreground" : "fill-muted-foreground"}
-            >
-              {f.key ? "◆ " : "· "}
-              {f.name}
-            </text>
-          ))}
-        </>
+      ) : (
+        <NodeDetails object={object} width={box.w} detail={detail} actorLabel={actorLabel} />
       )}
     </g>
+  );
+}
+
+// The name, the subtitle with who works with the object, and the fields the detail level shows.
+function NodeDetails(props: {
+  object: OntologyObject;
+  width: number;
+  detail: Detail;
+  actorLabel: string;
+}) {
+  const { object } = props;
+  const fields = shownFields(object, props.detail);
+  return (
+    <>
+      <text x={14} y={20} fontSize={NAME_SIZE} className="fill-foreground font-medium">
+        {object.name}
+      </text>
+      <text x={14} y={37} fontSize={SMALL_SIZE} className="fill-muted-foreground">
+        <tspan className={actorFill[object.actor]}>● </tspan>
+        {object.sub} · {props.actorLabel}
+      </text>
+      {fields.length > 0 && (
+        <line x1={0} x2={props.width} y1={HEAD} y2={HEAD} className="stroke-border" />
+      )}
+      {fields.map((f, i) => (
+        <text
+          key={f.name}
+          x={14}
+          y={HEAD + 18 + i * FIELD_ROW}
+          fontSize={SMALL_SIZE}
+          className={f.key ? "fill-foreground" : "fill-muted-foreground"}
+        >
+          {f.key ? "◆ " : "· "}
+          {f.name}
+        </text>
+      ))}
+    </>
   );
 }

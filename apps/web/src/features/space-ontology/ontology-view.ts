@@ -45,3 +45,20 @@ export function searchObjects(objects: OntologyObject[], query: string): string[
 
 export const isOutOfRole = (actor: Actor, filter: ActorFilter) =>
   filter !== "all" && actor !== filter;
+
+// The match to go to from the current one (-1 when none is current). Wraps around at both ends.
+export function stepMatch(count: number, current: number, by: 1 | -1): number {
+  if (current === -1) return by === 1 ? 0 : count - 1;
+  return (current + by + count) % count;
+}
+
+// The selected object (a hidden one can't stay selected), and where it is among the search matches:
+// -1 when it is not one of them.
+export function selectionOf(
+  chosenId: string | null,
+  checked: ReadonlySet<string>,
+  matches: string[],
+): { selectedId: string | null; current: number } {
+  if (chosenId === null || !checked.has(chosenId)) return { selectedId: null, current: -1 };
+  return { selectedId: chosenId, current: matches.indexOf(chosenId) };
+}

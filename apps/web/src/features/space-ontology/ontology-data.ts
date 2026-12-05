@@ -3,7 +3,7 @@
 // Who works with the object: the person using the product, the person running it, or nobody (the system).
 export type Actor = "user" | "admin" | "auto";
 
-export type OntologyField = {
+type OntologyField = {
   name: string;
   // Shown in the standard detail level. The full level shows every field.
   key: boolean;

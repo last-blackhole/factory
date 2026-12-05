@@ -4,10 +4,12 @@ import {
   isOutOfRole,
   neighborhood,
   searchObjects,
+  selectionOf,
+  stepMatch,
   visibleGraph,
   withRelated,
 } from "./ontology-view.ts";
-import { centerOn, fitView, MAX_ZOOM, zoomAround } from "./viewport.ts";
+import { centerOn, fitView, isOnScreen, MAX_ZOOM, zoomAround } from "./viewport.ts";
 
 const data = SAMPLE_ONTOLOGY;
 
@@ -80,4 +82,29 @@ describe("viewport", () => {
       y: 210,
     });
   });
+});
+
+test("stepMatch starts at either end and wraps around", () => {
+  expect(stepMatch(3, -1, 1)).toBe(0);
+  expect(stepMatch(3, -1, -1)).toBe(2);
+  expect(stepMatch(3, 2, 1)).toBe(0);
+  expect(stepMatch(3, 0, -1)).toBe(2);
+});
+
+test("isOnScreen is true only when the whole box is in view", () => {
+  const view = { x: 0, y: 0, k: 1 };
+  const size = { width: 100, height: 100 };
+  expect(isOnScreen(view, { x: 10, y: 10, w: 50, h: 50 }, size)).toBe(true);
+  expect(isOnScreen(view, { x: 60, y: 10, w: 50, h: 50 }, size)).toBe(false);
+  expect(isOnScreen({ x: 0, y: 0, k: 2 }, { x: 10, y: 10, w: 50, h: 50 }, size)).toBe(false);
+});
+
+test("selectionOf drops a hidden selection and finds it among the matches", () => {
+  expect(selectionOf("a", new Set(["a", "b"]), ["b", "a"])).toEqual({
+    selectedId: "a",
+    current: 1,
+  });
+  expect(selectionOf("a", new Set(["a"]), ["b"])).toEqual({ selectedId: "a", current: -1 });
+  expect(selectionOf("a", new Set(["b"]), ["a"])).toEqual({ selectedId: null, current: -1 });
+  expect(selectionOf(null, new Set(["a"]), [])).toEqual({ selectedId: null, current: -1 });
 });
