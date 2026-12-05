@@ -626,25 +626,25 @@ bun run dev
 ```bash
 curl -s http://localhost:5173/api/signals | jq '.signals | length'
 curl -s http://localhost:5173/api/initiatives | jq '.initiatives[] | {id, status, score, gate}'
-curl -s http://localhost:5173/api/initiatives/invoice-approval | jq '.initiative.candidates[] | {title, score}'
-curl -s 'http://localhost:5173/api/initiatives/invoice-approval?locale=en' | jq '.initiative.title'
+curl -s http://localhost:5173/api/initiatives/instant-ai-answer | jq '.initiative.candidates[] | {title, score}'
+curl -s 'http://localhost:5173/api/initiatives/instant-ai-answer?locale=en' | jq '.initiative.title'
 ```
 
 | 確かめること | 期待する結果 |
 |---|---|
 | 声の件数 | 6 |
-| 施策の順番 | `invoice-approval`(96)が先頭。案のない `bulk-approval` が最後で、`score` は `null` |
-| `invoice-approval` の案の点数 | 96、32、20 の順 |
+| 施策の順番 | `instant-ai-answer`(480)が先頭。案のない `call-notes-automation` が最後で、`score` は `null` |
+| `instant-ai-answer` の案の点数 | 480、144、120 の順 |
 | `locale=en` を付けた施策の名前 | 英語の名前。点数は同じ |
-| Gate がそろわない施策(`csv-encoding`)に決定を送る | 409 `gate_not_passed`。決定は増えない |
-| `invoice-approval` に、いちばん点数の高い案で決定を送る | 201。ID は `LB-1`、結論は `reuse`、プロンプトに引用 3 件と `[LB-1]` が入る |
+| Gate がそろわない施策(`transfer-handoff-memo`)に決定を送る | 409 `gate_not_passed`。決定は増えない |
+| `instant-ai-answer` に、いちばん点数の高い案で決定を送る | 201。ID は `LB-1`、結論は `reuse`、プロンプトに引用 3 件と `[LB-1]` が入る |
 | もう一度、同じ施策に決定を送る | 201。ID は `LB-2`。`LB-1` の行は残る |
 | `POST /api/demo/reset` | 200。`deletedDecisions` は 2。施策の状態は `in_review`。次の決定は `LB-1` |
 
 決定を送る例は次のとおり。`<案の ID>` は、3 つめの `curl` の結果から取る。
 
 ```bash
-curl -s -X POST http://localhost:5173/api/initiatives/invoice-approval/decisions \
+curl -s -X POST http://localhost:5173/api/initiatives/instant-ai-answer/decisions \
   -H 'content-type: application/json' \
   -d '{"choice":"adopt","candidateId":"<案の ID>","scheduledOn":"2026-12-19","judgedOn":"2027-01-16","reason":"操作が 7 回から 2 回に減る","decidedBy":"taiki","locale":"ja"}'
 ```
@@ -654,13 +654,13 @@ curl -s -X POST http://localhost:5173/api/initiatives/invoice-approval/decisions
 `http://localhost:5173` を開いて、次の順に操作する。PC の幅と、スマホの幅(375px)の両方で見る。
 
 1. シグナル画面に、声が 6 件、施策が RICE の順に出る
-2. 「請求の承認」を選ぶと、つながる声 3 件が強調される
+2. 「その場で AI の答え」を選ぶと、つながる声 3 件が強調される
 3. Decision room を開く。案の比較に、3 つの案と「いま」の数が並ぶ
-4. 「CSV 出力の文字化け」では、足りない確認が名前で示され、合意できない
-5. 「請求の承認」で案を選び、理由と日付を入れて合意する。プロンプトが出る
+4. 「転送の引き継ぎメモ」では、足りない確認が名前で示され、合意できない
+5. 「その場で AI の答え」で案を選び、理由と日付を入れて合意する。プロンプトが出る
 6. 「コピー」を押し、エディタに貼って、画面のプロンプトと同じ文面であることを見る
 7. 言語を EN に切り替える。文言も、声の引用や施策の名前も英語になる。点数と順番は変わらない。再読み込みしても EN のままである。EN のまま合意すると、プロンプトが英語で出る
-8. 「デモのデータを消す」を押す。「請求の承認」が「レビュー中」に戻り、もう一度 5 を通せる
+8. 「デモのデータを消す」を押す。「その場で AI の答え」が「レビュー中」に戻り、もう一度 5 を通せる
 
 ### 5. push の前に
 

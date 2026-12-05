@@ -28,19 +28,19 @@ test("the demo path: open an initiative, compare, agree, copy the prompt, see it
 }) => {
   await page.goto("/signals");
   await page
-    .locator('[data-initiative-id="invoice-approval"]')
+    .locator('[data-initiative-id="instant-ai-answer"]')
     .getByRole("link", { name: "Decision room で見る →" })
     .click();
-  await expect(page).toHaveURL(/\/decision-room\/invoice-approval$/);
+  await expect(page).toHaveURL(/\/decision-room\/instant-ai-answer$/);
 
   // The evidence, the options with their scores, and the Gate.
-  await expect(page.getByRole("heading", { name: "請求の承認" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "その場で AI の答え" })).toBeVisible();
   await expect(page.getByText("根拠(3 件)")).toBeVisible();
   const cards = page.locator("[data-candidate-id]");
   await expect(cards).toHaveCount(3);
-  await expect(cards.nth(0)).toContainText("96.0");
-  await expect(cards.nth(1)).toContainText("32.0");
-  await expect(cards.nth(2)).toContainText("20.0");
+  await expect(cards.nth(0)).toContainText("480.0");
+  await expect(cards.nth(1)).toContainText("144.0");
+  await expect(cards.nth(2)).toContainText("120.0");
   await expect(page.getByText("★ 最高点")).toHaveCount(1);
   await expect(page.locator('[data-gate][data-passed="true"]')).toHaveCount(4);
   await page.screenshot({ path: `${screenshotDir}decision-room-ja.png`, fullPage: true });
@@ -48,8 +48,8 @@ test("the demo path: open an initiative, compare, agree, copy the prompt, see it
   // The same screen in English: the texts and the demo data change, the scores do not.
   await page.getByRole("button", { name: "EN" }).click();
   await expect(page.getByText("Compare the options")).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Invoice approval" })).toBeVisible();
-  await expect(cards.nth(0)).toContainText("96.0");
+  await expect(page.getByRole("heading", { name: "Instant AI answers" })).toBeVisible();
+  await expect(cards.nth(0)).toContainText("480.0");
   await page.screenshot({ path: `${screenshotDir}decision-room-en.png`, fullPage: true });
   await page.getByRole("button", { name: "日本語" }).click();
   await expect(page.getByText("案の比較")).toBeVisible();
@@ -93,17 +93,17 @@ test("the demo path: open an initiative, compare, agree, copy the prompt, see it
   await page.getByRole("link", { name: "記録" }).click();
   await expect(page).toHaveURL(/\/ledger$/);
   const row = page.locator('li[data-decision-id="LB-1"]');
-  await expect(row).toContainText("請求の承認");
+  await expect(row).toContainText("その場で AI の答え");
   await expect(row).toContainText("既存を活かす");
   await expect(row).toContainText("taiki");
-  await expect(row).toContainText("根拠 3 件 · RICE 96.0 · 理由つき");
+  await expect(row).toContainText("根拠 3 件 · RICE 480.0 · 理由つき");
   await page.screenshot({ path: `${screenshotDir}ledger.png`, fullPage: true });
 });
 
 test("a small trial can be chosen once an option is, and 'don't build' has no prompt", async ({
   page,
 }) => {
-  await page.goto("/decision-room/invoice-approval");
+  await page.goto("/decision-room/instant-ai-answer");
 
   const trial = page.getByRole("checkbox", { name: "小さく試す" });
   await expect(trial).toHaveAttribute("aria-disabled", "true");
@@ -124,7 +124,7 @@ test("a small trial can be chosen once an option is, and 'don't build' has no pr
 });
 
 test("an initiative without the Gate cannot be agreed", async ({ page }) => {
-  await page.goto("/decision-room/csv-encoding");
+  await page.goto("/decision-room/transfer-handoff-memo");
   await expect(page.locator('[data-gate][data-passed="false"]').first()).toBeVisible();
   await expect(page.getByRole("note")).toContainText("足りない確認");
   await expect(page.getByRole("button", { name: "合意する" })).toBeDisabled();
