@@ -39,7 +39,7 @@ c0mpiled-15: SanFransokyo #3(2026-12-05)向けのハッカソンプロジェク�
 
 ## 作業の進め方
 
-- **main に直接 push しない。** 必ずブランチを切って PR を出す(GitHub の Free プランでは強制できないので、ルールとして守る)
+- **main に直接 push しない。** 必ずブランチを切って PR を出す(main のルールセット `protect-main` が、直接の push を拒否する)
 - マージは **squash merge のみ**。squash 後のコミットメッセージは PR タイトルになる
 - **承認(approve)が 1 件付き、CI が通ると、PR は自動でマージされる**(`auto-merge.yml`、ADR 0047)
   - 承認は、マージと本番へのデプロイの承認になる。マージを待ちたいときは、承認せずにコメントで伝える
@@ -65,6 +65,7 @@ bun run lint         # Lint(Oxlint、ADR 0016)。警告もエラーとして扱�
 bun run format       # フォーマット(Oxfmt、ADR 0016)。Markdown は対象外
 bun run format:check # フォーマットの確認だけ
 bun run coverage:diff # main との差分の行のテストカバレッジ(80 % 以上で成功)
+bun run fallow:audit --base origin/main # 差分が持ち込む未使用コード、重複、複雑さ(Fallow)
 ```
 
 ### 開発とデプロイ(`apps/web`)
@@ -96,6 +97,7 @@ bun run cf auth login  # cf のその他のコマンドは `bun run cf ...` で�
 - 受け渡しの MCP サーバーは `/api/mcp` で動く(ADR 0049)。手元では `bun run dev` のあと、`http://localhost:5173/api/mcp` につなぐ。ツールを足すときは、`packages/shared/src/mcp-tools.ts` の `available` を真にし、`apps/api/src/mcp.ts` にハンドラを書く
   - `report_result` には、ワークスペースごとの API キーが要る(ADR 0050、0052)。手元のキーは、`apps/api` で `bun run mcp:issue-key <workspace>` を実行し、表示された手順で手元の D1 に登録する。本番のキーの登録は、人が行う
 - リポジトリの secrets: `CLOUDFLARE_API_TOKEN` と `CLOUDFLARE_ACCOUNT_ID`(プレビューとデプロイ)、`SLACK_WEBHOOK_URL`(デプロイ結果の通知。Slack の Incoming Webhook の URL)
+- リポジトリの variables: `SENTRY_DSN`(エラー監視、ADR 0053)。プレビューとデプロイのビルドが、Worker とブラウザの両方に埋め込む。なければ Sentry に何も送らない
 
 ### タスクの実行
 
@@ -117,11 +119,12 @@ Lefthook(ADR 0021)が、変更した部分だけをチェックする。設定�
 | フック | 対象 | 内容 |
 |---|---|---|
 | pre-commit | ステージしたファイル | 秘密情報のスキャン(Betterleaks)、フォーマット(自動で直して再ステージ)、Lint、`terraform fmt`(`.tf`。自動で直して再ステージ) |
-| pre-push | main との差分の影響を受けるプロジェクト | typecheck、test、build(`nx affected`)。そのタスクを持たないプロジェクトは飛ばす。`infra/` の Terraform が変わっていれば `terraform validate`(`scripts/terraform-validate.sh`) |
+| pre-push | main との差分の影響を受けるプロジェクト | typecheck、test、build(`nx affected`)。そのタスクを持たないプロジェクトは飛ばす。`origin/main` との差分が持ち込む未使用コード、重複、複雑さ(Fallow の `audit`)。`infra/` の Terraform が変わっていれば `terraform validate`(`scripts/terraform-validate.sh`) |
 
 - フックを `--no-verify` で飛ばさない。失敗したら原因を直す
-- CI(`.github/workflows/ci.yml`)でも同じチェックを回す: format の確認、lint、影響を受けるプロジェクトの typecheck / test / build、Terraform の `fmt -check` と `validate`。秘密情報は `secret-scan.yml` がスキャンする
+- CI(`.github/workflows/ci.yml`)でも同じチェックを回す: format の確認、lint、PR が持ち込む Fallow の指摘、影響を受けるプロジェクトの typecheck / test / build、Terraform の `fmt -check` と `validate`。秘密情報は `secret-scan.yml` がスキャンする
 - PR では、差分の行のテストカバレッジが 80 % 以上あることも確かめる(`scripts/diff-coverage.ts`)。対象は `apps/` と `packages/` の `.ts` / `.tsx` で、テスト、`.d.ts`、`*.config.ts` は除く。どのテストからも読み込まれないファイルは、追加した行がすべて未カバーとして数えられる
+- Fallow の設定は `.fallowrc.jsonc`。main にもともとある指摘では落ちず、差分で増えた指摘だけで落ちる。生成コード(`src/generated/`)と shadcn/ui の部品(`src/components/ui/`)の指摘は除いている
 - 新しいプロジェクトには、`package.json` の scripts に `typecheck` / `test` / `build` を定義する
 
 ## エージェントのスキル(pstack)

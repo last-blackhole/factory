@@ -1,5 +1,5 @@
 import { Link, useLocation } from "@tanstack/react-router";
-import { BookText, MessagesSquare, Target } from "lucide-react";
+import { BookText, Globe, MessagesSquare, Network, Target } from "lucide-react";
 import { BlackholeMark } from "@/components/BlackholeMark.tsx";
 import {
   Sidebar,
@@ -35,6 +35,8 @@ export function AppSidebar() {
     { to: "/signals", label: t.signals, icon: Target },
     { to: "/decision-room", label: t.decisionRoom, icon: MessagesSquare },
     { to: "/ledger", label: t.ledger, icon: BookText },
+    { to: "/org-ontology", label: t.orgOntology, icon: Network },
+    { to: "/world-ontology", label: t.worldOntology, icon: Globe },
   ] as const;
 
   return (

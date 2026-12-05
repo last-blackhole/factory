@@ -1,0 +1,982 @@
+{
+  "version": "6",
+  "dialect": "sqlite",
+  "id": "a26f9282-c0b9-413b-8162-a554ed8089a1",
+  "prevId": "20ee88a6-ae0b-49fd-95ca-9c983116e1ab",
+  "tables": {
+    "behavior_events": {
+      "name": "behavior_events",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "actor": {
+          "name": "actor",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "session_id": {
+          "name": "session_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "occurred_at": {
+          "name": "occurred_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "behavior_events_name_occurred_at_idx": {
+          "name": "behavior_events_name_occurred_at_idx",
+          "columns": ["name", "occurred_at"],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "behavior_events_actor_check": {
+          "name": "behavior_events_actor_check",
+          "value": "\"behavior_events\".\"actor\" IN ('simulated', 'real')"
+        },
+        "behavior_events_not_blank_check": {
+          "name": "behavior_events_not_blank_check",
+          "value": "length(trim(\"behavior_events\".\"name\")) > 0"
+        }
+      }
+    },
+    "decision_number_high_water": {
+      "name": "decision_number_high_water",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "last": {
+          "name": "last",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "decision_results": {
+      "name": "decision_results",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "decision_number": {
+          "name": "decision_number",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "workspace": {
+          "name": "workspace",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "outcome": {
+          "name": "outcome",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "pull_requests": {
+          "name": "pull_requests",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'[]'"
+        },
+        "evidence": {
+          "name": "evidence",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'[]'"
+        },
+        "snapshots": {
+          "name": "snapshots",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'[]'"
+        },
+        "metrics": {
+          "name": "metrics",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'[]'"
+        },
+        "cost_usd": {
+          "name": "cost_usd",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "abandoned_reason": {
+          "name": "abandoned_reason",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "reported_at": {
+          "name": "reported_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "decision_results_decision_number_idx": {
+          "name": "decision_results_decision_number_idx",
+          "columns": ["decision_number"],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "decision_results_decision_number_initiative_decisions_number_fk": {
+          "name": "decision_results_decision_number_initiative_decisions_number_fk",
+          "tableFrom": "decision_results",
+          "tableTo": "initiative_decisions",
+          "columnsFrom": ["decision_number"],
+          "columnsTo": ["number"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "decision_results_outcome_check": {
+          "name": "decision_results_outcome_check",
+          "value": "\"decision_results\".\"outcome\" IN ('completed', 'abandoned')"
+        },
+        "decision_results_cost_check": {
+          "name": "decision_results_cost_check",
+          "value": "\"decision_results\".\"cost_usd\" >= 0"
+        },
+        "decision_results_abandoned_check": {
+          "name": "decision_results_abandoned_check",
+          "value": "(\"decision_results\".\"outcome\" = 'abandoned') = (\"decision_results\".\"abandoned_reason\" IS NOT NULL)\n        AND (\"decision_results\".\"abandoned_reason\" IS NULL OR length(trim(\"decision_results\".\"abandoned_reason\")) > 0)"
+        },
+        "decision_results_not_blank_check": {
+          "name": "decision_results_not_blank_check",
+          "value": "length(trim(\"decision_results\".\"workspace\")) > 0"
+        }
+      }
+    },
+    "decisions": {
+      "name": "decisions",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "decided_at": {
+          "name": "decided_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "kind": {
+          "name": "kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "subject": {
+          "name": "subject",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "reason": {
+          "name": "reason",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "outcome_ref": {
+          "name": "outcome_ref",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "hypothesis_id": {
+          "name": "hypothesis_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "decided_by": {
+          "name": "decided_by",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "decisions_decided_at_idx": {
+          "name": "decisions_decided_at_idx",
+          "columns": ["decided_at"],
+          "isUnique": false
+        },
+        "decisions_hypothesis_id_idx": {
+          "name": "decisions_hypothesis_id_idx",
+          "columns": ["hypothesis_id"],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "evidence": {
+      "name": "evidence",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "signal_id": {
+          "name": "signal_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "initiative_id": {
+          "name": "initiative_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "evidence_signal_initiative_unq": {
+          "name": "evidence_signal_initiative_unq",
+          "columns": ["signal_id", "initiative_id"],
+          "isUnique": true
+        },
+        "evidence_initiative_id_idx": {
+          "name": "evidence_initiative_id_idx",
+          "columns": ["initiative_id"],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "evidence_signal_id_signals_id_fk": {
+          "name": "evidence_signal_id_signals_id_fk",
+          "tableFrom": "evidence",
+          "tableTo": "signals",
+          "columnsFrom": ["signal_id"],
+          "columnsTo": ["id"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "evidence_initiative_id_initiatives_id_fk": {
+          "name": "evidence_initiative_id_initiatives_id_fk",
+          "tableFrom": "evidence",
+          "tableTo": "initiatives",
+          "columnsFrom": ["initiative_id"],
+          "columnsTo": ["id"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "initiative_candidates": {
+      "name": "initiative_candidates",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "initiative_id": {
+          "name": "initiative_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "approach": {
+          "name": "approach",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "title_ja": {
+          "name": "title_ja",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "title_en": {
+          "name": "title_en",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "summary_ja": {
+          "name": "summary_ja",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "summary_en": {
+          "name": "summary_en",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "reach": {
+          "name": "reach",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "impact": {
+          "name": "impact",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "confidence": {
+          "name": "confidence",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "effort": {
+          "name": "effort",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "nav_entries": {
+          "name": "nav_entries",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "concepts": {
+          "name": "concepts",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "settings": {
+          "name": "settings",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "operations": {
+          "name": "operations",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "reuses_ja": {
+          "name": "reuses_ja",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "reuses_en": {
+          "name": "reuses_en",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "initiative_candidates_initiative_id_unq": {
+          "name": "initiative_candidates_initiative_id_unq",
+          "columns": ["initiative_id", "id"],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "initiative_candidates_initiative_id_initiatives_id_fk": {
+          "name": "initiative_candidates_initiative_id_initiatives_id_fk",
+          "tableFrom": "initiative_candidates",
+          "tableTo": "initiatives",
+          "columnsFrom": ["initiative_id"],
+          "columnsTo": ["id"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "initiative_candidates_approach_check": {
+          "name": "initiative_candidates_approach_check",
+          "value": "\"initiative_candidates\".\"approach\" IN ('extend', 'replace', 'add')"
+        },
+        "initiative_candidates_rice_check": {
+          "name": "initiative_candidates_rice_check",
+          "value": "\"initiative_candidates\".\"reach\" >= 0 AND \"initiative_candidates\".\"impact\" IN (0.25, 0.5, 1, 2, 3)\n        AND \"initiative_candidates\".\"confidence\" > 0 AND \"initiative_candidates\".\"confidence\" <= 1 AND \"initiative_candidates\".\"effort\" > 0"
+        },
+        "initiative_candidates_counts_check": {
+          "name": "initiative_candidates_counts_check",
+          "value": "\"initiative_candidates\".\"nav_entries\" >= 0 AND \"initiative_candidates\".\"concepts\" >= 0\n        AND \"initiative_candidates\".\"settings\" >= 0 AND \"initiative_candidates\".\"operations\" >= 0"
+        },
+        "initiative_candidates_not_blank_check": {
+          "name": "initiative_candidates_not_blank_check",
+          "value": "length(trim(\"initiative_candidates\".\"title_ja\")) > 0\n        AND length(trim(\"initiative_candidates\".\"title_en\")) > 0\n        AND length(trim(\"initiative_candidates\".\"summary_ja\")) > 0\n        AND length(trim(\"initiative_candidates\".\"summary_en\")) > 0\n        AND length(trim(\"initiative_candidates\".\"reuses_ja\")) > 0\n        AND length(trim(\"initiative_candidates\".\"reuses_en\")) > 0"
+        },
+        "initiative_candidates_reuses_check": {
+          "name": "initiative_candidates_reuses_check",
+          "value": "(\"initiative_candidates\".\"reuses_ja\" IS NULL) = (\"initiative_candidates\".\"reuses_en\" IS NULL)"
+        }
+      }
+    },
+    "initiative_decisions": {
+      "name": "initiative_decisions",
+      "columns": {
+        "number": {
+          "name": "number",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "initiative_id": {
+          "name": "initiative_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "candidate_id": {
+          "name": "candidate_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "conclusion": {
+          "name": "conclusion",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "reason": {
+          "name": "reason",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "scheduled_on": {
+          "name": "scheduled_on",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "judged_on": {
+          "name": "judged_on",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "decided_by": {
+          "name": "decided_by",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "decided_at": {
+          "name": "decided_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "prompt": {
+          "name": "prompt",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "initiative_decisions_initiative_id_idx": {
+          "name": "initiative_decisions_initiative_id_idx",
+          "columns": ["initiative_id", "number"],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "initiative_decisions_initiative_id_initiatives_id_fk": {
+          "name": "initiative_decisions_initiative_id_initiatives_id_fk",
+          "tableFrom": "initiative_decisions",
+          "tableTo": "initiatives",
+          "columnsFrom": ["initiative_id"],
+          "columnsTo": ["id"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "initiative_decisions_initiative_id_candidate_id_initiative_candidates_initiative_id_id_fk": {
+          "name": "initiative_decisions_initiative_id_candidate_id_initiative_candidates_initiative_id_id_fk",
+          "tableFrom": "initiative_decisions",
+          "tableTo": "initiative_candidates",
+          "columnsFrom": ["initiative_id", "candidate_id"],
+          "columnsTo": ["initiative_id", "id"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "initiative_decisions_conclusion_check": {
+          "name": "initiative_decisions_conclusion_check",
+          "value": "\"initiative_decisions\".\"conclusion\" IN ('build', 'reuse', 'merge', 'trial', 'dont_build')"
+        },
+        "initiative_decisions_dont_build_check": {
+          "name": "initiative_decisions_dont_build_check",
+          "value": "(\"initiative_decisions\".\"conclusion\" = 'dont_build') = (\"initiative_decisions\".\"candidate_id\" IS NULL)\n        AND (\"initiative_decisions\".\"conclusion\" = 'dont_build') = (\"initiative_decisions\".\"scheduled_on\" IS NULL)\n        AND (\"initiative_decisions\".\"conclusion\" = 'dont_build') = (\"initiative_decisions\".\"judged_on\" IS NULL)"
+        },
+        "initiative_decisions_prompt_check": {
+          "name": "initiative_decisions_prompt_check",
+          "value": "\"initiative_decisions\".\"conclusion\" = 'dont_build' OR \"initiative_decisions\".\"prompt\" IS NOT NULL"
+        },
+        "initiative_decisions_dates_check": {
+          "name": "initiative_decisions_dates_check",
+          "value": "\"initiative_decisions\".\"scheduled_on\" GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'\n        AND \"initiative_decisions\".\"judged_on\" GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'\n        AND \"initiative_decisions\".\"judged_on\" >= \"initiative_decisions\".\"scheduled_on\""
+        },
+        "initiative_decisions_not_blank_check": {
+          "name": "initiative_decisions_not_blank_check",
+          "value": "length(trim(\"initiative_decisions\".\"reason\")) > 0 AND length(trim(\"initiative_decisions\".\"decided_by\")) > 0\n        AND length(trim(\"initiative_decisions\".\"prompt\")) > 0"
+        }
+      }
+    },
+    "initiatives": {
+      "name": "initiatives",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "title_ja": {
+          "name": "title_ja",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "title_en": {
+          "name": "title_en",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "problem_ja": {
+          "name": "problem_ja",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "problem_en": {
+          "name": "problem_en",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'proposed'"
+        },
+        "user_story_persona_ja": {
+          "name": "user_story_persona_ja",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "user_story_persona_en": {
+          "name": "user_story_persona_en",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "user_story_job_ja": {
+          "name": "user_story_job_ja",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "user_story_job_en": {
+          "name": "user_story_job_en",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "user_story_change_ja": {
+          "name": "user_story_change_ja",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "user_story_change_en": {
+          "name": "user_story_change_en",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "objective_ja": {
+          "name": "objective_ja",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "objective_en": {
+          "name": "objective_en",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "key_result_ja": {
+          "name": "key_result_ja",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "key_result_en": {
+          "name": "key_result_en",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "measure_event": {
+          "name": "measure_event",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "measure_threshold_ja": {
+          "name": "measure_threshold_ja",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "measure_threshold_en": {
+          "name": "measure_threshold_en",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "baseline_nav_entries": {
+          "name": "baseline_nav_entries",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "baseline_concepts": {
+          "name": "baseline_concepts",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "baseline_settings": {
+          "name": "baseline_settings",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "baseline_operations": {
+          "name": "baseline_operations",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "initiatives_status_check": {
+          "name": "initiatives_status_check",
+          "value": "\"initiatives\".\"status\" IN ('proposed', 'in_review', 'agreed', 're_review')"
+        },
+        "initiatives_user_story_check": {
+          "name": "initiatives_user_story_check",
+          "value": "(\"initiatives\".\"user_story_persona_ja\" IS NULL) = (\"initiatives\".\"user_story_persona_en\" IS NULL)\n        AND (\"initiatives\".\"user_story_persona_ja\" IS NULL) = (\"initiatives\".\"user_story_job_ja\" IS NULL)\n        AND (\"initiatives\".\"user_story_persona_ja\" IS NULL) = (\"initiatives\".\"user_story_job_en\" IS NULL)\n        AND (\"initiatives\".\"user_story_persona_ja\" IS NULL) = (\"initiatives\".\"user_story_change_ja\" IS NULL)\n        AND (\"initiatives\".\"user_story_persona_ja\" IS NULL) = (\"initiatives\".\"user_story_change_en\" IS NULL)"
+        },
+        "initiatives_alignment_check": {
+          "name": "initiatives_alignment_check",
+          "value": "(\"initiatives\".\"objective_ja\" IS NULL) = (\"initiatives\".\"objective_en\" IS NULL)\n        AND (\"initiatives\".\"key_result_ja\" IS NULL) = (\"initiatives\".\"key_result_en\" IS NULL)\n        AND (\"initiatives\".\"key_result_ja\" IS NULL OR \"initiatives\".\"objective_ja\" IS NOT NULL)"
+        },
+        "initiatives_measure_check": {
+          "name": "initiatives_measure_check",
+          "value": "(\"initiatives\".\"measure_event\" IS NULL) = (\"initiatives\".\"measure_threshold_ja\" IS NULL)\n        AND (\"initiatives\".\"measure_event\" IS NULL) = (\"initiatives\".\"measure_threshold_en\" IS NULL)"
+        },
+        "initiatives_baseline_check": {
+          "name": "initiatives_baseline_check",
+          "value": "\"initiatives\".\"baseline_nav_entries\" >= 0 AND \"initiatives\".\"baseline_concepts\" >= 0\n        AND \"initiatives\".\"baseline_settings\" >= 0 AND \"initiatives\".\"baseline_operations\" >= 0"
+        },
+        "initiatives_not_blank_check": {
+          "name": "initiatives_not_blank_check",
+          "value": "length(trim(\"initiatives\".\"title_ja\")) > 0\n        AND length(trim(\"initiatives\".\"title_en\")) > 0\n        AND length(trim(\"initiatives\".\"problem_ja\")) > 0\n        AND length(trim(\"initiatives\".\"problem_en\")) > 0\n        AND length(trim(\"initiatives\".\"user_story_persona_ja\")) > 0\n        AND length(trim(\"initiatives\".\"user_story_persona_en\")) > 0\n        AND length(trim(\"initiatives\".\"user_story_job_ja\")) > 0\n        AND length(trim(\"initiatives\".\"user_story_job_en\")) > 0\n        AND length(trim(\"initiatives\".\"user_story_change_ja\")) > 0\n        AND length(trim(\"initiatives\".\"user_story_change_en\")) > 0\n        AND length(trim(\"initiatives\".\"objective_ja\")) > 0\n        AND length(trim(\"initiatives\".\"objective_en\")) > 0\n        AND length(trim(\"initiatives\".\"key_result_ja\")) > 0\n        AND length(trim(\"initiatives\".\"key_result_en\")) > 0\n        AND length(trim(\"initiatives\".\"measure_event\")) > 0\n        AND length(trim(\"initiatives\".\"measure_threshold_ja\")) > 0\n        AND length(trim(\"initiatives\".\"measure_threshold_en\")) > 0"
+        }
+      }
+    },
+    "mcp_api_keys": {
+      "name": "mcp_api_keys",
+      "columns": {
+        "key_hash": {
+          "name": "key_hash",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "workspace": {
+          "name": "workspace",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "mcp_api_keys_not_blank_check": {
+          "name": "mcp_api_keys_not_blank_check",
+          "value": "length(trim(\"mcp_api_keys\".\"workspace\")) > 0"
+        }
+      }
+    },
+    "signals": {
+      "name": "signals",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "kind": {
+          "name": "kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "quote_ja": {
+          "name": "quote_ja",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "quote_en": {
+          "name": "quote_en",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "source_location": {
+          "name": "source_location",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "source_position": {
+          "name": "source_position",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "fetched_at": {
+          "name": "fetched_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "signals_source_unq": {
+          "name": "signals_source_unq",
+          "columns": ["kind", "source_location", "source_position"],
+          "isUnique": true
+        },
+        "signals_fetched_at_idx": {
+          "name": "signals_fetched_at_idx",
+          "columns": ["fetched_at"],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "signals_kind_check": {
+          "name": "signals_kind_check",
+          "value": "\"signals\".\"kind\" IN ('deal', 'interview', 'inquiry', 'usage', 'competitor')"
+        },
+        "signals_not_blank_check": {
+          "name": "signals_not_blank_check",
+          "value": "length(trim(\"signals\".\"quote_ja\")) > 0\n        AND length(trim(\"signals\".\"quote_en\")) > 0\n        AND length(trim(\"signals\".\"source_location\")) > 0\n        AND length(trim(\"signals\".\"source_position\")) > 0"
+        }
+      }
+    }
+  },
+  "views": {},
+  "enums": {},
+  "_meta": {
+    "schemas": {},
+    "tables": {},
+    "columns": {}
+  },
+  "internal": {
+    "indexes": {}
+  }
+}

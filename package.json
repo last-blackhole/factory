@@ -12,12 +12,14 @@
     "typecheck": "nx run-many -t typecheck",
     "test": "nx run-many -t test",
     "coverage:diff": "bun scripts/diff-coverage.ts",
+    "fallow:audit": "fallow audit",
     "lint": "oxlint --deny-warnings",
     "format": "oxfmt",
     "format:check": "oxfmt --check"
   },
   "devDependencies": {
     "eslint-plugin-zod": "5.4.0",
+    "fallow": "3.53.0",
     "lefthook": "2.2.4",
     "nx": "24.1.0",
     "oxfmt": "0.81.0",

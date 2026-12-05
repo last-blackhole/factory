@@ -5,6 +5,7 @@
 # Every job only looks at what changed:
 #   pre-commit -> staged files
 #   pre-push   -> projects (and Terraform) affected by the commits not yet on main
+#   post-merge -> after `git pull`, delete local branches whose pull request was merged
 
 pre-commit:
   jobs:
@@ -36,6 +37,11 @@ pre-push:
       # (ADR 0023, 0024, 0015).
       run: mise exec -- bun nx affected -t typecheck test build
 
+    - name: fallow
+      # Dead code, duplication and complexity that the commits not yet on main
+      # introduce. Findings that were already on main do not fail the push.
+      run: mise exec -- bun run fallow:audit --base origin/main
+
     - name: terraform-validate
       # Only when the commits not yet on main touch Terraform.
       run: |
@@ -44,3 +50,9 @@ pre-push:
         else
           mise exec -- ./scripts/terraform-validate.sh
         fi
+
+post-merge:
+  jobs:
+    - name: prune-merged-branches
+      # GitHub deletes the remote branch on merge; this deletes the local one.
+      run: ./scripts/prune-merged-branches.sh
