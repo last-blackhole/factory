@@ -22,6 +22,19 @@ const database = (mode: string | undefined, isPreview: boolean) => {
   return { name: "c0mpiled-kfc" };
 };
 
+// The factory routine (ADR 0054) in local development. The e2e run sets both variables to a stub it
+// starts itself, so that it never depends on, or fires, the routine in someone's `.dev.vars`.
+// Otherwise they are secrets from `.dev.vars`. Outside local development they are Worker secrets
+// that a person registers.
+const localRoutine = () => {
+  const url = process.env["FACTORY_ROUTINE_URL"];
+  const token = process.env["FACTORY_ROUTINE_TOKEN"];
+  if (url && token) {
+    return { FACTORY_ROUTINE_URL: bindings.text(url), FACTORY_ROUTINE_TOKEN: bindings.text(token) };
+  }
+  return { FACTORY_ROUTINE_URL: bindings.secret(), FACTORY_ROUTINE_TOKEN: bindings.secret() };
+};
+
 // One Worker serves everything (ADR 0017, 0040): the API (apps/api) answers
 // /api/*, and every other path gets this app's Vite build as static assets.
 export default defineConfig(({ mode, isPreview }) => ({
@@ -42,11 +55,7 @@ export default defineConfig(({ mode, isPreview }) => ({
       // POST /api/demo/reset deletes every decision and has no auth, so it is on only for local
       // development and previews. Production leaves it off.
       ...(mode === "development" || isPreview ? { DEMO_RESET_ENABLED: bindings.text("true") } : {}),
-      // The factory routine (ADR 0054). Locally they come from `.dev.vars`, so a stub can stand in
-      // for the routine. Elsewhere they are Worker secrets that a person registers.
-      ...(mode === "development"
-        ? { FACTORY_ROUTINE_URL: bindings.secret(), FACTORY_ROUTINE_TOKEN: bindings.secret() }
-        : {}),
+      ...(mode === "development" ? localRoutine() : {}),
     },
   },
 }));
