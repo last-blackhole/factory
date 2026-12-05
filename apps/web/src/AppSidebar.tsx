@@ -134,13 +134,14 @@ export function AppSidebar() {
               {languages.map((language) => (
                 <SidebarMenuItem key={language.locale}>
                   <SidebarMenuButton
+                    size="sm"
                     tooltip={language.name}
                     isActive={locale === language.locale}
                     aria-label={language.label}
                     aria-pressed={locale === language.locale}
                     onClick={() => setLocale(language.locale)}
                   >
-                    <span className="w-4 shrink-0 text-center text-xs font-medium">
+                    <span className="w-4 shrink-0 text-center text-[10px] font-medium">
                       {language.code}
                     </span>
                     <span>{language.name}</span>
