@@ -350,6 +350,25 @@ export const decisionResults = sqliteTable(
   ],
 );
 
+// What people did in Last Blackhole itself (ADR 0013). Gate B counts these by name and time
+// (ADR 0036). Rows are only ever added, never updated or deleted.
+export const behaviorEvents = sqliteTable(
+  "behavior_events",
+  {
+    id: text("id").primaryKey(),
+    name: text("name").notNull(),
+    actor: text("actor", { enum: ["simulated", "real"] }).notNull(),
+    sessionId: text("session_id").notNull(),
+    // When the API received it. The screen's clock is not trusted.
+    occurredAt: integer("occurred_at", { mode: "timestamp_ms" }).notNull(),
+  },
+  (table) => [
+    index("behavior_events_name_occurred_at_idx").on(table.name, table.occurredAt),
+    check("behavior_events_actor_check", sql`${table.actor} IN ('simulated', 'real')`),
+    check("behavior_events_not_blank_check", sql`length(trim(${table.name})) > 0`),
+  ],
+);
+
 // A factory session that the decision screen started as a Claude Code routine (ADR 0054). Only the
 // facts of the start are stored. Whether it is still running, came back, or went silent is derived
 // on read from `decision_results`, so it never goes stale. Rows are only ever added.

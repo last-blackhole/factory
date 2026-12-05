@@ -12,6 +12,7 @@ import {
 import type { InitiativeDecision } from "@/generated/api.ts";
 import { useLocale } from "@/i18n/locale.ts";
 import { formatDate, useMessages } from "@/i18n/messages.ts";
+import { track } from "@/lib/track.ts";
 import { desktopAppLink, desktopApps } from "./desktopApps.ts";
 import { decisionRoomMessages } from "./messages.ts";
 
@@ -37,6 +38,7 @@ export function PromptCard({ decision }: Props) {
     try {
       await navigator.clipboard.writeText(prompt);
       setCopy("copied");
+      track("prompt_copied");
       return true;
     } catch {
       setCopy("failed");

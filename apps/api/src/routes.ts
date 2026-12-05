@@ -11,6 +11,7 @@ import {
   newDecisionSchema,
   newInitiativeDecisionSchema,
   localeSchema,
+  newBehaviorEventSchema,
   signalSchema,
 } from "@kfc/shared";
 
@@ -184,6 +185,28 @@ export const resetDemoRoute = createRoute({
     404: json(
       ErrorResponse,
       "demo_reset_disabled (the environment does not turn the reset on, as in production)",
+    ),
+  },
+});
+
+export const recordBehaviorEventRoute = createRoute({
+  method: "post",
+  path: "/events",
+  operationId: "recordBehaviorEvent",
+  tags: ["events"],
+  summary:
+    "Record what a person did in Last Blackhole (ADR 0013). Events are only ever added, never updated or deleted",
+  request: {
+    body: {
+      ...json(newBehaviorEventSchema.meta({ id: "NewBehaviorEvent" }), "The behavior event"),
+      required: true,
+    },
+  },
+  responses: {
+    202: { description: "The event was recorded" },
+    400: json(
+      ErrorResponse,
+      "invalid_event (the name is not a known event, or a field is missing)",
     ),
   },
 });

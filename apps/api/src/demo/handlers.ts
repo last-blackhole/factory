@@ -8,7 +8,7 @@ import { and, inArray, min, notInArray } from "drizzle-orm";
 import { type Bindings, createDatabase } from "../env.ts";
 import type { resetDemoRoute } from "../routes.ts";
 
-// The initiatives the seed agrees on (migration 0008). Their first decision is part of the demo
+// The initiatives the seed agrees on (migration 0009). Their first decision is part of the demo
 // data, so a reset keeps it; any decision added on them in the demo goes like the others.
 const seededAgreed = ["claim-status-lookup"];
 

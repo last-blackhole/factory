@@ -417,7 +417,7 @@ CREATE INDEX `initiative_decisions_initiative_id_idx` ON `initiative_decisions` 
 | `0001_<名前>.sql` | テーブルを 5 つ足す | `packages/db` で `bun run generate` |
 | `0002_seed_demo.sql` | 見本データを入れる | `drizzle-kit generate --custom --name=seed_demo` で空のファイルを作り、`INSERT` を書く |
 | `0006_seed_callwell.sql` | 見本データを Callwell のものに入れ替える(8 章) | `drizzle-kit generate --custom --name=seed_callwell`。0002 の行を消してから入れる |
-| `0008_seed_agreed.sql` | 合意済みの施策を 1 つ足す(8 章) | `drizzle-kit generate --custom --name=seed_agreed`。決定の番号は、使われたことのある番号の次にする |
+| `0009_seed_agreed.sql` | 合意済みの施策を 1 つ足す(8 章) | `drizzle-kit generate --custom --name=seed_agreed`。決定の番号は、使われたことのある番号の次にする |
 
 - どれも、テーブルの形を変えない。デプロイ済みのコードは、そのまま動く(AGENTS.md のマイグレーションのルール)
 - `0006_seed_callwell.sql` は、0002 の見本の行を消す。その施策に付いた決定と成果の判定も消える。本番で、デモのあいだに付けた決定が残っていても、それごと消える
@@ -523,7 +523,7 @@ Org ontology のサンプルと同じ、Callwell(保険のコールセンター�
 
 `transfer-handoff-memo` には、案が 1 つある(既存を広げる「転送に引き継ぎメモを付ける」、100 × 3 × 0.5 ÷ 0.5 = 300.0)。
 
-`claim-status-lookup` には、案が 2 つある(既存を広げる「通話画面に請求の状況を出す」、100 × 2 × 0.8 ÷ 0.5 = 320.0 と、別に足す「請求の状況を調べる画面を新しく作る」、100 × 2 × 0.8 ÷ 2 = 80.0)。`0008_seed_agreed.sql` が、前者を採用した決定(結論は「既存を活かす」)を 1 つ入れる。
+`claim-status-lookup` には、案が 2 つある(既存を広げる「通話画面に請求の状況を出す」、100 × 2 × 0.8 ÷ 0.5 = 320.0 と、別に足す「請求の状況を調べる画面を新しく作る」、100 × 2 × 0.8 ÷ 2 = 80.0)。`0009_seed_agreed.sql` が、前者を採用した決定(結論は「既存を活かす」)を 1 つ入れる。
 
 - 決定の番号は、使われたことのある番号(消したものも含む)の次にする。手元とプレビューの新しい D1 では `LB-1` になる。プロンプトは、`buildPrompt` が日本語で作る文面と同じで、ID の部分だけを番号から作る
 - デモのやり直しは、この決定を消さない(`apps/api/src/demo/handlers.ts` の `seededAgreed`)。デモ中にこの施策に足した決定は、ほかと同じく消える

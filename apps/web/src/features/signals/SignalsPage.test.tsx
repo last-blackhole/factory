@@ -255,7 +255,7 @@ describe("signals screen", () => {
 });
 
 describe("app shell", () => {
-  test("shows the five screens in the navigation with the ledger as the current one", async () => {
+  test("shows the four main screens in the navigation, and marks More while on the ledger", async () => {
     renderApp("/ledger");
 
     expect(await screen.findByRole("heading", { name: "決定と根拠" })).toBeDefined();
@@ -264,10 +264,8 @@ describe("app shell", () => {
       within(nav)
         .getAllByRole("link")
         .map((a) => a.getAttribute("aria-label")),
-    ).toEqual(["シグナル", "Decision room", "記録", "Org Ontology", "World Ontology"]);
-    expect(within(nav).getByRole("link", { name: "記録" }).getAttribute("aria-current")).toBe(
-      "page",
-    );
+    ).toEqual(["シグナル", "Decision room", "Org Ontology", "World Ontology"]);
+    expect(screen.getByRole("button", { name: "その他" }).hasAttribute("data-active")).toBe(true);
   });
 
   test("lists the initiatives at /decision-room", async () => {
