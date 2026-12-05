@@ -1,0 +1,5 @@
+[test]
+# Only src/ has unit tests. e2e/ holds Playwright specs, which bun test must not load.
+root = "./src"
+# Give component tests a DOM.
+preload = ["./src/test-setup.ts"]

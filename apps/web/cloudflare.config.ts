@@ -1,0 +1,47 @@
+import { bindings, defineConfig } from "cf/config";
+import * as entrypoint from "../api/src/index.ts" with { type: "cf-worker" };
+
+// Local development uses this fixed ID so that `bun run migrate:local` and
+// `bun run dev` open the same local database. It is not a real database.
+export const LOCAL_DB_ID = "00000000-0000-4000-8000-000000000000";
+
+// Previews (one per pull request) share a separate database, so that test
+// data never reaches the production Ledger.
+export const PREVIEW_DB_NAME = "c0mpiled-kfc-preview";
+
+// A preview binds D1 by ID. With only a name, the preview deploys but every
+// query fails. This is `d1_preview_id` in infra/cloudflare: if Terraform ever
+// recreates the database, update it here.
+export const PREVIEW_DB_ID = "898aa08f-6b2b-43cd-bc86-d6ae0f5ae784";
+
+const database = (mode: string | undefined, isPreview: boolean) => {
+  if (mode === "development") return { name: "c0mpiled-kfc", id: LOCAL_DB_ID };
+  if (isPreview) return { name: PREVIEW_DB_NAME, id: PREVIEW_DB_ID };
+  // Without an id, `cf deploy` finds the database by name, and creates it on
+  // the first deploy.
+  return { name: "c0mpiled-kfc" };
+};
+
+// One Worker serves everything (ADR 0017, 0040): the API (apps/api) answers
+// /api/*, and every other path gets this app's Vite build as static assets.
+export default defineConfig(({ mode, isPreview }) => ({
+  worker: {
+    name: "c0mpiled-kfc",
+    compatibilityDate: "2026-11-27",
+    entrypoint,
+    assets: {
+      // Unknown paths get index.html, so that the SPA can route them.
+      notFoundHandling: "single-page-application",
+      // /.well-known/* goes to the Worker, which answers 404. Served as an
+      // asset, it would get index.html, and an MCP client that looks there
+      // for OAuth metadata would fail to parse it as JSON.
+      runWorkerFirst: ["/api/*", "/.well-known/*"],
+    },
+    env: {
+      DB: bindings.d1(database(mode, isPreview)),
+      // POST /api/demo/reset deletes every decision and has no auth, so it is on only for local
+      // development and previews. Production leaves it off.
+      ...(mode === "development" || isPreview ? { DEMO_RESET_ENABLED: bindings.text("true") } : {}),
+    },
+  },
+}));

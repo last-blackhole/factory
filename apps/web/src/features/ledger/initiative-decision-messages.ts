@@ -1,0 +1,38 @@
+import { defineMessages } from "@/i18n/messages.ts";
+
+export const initiativeDecisionMessages = defineMessages({
+  ja: {
+    heading: "Decision room の決定",
+    loading: "読み込み中…",
+    loadFailed: "読み込めませんでした。時間をおいて、もう一度開いてください。",
+    empty: "まだ決定がありません。",
+    title: "決定と根拠",
+    lead: "Decision room で決めたこと。どの案を、どの根拠で選んだか。",
+    decisionId: (id: string) => `決定 · ${id}`,
+    evidence: (count: number) => `根拠 ${count} 件`,
+    withReason: "理由つき",
+    decidedLine: (by: string, on: string) => `${by} が ${on} に決めました`,
+    conclusionBuild: "作る",
+    conclusionReuse: "既存を活かす",
+    conclusionMerge: "統合する",
+    conclusionTrial: "小さく試す",
+    conclusionDontBuild: "作らない",
+  },
+  en: {
+    heading: "Decisions from the Decision room",
+    loading: "Loading…",
+    loadFailed: "Could not load this. Please try again in a moment.",
+    empty: "No decisions yet.",
+    title: "Decisions and evidence",
+    lead: "What the Decision room decided: which option, on which evidence.",
+    decisionId: (id: string) => `Decision · ${id}`,
+    evidence: (count: number) => `${count} evidence`,
+    withReason: "with the reason",
+    decidedLine: (by: string, on: string) => `Decided by ${by} on ${on}`,
+    conclusionBuild: "Build",
+    conclusionReuse: "Reuse what exists",
+    conclusionMerge: "Merge",
+    conclusionTrial: "Try it small",
+    conclusionDontBuild: "Don't build",
+  },
+});
