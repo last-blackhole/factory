@@ -382,13 +382,13 @@
           lead: "2026-12-05 時点の main。Demand Factory(Last Blackhole)が何を作るか(作らないか)を決め、使う人の coding agent が Software Factory になる。",
           conceptTitle: "コンセプト: Demand と Outcome",
           conceptBody:
-            "Demand Factory(Last Blackhole)が、届いた声とオントロジーの分析から、何を作るか(作らないか)を決める。Software Factory がその決定を実装して outcome を出し、行動が変わったかで測る。間を渡るのは決定と根拠だけ(ADR 0027)。",
+            "Demand Factory(Last Blackhole)が、届いた声とオントロジーの分析から、何を作るか(作らないか)を決める。Software Factory がその決定を実装して outcome を出し、行動が変わったかで測る。間を渡るのは決定と根拠だけ。",
           byofTitle: "Bring Your Own Factory",
           byofBody:
             "factory は使う人のリポジトリに置く。進め方と規範は AGENTS.md と principles/、合否は CI の Gate が決める。",
           byoaTitle: "Bring Your Own Agent",
           byoaBody:
-            "agent は使う人がいま使っているもの(Claude Code、Codex など)。runner を選ぶ仕組みは持たない。クラウドの routine からも起動できる(ADR 0054)。",
+            "agent は使う人がいま使っているもの(Claude Code、Codex など)。runner を選ぶ仕組みは持たない。クラウドの routine からも起動できる。",
           legendDone: "動いている(main にあり、動かして確かめた)",
           legendPartial: "一部(人の手か、設定ではなくルールで補っている)",
           legendTodo: "まだない",
@@ -404,7 +404,7 @@
           footer: "2026-12-05 時点",
           mcpTitle: "MCP で Last Blackhole を参照・操作する",
           mcpBody:
-            "coding agent に URL を 1 つ足すと、agent が Last Blackhole の決定と根拠を読み、実装の結果を書き戻せる(ADR 0049)。読み取りはキーなしで、書き込みはワークスペースごとの API キーで行う(ADR 0050)。",
+            "coding agent に URL を 1 つ足すと、agent が Last Blackhole の決定と根拠を読み、実装の結果を書き戻せる。読み取りはキーなしで、書き込みはワークスペースごとの API キーで行う。",
           mcpTool: "ツール",
           mcpKind: "種類",
           mcpWhat: "できること",
@@ -422,13 +422,13 @@
           lead: "main as of 2026-12-05. The Demand Factory (Last Blackhole) decides what to build, and what not to; the user's own coding agent becomes the Software Factory.",
           conceptTitle: "Concept: Demand and Outcome",
           conceptBody:
-            "The Demand Factory (Last Blackhole) decides what to build, and what not to, from incoming feedback and ontology analysis. The Software Factory implements the decision and ships an outcome, measured by whether behavior changed. Only decisions and their evidence cross between them (ADR 0027).",
+            "The Demand Factory (Last Blackhole) decides what to build, and what not to, from incoming feedback and ontology analysis. The Software Factory implements the decision and ships an outcome, measured by whether behavior changed. Only decisions and their evidence cross between them.",
           byofTitle: "Bring Your Own Factory",
           byofBody:
             "The factory lives in the user's repository: AGENTS.md and principles/ set the playbook, and CI gates decide pass or fail.",
           byoaTitle: "Bring Your Own Agent",
           byoaBody:
-            "The agent is whatever the user already runs (Claude Code, Codex, ...). There is no runner switch. A cloud routine can start it too (ADR 0054).",
+            "The agent is whatever the user already runs (Claude Code, Codex, ...). There is no runner switch. A cloud routine can start it too.",
           legendDone: "Working (on main, verified by running it)",
           legendPartial: "Partial (a person, or a rule rather than a setting, fills the gap)",
           legendTodo: "Not built yet",
@@ -444,7 +444,7 @@
           footer: "As of 2026-12-05",
           mcpTitle: "Read and operate Last Blackhole over MCP",
           mcpBody:
-            "Add one URL to a coding agent, and the agent can read Last Blackhole's decisions and evidence and write its results back (ADR 0049). Reads need no key; writes use a per-workspace API key (ADR 0050).",
+            "Add one URL to a coding agent, and the agent can read Last Blackhole's decisions and evidence and write its results back. Reads need no key; writes use a per-workspace API key.",
           mcpTool: "Tool",
           mcpKind: "Kind",
           mcpWhat: "What it does",
