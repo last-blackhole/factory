@@ -17,6 +17,7 @@ import { FactoryRunCard } from "./FactoryRunCard.tsx";
 import { GateChecklist } from "./GateChecklist.tsx";
 import { decisionRoomMessages } from "./messages.ts";
 import { PromptCard } from "./PromptCard.tsx";
+import { Loader } from "@/components/Loader.tsx";
 
 const statusVariant = {
   proposed: "outline",
@@ -69,7 +70,7 @@ export function DecisionRoomPage({ initiativeId }: { initiativeId: string }) {
     </Link>
   );
 
-  if (isPending) return <p className="text-sm text-muted-foreground">{t.loading}</p>;
+  if (isPending) return <Loader label={t.loading} />;
   if (isError) {
     if (error instanceof ApiError && error.status === 404) {
       return (

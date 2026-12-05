@@ -20,6 +20,7 @@ import { useLocale } from "@/i18n/locale.ts";
 import { formatDate, useMessages } from "@/i18n/messages.ts";
 import { useApproachLabels } from "@/features/decision-room/CandidateComparison.tsx";
 import { initiativeDecisionMessages } from "./initiative-decision-messages.ts";
+import { Loader } from "@/components/Loader.tsx";
 
 // The decisions made in the Decision room (LB-n), one card each: the current decision of each decided initiative,
 // in the order the API lists the agreed initiatives (newest decision first).
@@ -39,7 +40,7 @@ export function InitiativeDecisions() {
     ),
   });
 
-  if (initiatives.isPending) return <p className="text-sm text-muted-foreground">{t.loading}</p>;
+  if (initiatives.isPending) return <Loader label={t.loading} />;
   if (initiatives.isError || details.some((detail) => detail.isError)) {
     return (
       <Alert variant="destructive">
@@ -87,7 +88,7 @@ export function InitiativeDecisions() {
                       {chosen && ` · ${chosen.title}`}
                     </CardDescription>
                     <CardAction>
-                      <Badge variant="secondary">{conclusionLabel[decision.conclusion]}</Badge>
+                      <Badge variant="success">{conclusionLabel[decision.conclusion]}</Badge>
                     </CardAction>
                   </CardHeader>
                   <CardContent className="flex flex-col gap-3">

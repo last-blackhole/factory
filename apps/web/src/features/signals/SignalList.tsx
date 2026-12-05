@@ -1,4 +1,5 @@
 import { cn } from "cn";
+import { KindDot } from "@/components/KindDot.tsx";
 import { Badge } from "@/components/ui/badge.tsx";
 import { Button } from "@/components/ui/button.tsx";
 import {
@@ -55,11 +56,14 @@ export function SignalList({
             >
               <CardHeader>
                 <CardDescription className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                  <span className="flex items-center gap-1.5">
-                    <Badge variant="outline">{kindLabel[signal.kind]}</Badge>
-                    {signal.id === freshId && <Badge>{t.justIn}</Badge>}
+                  <span className="flex items-center gap-2">
+                    <span className="flex items-center gap-1.5 font-medium text-foreground">
+                      <KindDot kind={signal.kind} />
+                      {kindLabel[signal.kind]}
+                    </span>
+                    {signal.id === freshId && <Badge variant="info">{t.justIn}</Badge>}
                   </span>
-                  <span>
+                  <span className="font-mono text-[0.7rem]">
                     {signal.source.location} › {signal.source.position} ·{" "}
                     {formatDate(signal.source.fetchedAt, locale)}
                   </span>
@@ -77,14 +81,14 @@ export function SignalList({
                   </Button>
                 </h3>
               </CardContent>
-              <CardFooter className="flex-wrap gap-1.5 text-xs">
+              <CardFooter className="flex-wrap gap-1.5 border-t-0 bg-transparent pt-0 text-xs">
                 {linkedTitles.length === 0 ? (
                   <span className="text-muted-foreground">{t.noInitiative}</span>
                 ) : (
                   <>
                     <span className="sr-only">{t.leadsTo}: </span>
                     {linkedTitles.map((title) => (
-                      <Badge key={title} variant="secondary">
+                      <Badge key={title} variant="chip">
                         → {title}
                       </Badge>
                     ))}

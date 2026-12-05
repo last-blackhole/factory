@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { KindDot } from "@/components/KindDot.tsx";
 import { PageHead } from "@/components/PageHead.tsx";
 import { Alert, AlertDescription } from "@/components/ui/alert.tsx";
 import { Button } from "@/components/ui/button.tsx";
@@ -13,6 +14,7 @@ import { RiceRanking } from "./RiceRanking.tsx";
 import { SignalBranches } from "./SignalBranches.tsx";
 import { SignalList } from "./SignalList.tsx";
 import { useSignalsDemo } from "./useSignalsDemo.ts";
+import { Loader } from "@/components/Loader.tsx";
 
 type Props = {
   // The initiative chosen in the URL (`?initiative=`).
@@ -47,6 +49,8 @@ export function SignalsPage({ selectedInitiativeId, onSelectInitiative }: Props)
   const demo = useSignalsDemo(signals.data, initiatives.data);
   const fedIn = demo.signals;
   const presentKinds = kinds.filter((k) => fedIn?.some((signal) => signal.kind === k));
+  const countOf = (k: Kind | null) =>
+    fedIn?.filter((signal) => k === null || signal.kind === k).length ?? 0;
   const shown = fedIn?.filter((signal) => kind === null || signal.kind === kind);
 
   // Choosing on one side highlights what is linked on the other. No lines are drawn.
@@ -80,19 +84,29 @@ export function SignalsPage({ selectedInitiativeId, onSelectInitiative }: Props)
           presentKinds.length > 0 && (
             <ToggleGroup
               aria-label={t.filter}
-              variant="outline"
+              variant="chip"
               size="sm"
-              className="flex-wrap"
+              spacing={1}
+              className="flex-wrap rounded-full bg-muted p-0.5"
               value={[kind ?? all]}
               onValueChange={([next]) => {
                 // One filter is always on: pressing the one that is on keeps it.
                 if (next !== undefined) setKind(kinds.find((k) => k === next) ?? null);
               }}
             >
-              <ToggleGroupItem value={all}>{t.all}</ToggleGroupItem>
+              <ToggleGroupItem value={all}>
+                {t.all}
+                <span aria-hidden className="text-xs text-muted-foreground tabular-nums">
+                  {countOf(null)}
+                </span>
+              </ToggleGroupItem>
               {presentKinds.map((k) => (
-                <ToggleGroupItem key={k} value={k}>
+                <ToggleGroupItem key={k} value={k} className="gap-1.5">
+                  <KindDot kind={k} />
                   {kindLabel[k]}
+                  <span aria-hidden className="text-xs text-muted-foreground tabular-nums">
+                    {countOf(k)}
+                  </span>
                 </ToggleGroupItem>
               ))}
             </ToggleGroup>
@@ -105,7 +119,7 @@ export function SignalsPage({ selectedInitiativeId, onSelectInitiative }: Props)
           <h2 id="voices-heading" className="sr-only">
             {t.voicesHeading}
           </h2>
-          {signals.isPending && <p className="text-sm text-muted-foreground">{t.loading}</p>}
+          {signals.isPending && <Loader label={t.loading} />}
           {signals.isError && (
             <Alert variant="destructive">
               <AlertDescription>{t.loadFailed}</AlertDescription>

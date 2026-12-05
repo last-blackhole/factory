@@ -69,7 +69,7 @@ export function PromptCard({ decision }: Props) {
       <CardHeader>
         <CardTitle className="flex flex-wrap items-center gap-3">
           <span>{t.currentDecision(decision.id)}</span>
-          <Badge>{conclusionLabel[decision.conclusion]}</Badge>
+          <Badge variant="success">{conclusionLabel[decision.conclusion]}</Badge>
         </CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
@@ -106,7 +106,7 @@ export function PromptCard({ decision }: Props) {
               </h3>
               <div className="flex flex-wrap items-center gap-3">
                 {copy === "copied" && (
-                  <Badge variant="secondary" role="status">
+                  <Badge variant="success" role="status">
                     {t.copied}
                   </Badge>
                 )}
@@ -160,7 +160,7 @@ export function PromptCard({ decision }: Props) {
               id="decision-prompt"
               hidden={!promptOpen}
               data-testid="prompt"
-              className="overflow-auto rounded-lg border bg-muted p-4 font-mono text-xs whitespace-pre-wrap"
+              className="overflow-auto rounded-xl border bg-muted/60 p-4 font-mono text-xs leading-relaxed whitespace-pre-wrap"
             >
               {prompt}
             </pre>
