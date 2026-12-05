@@ -309,8 +309,9 @@ export const mcpApiKeys = sqliteTable(
 export const decisionResults = sqliteTable(
   "decision_results",
   {
-    // Lowercase hex SHA-256 of the workspace and the report, so that the same workspace sending
-    // the same report again converges to one row.
+    // Lowercase hex SHA-256 of the workspace, the report and the factory run that was latest when
+    // it came (ADR 0054), so that the same workspace sending the same report again during one run
+    // converges to one row, and a later run reporting the same thing gets a row of its own.
     id: text("id").primaryKey(),
     decisionNumber: integer("decision_number")
       .notNull()
