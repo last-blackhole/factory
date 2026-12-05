@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" fill="none" role="img">
+  <title>Last Blackhole — contour background</title>
+<g stroke="#FFFFFF" stroke-width="1.35" opacity="0.28">
+  <ellipse cx="1190" cy="-155" rx="420" ry="230"/>
+  <ellipse cx="1190" cy="-155" rx="530" ry="294"/>
+  <ellipse cx="1190" cy="-155" rx="640" ry="358"/>
+  <ellipse cx="1190" cy="-155" rx="750" ry="422"/>
+  <ellipse cx="1190" cy="-155" rx="860" ry="486"/>
+  <ellipse cx="470" cy="1320" rx="980" ry="330"/>
+  <ellipse cx="470" cy="1320" rx="1160" ry="405"/>
+  <ellipse cx="470" cy="1320" rx="1340" ry="480"/>
+  </g>
+</svg>

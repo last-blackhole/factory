@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>About · Last Blackhole</title>
+    <meta name="title-en" content="About · Last Blackhole" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400&family=Instrument+Sans:wght@400..600&family=Instrument+Serif&family=Noto+Sans+JP:wght@300..500&family=Shippori+Mincho:wght@500&display=swap"
+    />
+    <link rel="stylesheet" href="site.css" />
+    <style>
+      .ab {
+        max-width: 660px;
+        margin-inline: auto;
+      }
+      .ab-h {
+        margin: 0;
+        font: 500 clamp(32px, 4.4vw, 54px)/1.32 var(--serif);
+        letter-spacing: -0.02em;
+        font-feature-settings: "palt";
+        color: var(--ink);
+      }
+      .ab-kind {
+        display: grid;
+        gap: 6px;
+        margin: 4px 0 30px;
+      }
+      .ab-kind b {
+        font: 500 24px/1.2 var(--serif);
+        letter-spacing: -0.02em;
+        color: var(--ink);
+      }
+      .ab-kind span {
+        font: 400 14px/1.6 var(--sans);
+        color: var(--ink-2);
+        word-break: keep-all;
+        text-wrap: balance;
+      }
+      html[lang="en"] .ab-kind span {
+        font: 400 12px/1.6 var(--mono);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+      .ab-h span {
+        display: block;
+        word-break: auto-phrase;
+        text-wrap: balance;
+      }
+      .ab-h span + span {
+        color: var(--ink-3);
+      }
+      .ab-body {
+        margin-top: 72px;
+      }
+      .ab-body p {
+        margin: 0 0 22px;
+        font: 400 17px/2 var(--sans);
+        color: rgba(0, 0, 0, 0.78);
+        text-wrap: pretty;
+        word-break: auto-phrase;
+      }
+      .ab-q {
+        margin: 76px 0 30px;
+        padding-top: 30px;
+        border-top: var(--hair) solid var(--stroke-card);
+        font: 500 clamp(24px, 2.6vw, 31px)/1.5 var(--serif);
+        letter-spacing: -0.01em;
+        font-feature-settings: "palt";
+        color: var(--ink);
+        text-wrap: balance;
+        word-break: auto-phrase;
+      }
+      .ab-ex {
+        margin: 34px 0;
+        padding: 4px 0 4px 26px;
+        border-left: 1px solid var(--ink);
+      }
+      .ab-ex p:last-child {
+        margin-bottom: 0;
+      }
+      .ab-five {
+        list-style: none;
+        margin: 40px 0;
+        padding: 0;
+        display: grid;
+        gap: 6px;
+        font: 500 clamp(22px, 2.3vw, 27px)/1.45 var(--serif);
+        letter-spacing: -0.01em;
+        font-feature-settings: "palt";
+        color: var(--ink-3);
+      }
+      .ab-five li:last-child {
+        color: var(--ink);
+      }
+      .ab-end span {
+        display: block;
+        word-break: auto-phrase;
+      }
+      .ab-end span:first-child {
+        margin-bottom: 4px;
+        font-size: 0.62em;
+        letter-spacing: -0.01em;
+        color: var(--ink-3);
+      }
+      .ab-body .ab-end {
+        margin: 96px 0 0;
+        padding-top: 34px;
+        border-top: 1px solid var(--ink);
+        font: 500 clamp(26px, 3vw, 36px)/1.45 var(--serif);
+        letter-spacing: -0.015em;
+        font-feature-settings: "palt";
+        color: var(--ink);
+        text-wrap: balance;
+        word-break: auto-phrase;
+      }
+      @media (max-width: 800px) {
+        .ab-body {
+          margin-top: 48px;
+        }
+        .ab-body p {
+          font-size: 16px;
+          line-height: 1.95;
+        }
+        .ab-q {
+          margin: 56px 0 24px;
+          padding-top: 24px;
+        }
+        .ab-five {
+          margin: 32px 0;
+        }
+        .ab-body .ab-end {
+          margin-top: 72px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <symbol id="mark" viewBox="0 0 24 24">
+        <path fill="currentColor" d="M17.72 1.45A12 12 0 1 0 23.62 9A7 7 0 1 1 17.72 1.45Z" />
+      </symbol>
+    </svg>
+    <header class="site-header">
+      <nav class="pill nav-main" aria-label="Last Blackhole">
+        <a class="brand" href="index.html"
+          ><svg aria-hidden="true"><use href="#mark" /></svg><span>Last Blackhole</span></a
+        >
+        <a href="index.html#atlas">Model atlas</a>
+      </nav>
+      <div class="nav-end">
+        <div class="pill lang">
+          <button type="button" data-lang="ja" aria-pressed="true">日本語</button
+          ><button type="button" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+        <a class="pill nav-cta" href="contact.html" data-en="Contact">お問い合わせ</a>
+      </div>
+    </header>
+    <main class="page">
+      <div class="wrap">
+        <article class="ab">
+          <span class="eyebrow">About</span>
+          <p class="ab-kind">
+            <b>Last Blackhole</b
+            ><span data-en="Ontology-driven Demand Factory × AI-driven Software Factory"
+              >オントロジー駆動デマンドファクトリー × AI 駆動ソフトウェアファクトリー</span
+            >
+          </p>
+          <h1 class="ab-h">
+            <span data-en="We can build more than ever.">作る力は増えた。</span
+            ><span data-en="The reasons to build are still scattered."
+              >作る理由は、まだ散らばっている。</span
+            >
+          </h1>
+          <div class="ab-body">
+            <p
+              data-en="Generative AI has made us far more able to produce software. Coding agents implement it, multi-agent systems divide up the work, and agentic workflows carry it from spec to code, tests and fixes."
+            >
+              Generative AIによって、ソフトウェアを生み出す力は大きくなった。Coding
+              Agentが実装し、Multi-Agent Systemが仕事を分担し、Agentic
+              Workflowが仕様からコード、テスト、修正までをつないでいく。
+            </p>
+            <p data-en="What matters now is the judgement of which demand to point that power at.">
+              そこで重要になるのが、その実行力を、どの需要へ向けるかという判断だ。
+            </p>
+            <p
+              data-en="Whose work does it change, and how? Where is the unsolved pain, and which changes lead to adoption, retention and revenue? Where in the whole product does the feature a customer asked for belong?"
+            >
+              誰の、どんな業務を変えるのか。どこに未解決のPainがあり、どの変化がAdoption、Retention、Revenueにつながるのか。顧客が求めた機能を、プロダクト全体のどこへ位置づけるのか。
+            </p>
+            <p
+              data-en="The problem Last Blackhole takes on is connecting demand discovery with software delivery."
+            >
+              Last Blackholeが取り組むのは、このDemand DiscoveryとSoftware Deliveryをつなぐ問題だ。
+            </p>
+            <p
+              data-en="The material for an answer is already out there, spread across many places."
+            >
+              その答えを考える材料は、すでにいろいろな場所にある。
+            </p>
+            <p
+              data-en="The reasons a prospect hesitated to sign, heard by sales. The small annoyances that keep coming up in support requests. The places where users give up halfway through a task. The unease raised in a meeting that nobody has quite put into words yet. And the past decisions and constraints layered into the existing code."
+            >
+              営業が聞いた、契約をためらう理由。問い合わせの中で繰り返される、小さな不便。ユーザーが操作を途中でやめる場所。会議で出た、まだ言葉になりきっていない違和感。そして、既存のコードに積み重なっている、過去の判断や制約。
+            </p>
+            <p data-en="Taken one at a time, each looks like a small piece of information.">
+              ひとつずつ見ると、小さな情報に見える。
+            </p>
+            <p
+              data-en="But connect them, and you sometimes find the same problem described in different words. What looked like a request for a new feature turns out to be people failing to reach an existing one. Where you were about to build something complex, you find an implementation you can already use."
+            >
+              けれど、つなげてみると、同じ問題が別の言葉で語られていることがある。新しい機能への要望だと思っていたものが、既存の機能へたどり着けない問題だったりする。複雑な仕組みを作ろうとしていたところに、すでに使える実装が見つかることもある。
+            </p>
+            <p data-en="Finding value starts with reconnecting that context.">
+              価値の発見は、こうした文脈を結び直すところから始まる。
+            </p>
+            <p
+              data-en="This is also how we think about product managers and forward-deployed engineers. They pin down the customer’s problem, connect what is happening on the ground with what the product could do, and carry it through to implementation. Part of that work is choosing what to build, and turning that choice into a decision everyone involved can stand behind."
+            >
+              PDMやFDEの話も、私たちはこの文脈で捉えている。顧客の課題を見極め、現場の事情とプロダクトの可能性を結び、実装へと運ぶ。その仕事には、何を作るかを選び、関係する人たちが納得できる判断へ変える役割がある。
+            </p>
+            <h2
+              class="ab-q"
+              data-en="Last Blackhole wants to be the place where that decision is made."
+            >
+              Last Blackholeは、その判断が生まれる場所をつくりたい。
+            </h2>
+            <p data-en="We named it Blackhole for its pull on everything scattered.">
+              Blackholeという名前には、散らばったものを引き寄せる力を込めた。
+            </p>
+            <p
+              data-en="Customer feedback, business goals, team discussions, roadmaps, backlogs, the existing code. Information from each of those places gathers around a single question: how do we make this customer’s work better?"
+            >
+              顧客の声、事業の目標、チームの議論、ロードマップ、バックログ、既存のコード。それぞれの場所にある情報が、「この顧客の仕事を、どう良くするか」というひとつの問いのまわりに集まってくる。
+            </p>
+            <p
+              data-en="There, AI finds related requests, reads the existing features, and points out overlap and what could be reused. People look at that evidence and decide together what comes first, what stays, and how far to change things."
+            >
+              そこでAIが、関連する要求を見つけ、既存の機能を読み、重複や再利用の可能性を示す。人はその根拠を見ながら、何を優先し、何を残し、どこまで変えるかを一緒に決める。
+            </p>
+            <div class="ab-ex">
+              <p data-en="Say someone asks for a way to hand calls over to a specialist.">
+                たとえば、「専門の担当に回す仕組みが欲しい」という要望があったとする。
+              </p>
+              <p
+                data-en="Look into it, and the policy terms, past calls and policyholder contracts the specialist relies on are already in the product. Operators are just moving back and forth between those screens, and then transferring the call anyway."
+              >
+                調べてみると、担当が答えるのに使っている約款も、過去の通話も、加入者の契約も、すでにプロダクトの中にある。ただ、オペレーターはそれらの画面を行き来したうえで、結局は担当に転送している。
+              </p>
+              <p
+                data-en="In that case, let them answer inside the existing call screen. Keep the records and checks they need, and bring the work into a single flow."
+              >
+                その場合は、既存の通話画面の中で答えられるようにする。必要な記録や確認を保ちながら、仕事の流れをひとつにまとめる。
+              </p>
+              <p
+                data-en="Users have less to learn, and the team has less to maintain. That simplification is what makes the product more valuable."
+              >
+                ユーザーが覚えることが減り、チームが管理するものも減る。その整理によって、プロダクトの価値が増していく。
+              </p>
+            </div>
+            <p
+              data-en="In Last Blackhole, we want a decision like that to count as a development outcome too."
+            >
+              Last Blackholeでは、そんな判断も、開発の成果として扱いたい。
+            </p>
+            <ul class="ab-five">
+              <li data-en="Build.">作る。</li>
+              <li data-en="Reuse what exists.">既存を活かす。</li>
+              <li data-en="Consolidate.">統合する。</li>
+              <li data-en="Try it small.">小さく試す。</li>
+              <li data-en="Or don’t build at all.">そして、作らない。</li>
+            </ul>
+            <p
+              data-en="Every one of those conclusions rests on the customer’s work and the evidence behind the decision."
+            >
+              どの結論にも、顧客の仕事と、判断の根拠がある。
+            </p>
+            <h2
+              class="ab-q"
+              data-en="Last carries our ambition to see this journey of information through, all in one place."
+            >
+              Lastには、この情報の旅を、ここでつなぎ切るという野心を込めた。
+            </h2>
+            <p
+              data-en="Gathering customer feedback, discussing it, setting priorities, writing the spec, building, checking the results. All the way through, the record of who it was for and why it was chosen stays intact."
+            >
+              顧客の声を集め、議論し、優先順位を決め、仕様に落とし、実装し、結果を確かめる。その途中を通して、「誰のために、なぜこれを選んだのか」が残っている。
+            </p>
+            <p
+              data-en="Constraints discovered while building feed back into the next decision. What you learn from how it is used leads to the next problem. The original request, and the reasons for not building something, both become material for growing the product."
+            >
+              実装で分かった制約は、次の判断に戻る。使われ方から得た学びは、次の課題につながる。最初の要求も、作らなかった理由も、プロダクトを育てる材料になる。
+            </p>
+            <p
+              data-en="So the more information comes together, the easier it is for the team to decide. And the more you can build, the better you can see where to point that ability."
+            >
+              そうして、情報が集まるほど、チームは判断しやすくなる。作る力が増えるほど、その力を向ける先を見つけられるようになる。
+            </p>
+            <p
+              data-en="What we want more of is the moment a customer finishes their work without getting lost. The time a team spends moving for the same reason. And the certainty that what we built is something someone needs."
+            >
+              私たちが増やしたいのは、顧客が迷わず仕事を終えられる瞬間だ。チームが同じ理由で動ける時間だ。そして、作ったものが誰かに必要とされる確かさだ。
+            </p>
+            <p class="ab-end">
+              <span data-en="Last Blackhole —">Last Blackhole —</span
+              ><span data-en="Find the reason for what you build next, here."
+                >次に作る意味を、ここで見つける。</span
+              >
+            </p>
+          </div>
+        </article>
+      </div>
+    </main>
+    <footer class="footer">
+      <div class="wrap">
+        <div class="cols">
+          <div class="mark-col">
+            <svg aria-label="Last Blackhole"><use href="#mark" /></svg>
+          </div>
+          <div>
+            <h3><small>01</small>Product</h3>
+            <a href="index.html#how">Strategy &amp; OKR</a><a href="index.html#how">Decision room</a
+            ><a href="index.html">Living roadmap</a><a href="index.html#how">Software Factory</a
+            ><a href="index.html#atlas">Model atlas</a>
+          </div>
+          <div>
+            <h3><small>02</small>Method</h3>
+            <a href="index.html#factory">Demand Factory</a><a href="method.html">Field guide</a
+            ><a href="changelog.html">Changelog</a>
+          </div>
+          <div>
+            <h3><small>03</small>Company</h3>
+            <a href="about.html">About</a><a href="careers.html">Careers</a
+            ><a href="brand.html">Brand</a>
+          </div>
+          <div>
+            <h3><small>04</small>Follow</h3>
+            <span class="soon">X<i data-en="Soon">準備中</i></span
+            ><span class="soon">LinkedIn<i data-en="Soon">準備中</i></span
+            ><span class="soon">Note<i data-en="Soon">準備中</i></span>
+          </div>
+        </div>
+        <svg class="footer-wordmark" viewBox="0 -76 560 82" aria-hidden="true">
+          <text x="0" y="0" textLength="630" lengthAdjust="spacingAndGlyphs">Last Blackhole</text>
+        </svg>
+        <div class="legal">
+          <span>© 2026 Last Blackhole</span><span>Direction takes shape.</span>
+        </div>
+      </div>
+    </footer>
+    <script src="site.js"></script>
+  </body>
+</html>

@@ -37,6 +37,13 @@ Merging a PR into `main` deploys these (ADR 0041, 0048).
 | MCP server | https://c0mpiled-kfc.taikid16.workers.dev/api/mcp | Handoff MCP server (ADR 0049). `report_result` needs a per-workspace API key (ADR 0050, 0052) |
 | Developer Docs | https://c0mpiled-kfc-dev-docs.taikid16.workers.dev | Developer docs (Blume), Japanese and English |
 
+## Product introduction
+
+**[Last Blackhole](https://c0mpiled-kfc.taikid16.workers.dev/last-blackhole/)** (日本語 / English)
+
+The product introduction and interactive demos, imported from the [Claude artifact](https://claude.ai/artifact/M4x8oDYRYgSbD8mzFP28fU).
+The static pages live in `apps/web/public/last-blackhole/` and are served by the app’s Worker. The demos use fictional data; contact forms do not send or store submissions.
+
 ## Factory overview
 
 **[Software Factory: where it stands](https://c0mpiled-kfc.taikid16.workers.dev/factory-overview.html)** (日本語 / English)
