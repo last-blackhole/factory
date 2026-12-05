@@ -18,6 +18,18 @@ export const HEAD = 48;
 export const FIELD_ROW = 18;
 const FIELDS_PADDING = 12;
 
+// The card for every field: a header with the name, then one monospace row per field.
+export const CARD = {
+  head: 24,
+  row: 20,
+  padX: 10,
+  // From the top of a row to the baseline of its text.
+  baseline: 17,
+  bottom: 7,
+  radius: 8,
+  nameSize: 12,
+} as const;
+
 // Wide (CJK) characters take a full em; the rest about half. Close enough to size a box without measuring.
 export const textWidth = (text: string, size: number): number =>
   [...text].reduce(
@@ -34,6 +46,17 @@ export const shownFields = (object: OntologyObject, detail: Detail) =>
 
 export function nodeSize(object: OntologyObject, detail: Detail): { w: number; h: number } {
   const fields = shownFields(object, detail);
+  if (detail === "full") {
+    const texts = [
+      textWidth(object.name, CARD.nameSize),
+      ...fields.map((f) => textWidth(f.name, SMALL_SIZE)),
+    ];
+    const w = Math.min(
+      MAX_WIDTH,
+      Math.max(MIN_WIDTH, Math.ceil(Math.max(...texts)) + CARD.padX * 2),
+    );
+    return { w, h: CARD.head + fields.length * CARD.row + CARD.bottom };
+  }
   const texts = [
     textWidth(object.name, NAME_SIZE) + 16,
     ...(detail === "simple" ? [] : [textWidth(object.sub, SMALL_SIZE) + 16]),
