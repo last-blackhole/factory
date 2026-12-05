@@ -1,0 +1,47 @@
+---
+title: 概要
+description: 自分の coding agent を、Last Blackhole の決定を受け取る factory にする手順。
+sidebar:
+  order: 1
+---
+
+Last Blackhole は、何を作るかを人が決める場所です。作るのは、あなたの coding agent です。このドキュメントは、いま使っている coding agent(Claude Code、Codex など)を Last Blackhole につなぐ手順を説明します。
+
+:::note
+このドキュメントはたたき台です。MCP サーバーは、決定を読み、結果を返すところまで動いています。未実装の箇所には、その旨を書いています。
+:::
+
+## coding agent に読み込ませるもの
+
+Last Blackhole は factory をホストしません。次の 3 つを読み込ませた coding agent が、factory になります。
+
+| もの                  | 置き場所                                       | 役割                       |
+| --------------------- | ---------------------------------------------- | -------------------------- |
+| MCP サーバー          | Last Blackhole                                 | 決定を渡し、結果を受け取る |
+| playbook と principle | あなたのリポジトリ(`AGENTS.md`、`principles/`) | 進め方と規範               |
+| Gate                  | あなたのリポジトリのスクリプトと CI            | 合否の判定                 |
+
+## 流れ
+
+1. 人が Decision room で、作るもの、作らないもの、消すものを決める
+2. coding agent が、決定を 1 つ受け取る。受け取るものは、結論、理由、根拠の引用、測り方をまとめたプロンプトである
+3. coding agent が実装し、PR を出す。PR のタイトルの末尾に、決定の ID を入れる(例: `[LB-42]`)
+4. 人が PR をレビューし、マージする。Last Blackhole は承認のボタンを持たない
+5. coding agent が、結果を Last Blackhole に返す
+
+## 手順
+
+- [MCP の追加](/mcp): coding agent に Last Blackhole の MCP サーバーを登録する
+- [取り込み手順](/setup): リポジトリに playbook と principle、Gate を入れる
+
+## 守れることと、守れないこと
+
+factory はあなたの環境で動きます。Last Blackhole の側で強制できることは限られます。
+
+| 守りたいこと                       | どう守るか                                                     |
+| ---------------------------------- | -------------------------------------------------------------- |
+| 「作らない」と決めたものを渡さない | Last Blackhole が守る。MCP もコピーも返さない                  |
+| 根拠のない決定を渡さない           | Last Blackhole が守る。根拠が 1 件もない施策は、合意に進めない |
+| 合否を甘くさせない                 | あなたのリポジトリの CI が決める                               |
+| 任せ方の段階を守らせる             | playbook の指示と、GitHub の設定に任せる                       |
+| agent の操作と通信の範囲を絞る     | あなたの coding agent の権限の設定に任せる                     |

@@ -1,0 +1,123 @@
+---
+title: Add the MCP server
+description: Register the Last Blackhole MCP server with your coding agent.
+sidebar:
+  order: 2
+---
+
+The Last Blackhole MCP server is a remote MCP server (Streamable HTTP). Add its URL to your coding agent's settings, and the agent can fetch decisions.
+
+The three read tools (`list_decisions`, `get_decision`, `search_signals`) work without a key. `report_result`, which reports the result, needs an API key. See [Authentication](#認証).
+
+## URL [#url]
+
+| Environment                         | URL                                                 |
+| ----------------------------------- | --------------------------------------------------- |
+| Production                          | `https://c0mpiled-kfc.taikid16.workers.dev/api/mcp` |
+| Local (`bun run dev` in `apps/web`) | `http://localhost:5173/api/mcp`                     |
+
+## Register it [#登録する]
+
+### Claude Code [#claude-code]
+
+```bash
+claude mcp add --transport http last-blackhole https://c0mpiled-kfc.taikid16.workers.dev/api/mcp
+```
+
+To share it with your team, write it in `.mcp.json` in the repository.
+
+```json
+{
+  "mcpServers": {
+    "last-blackhole": {
+      "type": "http",
+      "url": "https://c0mpiled-kfc.taikid16.workers.dev/api/mcp"
+    }
+  }
+}
+```
+
+### Other coding agents [#そのほかの-coding-agent]
+
+Put the same URL in the setting that registers a remote MCP server (Streamable HTTP). Follow your coding agent's documentation for the format.
+
+### Authentication [#認証]
+
+Authentication uses an API key for each workspace. Send the key as `Authorization: Bearer <API key>`.
+
+| Call                                                            | No key  | Correct key | Key that does not match |
+| --------------------------------------------------------------- | ------- | ----------- | ----------------------- |
+| Read tools (`list_decisions`, `get_decision`, `search_signals`) | Allowed | Allowed     | Refused                 |
+| `report_result`                                                 | Refused | Allowed     | Refused                 |
+
+- The read tools return the same decisions and signals that anyone can see in the web app. They need no key
+- A key that is sent but does not match is refused even for reads (HTTP 401). This way a mistake in your setup shows up before you report a result. The reply does not say whether the key was missing or wrong
+- Calling `report_result` without a key returns an error as the tool's answer, saying that the tool needs an API key. Nothing is stored
+- The Last Blackhole team issues keys. There is no sign-up screen. If you lose a key or it leaks, tell the team. They stop that key and issue a new one
+- Do not write the key in a repository, an issue, or a pull request. Put it in an environment variable and refer to it from the settings
+
+#### Claude Code
+
+Put the key in an environment variable, and refer to the variable by name from `headers` in the repository's `.mcp.json`. The key itself is not in `.mcp.json`, so you can commit the file as it is. Set the variable in the shell that starts Claude Code.
+
+```json
+{
+  "mcpServers": {
+    "last-blackhole": {
+      "type": "http",
+      "url": "https://c0mpiled-kfc.taikid16.workers.dev/api/mcp",
+      "headers": {
+        "Authorization": "Bearer ${LAST_BLACKHOLE_API_KEY}"
+      }
+    }
+  }
+}
+```
+
+Do not pass the key to `--header` of `claude mcp add`. The shell expands the key before passing it, so the key ends up in the command's arguments and stays in the saved settings.
+
+#### Codex
+
+In `config.toml`, write the name of the environment variable that holds the key. Codex sends its value as `Authorization: Bearer`.
+
+```toml
+[mcp_servers.last-blackhole]
+url = "https://c0mpiled-kfc.taikid16.workers.dev/api/mcp"
+bearer_token_env_var = "LAST_BLACKHOLE_API_KEY"
+```
+
+#### Trying it locally
+
+A key for your local dev server is one registered in your local D1. A production key does not work there. Production and previews have separate databases, so their keys are separate too.
+
+## Tools [#使えるツール]
+
+There are four tools. [MCP tools](/mcp-tools) has the full shape of their input and output.
+
+| Tool             | Access | What it does                                                                                               |
+| ---------------- | ------ | ---------------------------------------------------------------------------------------------------------- |
+| `list_decisions` | Read   | Lists the agreed decisions, with their status and rank                                                     |
+| `get_decision`   | Read   | Returns one decision as a prompt                                                                           |
+| `search_signals` | Read   | Searches the signals behind a decision. Use it to check them during implementation                         |
+| `report_result`  | Write  | Reports the result: pull requests, verification evidence, measurements, or the reason the work was stopped |
+
+- No tool returns an initiative that was decided as "do not build"
+- MCP cannot create a decision or agree to one. People make the call in the Decision room
+
+## Check the connection [#つながったことを確かめる]
+
+Ask your coding agent:
+
+```txt
+Show me the list of Last Blackhole decisions.
+```
+
+You are connected when the agent calls `list_decisions` and the agreed decisions come back.
+
+## Hand over without MCP [#mcp-を使わずに渡す]
+
+You can hand over a decision without setting up MCP. Copy the prompt with the Copy button in the Decision room and paste it into your coding agent. The content is the same as what `get_decision` returns.
+
+:::note
+The Copy button is not built yet.
+:::

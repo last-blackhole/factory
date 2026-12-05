@@ -1,0 +1,47 @@
+---
+title: Overview
+description: How to turn your own coding agent into the factory that receives decisions from Last Blackhole.
+sidebar:
+  order: 1
+---
+
+Last Blackhole is where people decide what to build. Your coding agent does the building. These docs explain how to connect the coding agent you already use (Claude Code, Codex, and others) to Last Blackhole.
+
+:::note
+These docs are a draft. The MCP server works for reading decisions and reporting results. Each part that is not built yet says so.
+:::
+
+## What your coding agent loads [#coding-agent-に読み込ませるもの]
+
+Last Blackhole does not host a factory. A coding agent becomes the factory once it loads these three things.
+
+| Thing                   | Where it lives                               | Role                                   |
+| ----------------------- | -------------------------------------------- | -------------------------------------- |
+| MCP server              | Last Blackhole                               | Hands over decisions and takes results |
+| Playbook and principles | Your repository (`AGENTS.md`, `principles/`) | How to work, and the rules to judge by |
+| Gate                    | Scripts and CI in your repository            | Decides pass or fail                   |
+
+## How it flows [#流れ]
+
+1. People decide in the Decision room what to build, what not to build, and what to remove
+2. The coding agent receives one decision. It arrives as a prompt that holds the conclusion, the reason, quotes of the evidence, and how to measure
+3. The coding agent implements it and opens a pull request. The decision ID goes at the end of the pull request title (example: `[LB-42]`)
+4. A person reviews the pull request and merges it. Last Blackhole has no approve button
+5. The coding agent reports the result back to Last Blackhole
+
+## Steps [#手順]
+
+- [Add the MCP server](/mcp): register the Last Blackhole MCP server with your coding agent
+- [Set up your repository](/setup): add the playbook, the principles, and the Gate to your repository
+
+## What can and cannot be enforced [#守れることと守れないこと]
+
+The factory runs in your environment. Last Blackhole can enforce only a few things from its side.
+
+| What to protect                                        | How it is protected                                                               |
+| ------------------------------------------------------ | --------------------------------------------------------------------------------- |
+| Never hand over what was decided as "do not build"     | Last Blackhole enforces it. Neither the MCP server nor the Copy button returns it |
+| Never hand over a decision without evidence            | Last Blackhole enforces it. An initiative without any evidence cannot be agreed   |
+| Keep the pass or fail check strict                     | The CI in your repository decides                                                 |
+| Keep the agent within its autonomy level               | Left to the playbook and to your GitHub settings                                  |
+| Limit what the agent can do and reach over the network | Left to the permission settings of your coding agent                              |
