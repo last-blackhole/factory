@@ -66,6 +66,10 @@
                 "message": "Use <Input> from @/components/ui/input.tsx (shadcn/ui)."
               },
               {
+                "element": "select",
+                "message": "Use <NativeSelect> from @/components/ui/native-select.tsx (shadcn/ui)."
+              },
+              {
                 "element": "textarea",
                 "message": "Use <Textarea> from @/components/ui/textarea.tsx (shadcn/ui)."
               },
