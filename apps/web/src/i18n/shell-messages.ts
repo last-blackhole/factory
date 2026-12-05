@@ -1,0 +1,38 @@
+import { defineMessages } from "./messages.ts";
+
+export const shellMessages = defineMessages({
+  ja: {
+    appName: "Last Blackhole",
+    nav: "メイン",
+    signals: "シグナル",
+    decisionRoom: "Decision room",
+    ledger: "記録",
+    language: "言語",
+    resetButton: "デモのデータを消す",
+    resetTitle: "デモのデータを消しますか?",
+    resetBody: "決定をすべて消して、最初の状態に戻します。",
+    resetConfirm: "消す",
+    resetCancel: "やめる",
+    resetWorking: "消しています…",
+    resetFailed: "消せませんでした。この環境では、デモのデータを消せない場合があります。",
+    resetDone: (count: number) => `決定を ${count} 件消しました。`,
+    legal: "掲載しているデータは、すべて作り物のデモです。",
+  },
+  en: {
+    appName: "Last Blackhole",
+    nav: "Main",
+    signals: "Signals",
+    decisionRoom: "Decision room",
+    ledger: "Ledger",
+    language: "Language",
+    resetButton: "Reset demo data",
+    resetTitle: "Reset the demo data?",
+    resetBody: "This deletes every decision and returns to the starting state.",
+    resetConfirm: "Reset",
+    resetCancel: "Cancel",
+    resetWorking: "Resetting…",
+    resetFailed: "Could not reset. Resetting may not be available in this environment.",
+    resetDone: (count: number) => `Deleted ${count} decision${count === 1 ? "" : "s"}.`,
+    legal: "All data shown here is made-up demo data.",
+  },
+});
