@@ -57,7 +57,7 @@ test("start the factory from the decision, and see the pull request it reports",
   await page
     .locator("[data-candidate-id]")
     .nth(0)
-    .getByRole("button", { name: /^A .+に決める$/ })
+    .getByRole("button", { name: /^A「.+」に決める$/ })
     .click();
   await page.getByLabel("理由").fill("操作が 7 回から 2 回に減る");
   await page.getByLabel("決めた人").fill("taiki");
@@ -118,7 +118,7 @@ test("start the factory from the decision, and see the pull request it reports",
     pullRequest,
     { timeout: 20_000 },
   );
-  await expect(factory.getByText("PR を出した", { exact: true })).toBeVisible();
+  await expect(factory.getByText("PR 作成済み", { exact: true })).toBeVisible();
   await expect(start).toBeEnabled();
   await page.screenshot({ path: `${screenshotDir}factory-run-reported.png`, fullPage: true });
 });

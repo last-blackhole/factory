@@ -236,7 +236,7 @@ describe("world ontology screen", () => {
     expect(node().textContent).toBe(object.name);
     fireEvent.click(levels.getByRole("button", { name: "全項目" }));
     expect(node().textContent).toContain(object.attributes[0]!);
-    fireEvent.click(screen.getByText("つながりの名前を表示"));
+    fireEvent.click(screen.getByText("関係の名前を表示"));
     for (const relation of model.relations) {
       expect(within(diagram()).getAllByText(relation.label.ja).length).toBeGreaterThan(0);
     }

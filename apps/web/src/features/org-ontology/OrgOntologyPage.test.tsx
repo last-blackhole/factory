@@ -13,7 +13,7 @@ const open = async () => {
   renderApp("/org-ontology");
   await screen.findByRole("heading", { name: "Org Ontology" });
   const sidebar = screen.getByRole("complementary");
-  const diagram = screen.getByRole("group", { name: "オブジェクトとつながりの図" });
+  const diagram = screen.getByRole("group", { name: "オブジェクトと関係の図" });
   return { sidebar, diagram };
 };
 const node = (diagram: HTMLElement, name: string) => within(diagram).getByRole("button", { name });
@@ -44,12 +44,12 @@ describe("org ontology screen", () => {
 
   test("none, then one, then its related objects", async () => {
     const { sidebar, diagram } = await open();
-    fireEvent.click(within(sidebar).getByRole("button", { name: "なし" }));
+    fireEvent.click(within(sidebar).getByRole("button", { name: "すべて解除" }));
     expect(within(diagram).queryAllByRole("button")).toHaveLength(0);
     fireEvent.click(within(sidebar).getByRole("checkbox", { name: "契約" }));
-    fireEvent.click(within(sidebar).getByRole("button", { name: "＋つながり" }));
+    fireEvent.click(within(sidebar).getByRole("button", { name: "＋関連" }));
     expect(within(sidebar).getByText("4 / 22")).toBeDefined();
-    fireEvent.click(within(sidebar).getByRole("button", { name: "すべて" }));
+    fireEvent.click(within(sidebar).getByRole("button", { name: "すべて選択" }));
     expect(within(sidebar).getByText("22 / 22")).toBeDefined();
   });
 
@@ -149,8 +149,8 @@ describe("org ontology screen", () => {
     expect(within(diagram).queryByText("about")).toBeNull();
     fireEvent.pointerEnter(diagram.querySelector('[data-relation="calls->claims"]')!);
     expect(within(diagram).getByText("about")).toBeDefined();
-    fireEvent.click(screen.getByText("つながりの名前を全部出す"));
-    expect(within(diagram).getByText("した人")).toBeDefined();
+    fireEvent.click(screen.getByText("関係の名前をすべて表示"));
+    expect(within(diagram).getByText("操作した人")).toBeDefined();
   });
 
   test("the zoom buttons change the zoom", async () => {

@@ -103,7 +103,7 @@ test("shows the pull request a run reported, and allows the next start", async (
   renderApp("/decision-room/room");
   const factory = await card();
 
-  expect(await within(factory).findByText("PR を出した")).toBeTruthy();
+  expect(await within(factory).findByText("PR 作成済み")).toBeTruthy();
   expect(
     within(factory)
       .getByRole("link", { name: "https://github.com/o/r/pull/7" })

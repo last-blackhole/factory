@@ -16,7 +16,7 @@ test.beforeEach(async ({ page }) => {
   await expect(page).toHaveURL(/\/org-ontology$/);
 });
 
-const canvas = (page: Page) => page.getByRole("group", { name: "オブジェクトとつながりの図" });
+const canvas = (page: Page) => page.getByRole("group", { name: "オブジェクトと関係の図" });
 const node = (page: Page, name: string) => canvas(page).getByRole("button", { name, exact: true });
 const sidebar = (page: Page) => page.getByRole("complementary");
 const zoom = async (page: Page) =>
@@ -90,10 +90,10 @@ test("go to an object from the list and see what it is related to", async ({ pag
 });
 
 test("narrow the diagram down to one object and its neighbors", async ({ page }) => {
-  await sidebar(page).getByRole("button", { name: "なし" }).click();
+  await sidebar(page).getByRole("button", { name: "すべて解除" }).click();
   await expect(canvas(page).getByRole("button")).toHaveCount(0);
   await sidebar(page).getByRole("checkbox", { name: "契約" }).click();
-  await sidebar(page).getByRole("button", { name: "＋つながり" }).click();
+  await sidebar(page).getByRole("button", { name: "＋関連" }).click();
   await expect(sidebar(page).getByText("4 / 21")).toBeVisible();
   await expect(canvas(page).getByRole("button")).toHaveCount(4);
   await expect(canvas(page).locator("[data-relation]")).toHaveCount(4);
@@ -212,7 +212,7 @@ test("look at the diagram from one role, at one level of detail", async ({ page 
   // Relation names: on hover, or all of them.
   await levels.getByRole("button", { name: "全項目" }).click();
   await expect(canvas(page).getByText("about", { exact: true })).toHaveCount(0);
-  await page.getByText("つながりの名前を全部出す").click();
+  await page.getByText("関係の名前をすべて表示").click();
   await expect(canvas(page).getByText("about", { exact: true })).toBeVisible();
   await expect(canvas(page).getByText("transferred to", { exact: true })).toHaveCount(2);
   await page.screenshot({ path: `${screenshotDir}org-ontology-labels.png` });

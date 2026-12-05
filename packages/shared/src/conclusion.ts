@@ -9,9 +9,9 @@ export const candidateApproachSchema = z.enum(candidateApproaches);
 export type CandidateApproach = z.output<typeof candidateApproachSchema>;
 
 export const approachLabels = {
-  extend: "既存を広げる",
+  extend: "既存を拡張する",
   replace: "置き換える",
-  add: "別に足す",
+  add: "新しく追加する",
 } as const satisfies Record<CandidateApproach, string>;
 
 export const conclusionLabels = {

@@ -40,7 +40,7 @@ export const SAMPLE_ONTOLOGY: OntologyData = {
     { id: "platform", name: "基盤" },
     { id: "insurance", name: "保険" },
     { id: "calls", name: "通話" },
-    { id: "knowhow", name: "誰が何を知っているか" },
+    { id: "knowhow", name: "ナレッジとスキル" },
     { id: "quality", name: "品質と履歴" },
   ],
   objects: [
@@ -327,7 +327,7 @@ export const SAMPLE_ONTOLOGY: OntologyData = {
     },
     // Who knows what.
     { from: "users", to: "user_skills", label: "スキル", fromCard: "1", toCard: "0..n" },
-    { from: "skills", to: "user_skills", label: "持つ人", fromCard: "1", toCard: "0..n" },
+    { from: "skills", to: "user_skills", label: "保有者", fromCard: "1", toCard: "0..n" },
     { from: "specialists", to: "users", label: "本人", fromCard: "0..1", toCard: "1" },
     { from: "calls", to: "ai_suggestions", label: "AI の提案", fromCard: "1", toCard: "0..n" },
     {
@@ -340,6 +340,6 @@ export const SAMPLE_ONTOLOGY: OntologyData = {
     { from: "ai_suggestions", to: "claims", label: "出典", fromCard: "0..n", toCard: "0..1" },
     // Quality and history.
     { from: "calls", to: "qa_reviews", label: "品質チェック", fromCard: "1", toCard: "0..n" },
-    { from: "audit_events", to: "users", label: "した人", fromCard: "0..n", toCard: "1" },
+    { from: "audit_events", to: "users", label: "操作した人", fromCard: "0..n", toCard: "1" },
   ],
 };

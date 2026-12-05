@@ -59,7 +59,7 @@ const fillCommon = () => {
 };
 
 const chooseAndFill = async () => {
-  fireEvent.click(await screen.findByRole("radio", { name: /A 案 Aを採用する/ }));
+  fireEvent.click(await screen.findByRole("radio", { name: /A「案 A」を採用する/ }));
   fillCommon();
   type("合意した日程", "2026-12-19");
   type("成果を判定する日", "28");
@@ -260,11 +260,11 @@ describe("decision room", () => {
 
   test("asks for everything before it sends", async () => {
     renderApp("/decision-room/room");
-    fireEvent.click(await screen.findByRole("radio", { name: /A 案 Aを採用する/ }));
+    fireEvent.click(await screen.findByRole("radio", { name: /A「案 A」を採用する/ }));
     fireEvent.click(screen.getByRole("button", { name: "合意する" }));
 
     expect((await screen.findByRole("alert")).textContent).toBe(
-      "選択と入力を、すべて埋めてください。",
+      "すべての項目を選択・入力してください。",
     );
     expect(posts).toEqual([]);
   });
@@ -286,15 +286,15 @@ describe("decision room", () => {
 
   test("deciding on an option's card picks it in the form", async () => {
     const { container } = renderApp("/decision-room/room");
-    fireEvent.click(await screen.findByRole("button", { name: /^B .+に決める$/ }));
+    fireEvent.click(await screen.findByRole("button", { name: /^B「.+」に決める$/ }));
 
     const chosen = (id: string) =>
       container.querySelector(`[data-candidate-id="${id}"]`)?.getAttribute("data-chosen");
     expect([chosen("room-a"), chosen("room-b")]).toEqual(["false", "true"]);
-    expect(screen.getByRole("radio", { name: /^B / }).getAttribute("aria-checked")).toBe("true");
+    expect(screen.getByRole("radio", { name: /^B「/ }).getAttribute("aria-checked")).toBe("true");
 
     // The form picks the card too.
-    fireEvent.click(screen.getByRole("radio", { name: /^A / }));
+    fireEvent.click(screen.getByRole("radio", { name: /^A「/ }));
     expect([chosen("room-a"), chosen("room-b")]).toEqual(["true", "false"]);
   });
 
@@ -350,12 +350,16 @@ describe("decision room", () => {
   });
 
   test.each([
-    ["decision_conflict", 409, "同時に別の決定が入りました。もう一度試してください。"],
-    ["measurement_required", 400, "この施策には測り方がないので、作る決定にはできません。"],
+    ["decision_conflict", 409, "同時に別の決定が登録されました。もう一度試してください。"],
+    [
+      "measurement_required",
+      400,
+      "この施策には測り方が決まっていないため、「作る」とは決められません。",
+    ],
     [
       "invalid_decision",
       400,
-      "選んだ案がこの施策のものではありません。画面を読み込み直してください。",
+      "選んだ案は、この施策の案ではありません。画面を再読み込みしてください。",
     ],
     ["boom", 500, "合意できませんでした。もう一度試してください。"],
   ])("says what went wrong on %s", async (error, status, text) => {

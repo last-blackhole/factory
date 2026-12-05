@@ -11,7 +11,7 @@ export const initiativeMessages = defineMessages({
     evidence: (count: number) => `根拠 ${count} 件`,
     noScore: "案なし",
     openDecisionRoom: "Decision room で見る →",
-    linked: "つながっている",
+    linked: "関連あり",
     statusProposed: "提案",
     statusInReview: "レビュー中",
     statusAgreed: "合意",
