@@ -6,13 +6,14 @@ import { PageHead } from "@/components/PageHead.tsx";
 import { Alert, AlertDescription } from "@/components/ui/alert.tsx";
 import { Badge } from "@/components/ui/badge.tsx";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card.tsx";
-import { useGetInitiative } from "@/generated/api.ts";
+import { type getInitiativeResponse, useGetInitiative } from "@/generated/api.ts";
 import { ApiError } from "@/fetcher.ts";
 import { useLocale } from "@/i18n/locale.ts";
 import { useMessages } from "@/i18n/messages.ts";
 import { CandidateComparison } from "./CandidateComparison.tsx";
 import { DecideForm } from "./DecideForm.tsx";
 import { EvidenceList } from "./EvidenceList.tsx";
+import { FactoryRunCard } from "./FactoryRunCard.tsx";
 import { GateChecklist } from "./GateChecklist.tsx";
 import { decisionRoomMessages } from "./messages.ts";
 import { PromptCard } from "./PromptCard.tsx";
@@ -24,6 +25,12 @@ const statusVariant = {
   re_review: "destructive",
 } as const;
 
+// While a factory run is running, its pull request may come back at any time.
+const pollWhileRunning = (res: getInitiativeResponse | undefined) => {
+  const runs = res && "initiative" in res.data ? res.data.initiative.runs : [];
+  return runs.some((run) => run.status === "running") ? 10_000 : false;
+};
+
 // The Decision room for one initiative. It shows the scores, the order, the Gate and the prompt
 // exactly as the API returns them.
 export function DecisionRoomPage({ initiativeId }: { initiativeId: string }) {
@@ -33,7 +40,12 @@ export function DecisionRoomPage({ initiativeId }: { initiativeId: string }) {
   const { data, error, isError, isPending } = useGetInitiative(
     initiativeId,
     { locale },
-    { query: { select: selectInitiative } },
+    {
+      query: {
+        select: selectInitiative,
+        refetchInterval: (query) => pollWhileRunning(query.state.data),
+      },
+    },
   );
 
   // The option cards and the form below pick the same thing.
@@ -95,6 +107,7 @@ export function DecisionRoomPage({ initiativeId }: { initiativeId: string }) {
           <PromptCard decision={data.decision} />
         </div>
       )}
+      <FactoryRunCard initiative={data} />
 
       <Card>
         <CardHeader>

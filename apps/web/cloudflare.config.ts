@@ -42,6 +42,11 @@ export default defineConfig(({ mode, isPreview }) => ({
       // POST /api/demo/reset deletes every decision and has no auth, so it is on only for local
       // development and previews. Production leaves it off.
       ...(mode === "development" || isPreview ? { DEMO_RESET_ENABLED: bindings.text("true") } : {}),
+      // The factory routine (ADR 0054). Locally they come from `.dev.vars`, so a stub can stand in
+      // for the routine. Elsewhere they are Worker secrets that a person registers.
+      ...(mode === "development"
+        ? { FACTORY_ROUTINE_URL: bindings.secret(), FACTORY_ROUTINE_TOKEN: bindings.secret() }
+        : {}),
     },
   },
 }));

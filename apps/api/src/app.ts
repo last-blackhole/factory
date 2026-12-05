@@ -15,11 +15,13 @@ import {
   createInitiativeDecisionRoute,
   getInitiativeRoute,
   healthRoute,
+  launchFactoryRunRoute,
   listDecisionsRoute,
   listInitiativesRoute,
   listSignalsRoute,
   resetDemoRoute,
 } from "./routes.ts";
+import { launchFactoryRunHandler } from "./runs/handlers.ts";
 import { listSignalsHandler } from "./signals/handlers.ts";
 
 export type { Bindings };
@@ -42,6 +44,7 @@ export const app = new OpenAPIHono<{ Bindings: Bindings }>()
       ? undefined
       : c.json({ error: "invalid_decision", issues: result.error.issues }, 400),
   )
+  .openapi(launchFactoryRunRoute, launchFactoryRunHandler)
   .openapi(resetDemoRoute, resetDemoHandler);
 
 // The handoff MCP server (ADR 0038), as remote MCP over Streamable HTTP.
