@@ -30,7 +30,7 @@ export function OrgOntologyPage({ data = SAMPLE_ONTOLOGY }: { data?: OntologyDat
 
   const [checked, setChecked] = useState<Set<string>>(() => new Set(data.objects.map((o) => o.id)));
   const [actorFilter, setActorFilter] = useState<ActorFilter>("all");
-  const [detail, setDetail] = useState<Detail>("standard");
+  const [detail, setDetail] = useState<Detail>("full");
   const [showAllLabels, setShowAllLabels] = useState(false);
   const [query, setQuery] = useState("");
   const [chosenId, setChosenId] = useState<string | null>(null);
@@ -95,7 +95,6 @@ export function OrgOntologyPage({ data = SAMPLE_ONTOLOGY }: { data?: OntologyDat
               relations={relations}
               boxes={boxes}
               detail={detail}
-              actorLabel={actorLabel}
               actorFilter={actorFilter}
               showAllLabels={showAllLabels}
               selectedId={selectedId}

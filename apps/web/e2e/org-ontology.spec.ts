@@ -203,18 +203,14 @@ test("look at the diagram from one role, at one level of detail", async ({ page 
 
   const levels = page.getByRole("group", { name: "詳細度" });
   const c = node(page, "契約");
-  const standard = (await box(c)).height;
-  await expect(c).toContainText("policies");
-  await expect(c).not.toContainText("end_date");
-  await levels.getByRole("button", { name: "全項目" }).click();
+  const full = (await box(c)).height;
   await expect(c).toContainText("end_date");
-  expect((await box(c)).height).toBeGreaterThan(standard);
   await levels.getByRole("button", { name: "簡易" }).click();
   await expect(c).toHaveText("契約");
-  expect((await box(c)).height).toBeLessThan(standard);
+  expect((await box(c)).height).toBeLessThan(full);
 
   // Relation names: on hover, or all of them.
-  await levels.getByRole("button", { name: "標準" }).click();
+  await levels.getByRole("button", { name: "全項目" }).click();
   await expect(canvas(page).getByText("about", { exact: true })).toHaveCount(0);
   await page.getByText("つながりの名前を全部出す").click();
   await expect(canvas(page).getByText("about", { exact: true })).toBeVisible();

@@ -14,7 +14,7 @@ import { orgOntologyMessages } from "./org-ontology-messages.ts";
 
 const actors: Actor[] = ["user", "admin", "auto"];
 const actorFilters: ActorFilter[] = ["all", "user", "admin"];
-const details: Detail[] = ["simple", "standard", "full"];
+const details: Detail[] = ["simple", "full"];
 
 type ToolbarProps = {
   actorFilter: ActorFilter;
@@ -41,7 +41,6 @@ export function OntologyToolbar(props: ToolbarProps) {
   };
   const detailLabel: Record<Detail, string> = {
     simple: t.detailSimple,
-    standard: t.detailStandard,
     full: t.detailFull,
   };
   return (

@@ -5,8 +5,6 @@ export type Actor = "user" | "admin" | "auto";
 
 type OntologyField = {
   name: string;
-  // Shown in the standard detail level. The full level shows every field.
-  key: boolean;
 };
 
 export type OntologyObject = {
@@ -32,8 +30,7 @@ export type OntologyData = {
   relations: OntologyRelation[];
 };
 
-// A field: its name, and whether the standard detail level shows it.
-const f = (name: string, key = false): OntologyField => ({ name, key });
+const f = (name: string): OntologyField => ({ name });
 
 // Callwell, the made-up AI agent for insurance call centers that the demo and the pitch use.
 // Every table and value is fictional. The four links the pitch's screens name (about, covered by,
@@ -53,7 +50,7 @@ export const SAMPLE_ONTOLOGY: OntologyData = {
       sub: "accounts",
       group: "platform",
       actor: "admin",
-      fields: [f("id", true), f("name", true), f("plan", true), f("status"), f("renewal_date")],
+      fields: [f("id"), f("name"), f("plan"), f("status"), f("renewal_date")],
     },
     {
       id: "users",
@@ -61,7 +58,7 @@ export const SAMPLE_ONTOLOGY: OntologyData = {
       sub: "users",
       group: "platform",
       actor: "admin",
-      fields: [f("id", true), f("name", true), f("email"), f("status"), f("last_seen_at")],
+      fields: [f("id"), f("name"), f("email"), f("status"), f("last_seen_at")],
     },
     {
       id: "roles",
@@ -69,7 +66,7 @@ export const SAMPLE_ONTOLOGY: OntologyData = {
       sub: "roles",
       group: "platform",
       actor: "admin",
-      fields: [f("id", true), f("name", true)],
+      fields: [f("id"), f("name")],
     },
     {
       id: "role_permissions",
@@ -77,7 +74,7 @@ export const SAMPLE_ONTOLOGY: OntologyData = {
       sub: "role_permissions",
       group: "platform",
       actor: "admin",
-      fields: [f("role_id", true), f("permission", true)],
+      fields: [f("role_id"), f("permission")],
     },
     {
       id: "memberships",
@@ -85,13 +82,7 @@ export const SAMPLE_ONTOLOGY: OntologyData = {
       sub: "memberships",
       group: "platform",
       actor: "admin",
-      fields: [
-        f("user_id", true),
-        f("account_id", true),
-        f("role_id", true),
-        f("team"),
-        f("invited_at"),
-      ],
+      fields: [f("user_id"), f("account_id"), f("role_id"), f("team"), f("invited_at")],
     },
     {
       id: "customers",
@@ -99,7 +90,7 @@ export const SAMPLE_ONTOLOGY: OntologyData = {
       sub: "customers",
       group: "insurance",
       actor: "user",
-      fields: [f("id", true), f("account_id"), f("name", true), f("phone"), f("language")],
+      fields: [f("id"), f("account_id"), f("name"), f("phone"), f("language")],
     },
     {
       id: "policies",
@@ -108,12 +99,12 @@ export const SAMPLE_ONTOLOGY: OntologyData = {
       group: "insurance",
       actor: "user",
       fields: [
-        f("id", true),
+        f("id"),
         f("account_id"),
-        f("customer_id", true),
-        f("policy_number", true),
+        f("customer_id"),
+        f("policy_number"),
         f("product"),
-        f("status", true),
+        f("status"),
         f("start_date"),
         f("end_date"),
       ],
@@ -124,13 +115,7 @@ export const SAMPLE_ONTOLOGY: OntologyData = {
       sub: "coverages",
       group: "insurance",
       actor: "user",
-      fields: [
-        f("id", true),
-        f("policy_id", true),
-        f("type", true),
-        f("limit_usd"),
-        f("deductible_usd", true),
-      ],
+      fields: [f("id"), f("policy_id"), f("type"), f("limit_usd"), f("deductible_usd")],
     },
     {
       id: "claims",
@@ -139,13 +124,13 @@ export const SAMPLE_ONTOLOGY: OntologyData = {
       group: "insurance",
       actor: "user",
       fields: [
-        f("id", true),
-        f("policy_id", true),
+        f("id"),
+        f("policy_id"),
         f("coverage_id"),
-        f("claim_number", true),
-        f("status", true),
+        f("claim_number"),
+        f("status"),
         f("filed_at"),
-        f("deductible_paid_usd", true),
+        f("deductible_paid_usd"),
         f("amount_paid_usd"),
       ],
     },
@@ -156,16 +141,16 @@ export const SAMPLE_ONTOLOGY: OntologyData = {
       group: "calls",
       actor: "user",
       fields: [
-        f("id", true),
+        f("id"),
         f("account_id"),
-        f("status", true),
+        f("status"),
         f("started_at"),
         f("ended_at"),
         f("intent_id"),
-        f("about_type", true),
-        f("about_id", true),
-        f("handled_by_user_id", true),
-        f("resolution", true),
+        f("about_type"),
+        f("about_id"),
+        f("handled_by_user_id"),
+        f("resolution"),
       ],
     },
     {
@@ -175,9 +160,9 @@ export const SAMPLE_ONTOLOGY: OntologyData = {
       group: "calls",
       actor: "auto",
       fields: [
-        f("id", true),
-        f("call_id", true),
-        f("kind", true),
+        f("id"),
+        f("call_id"),
+        f("kind"),
         f("user_id"),
         f("customer_id"),
         f("joined_at"),
@@ -190,13 +175,7 @@ export const SAMPLE_ONTOLOGY: OntologyData = {
       sub: "turns",
       group: "calls",
       actor: "auto",
-      fields: [
-        f("id", true),
-        f("call_id", true),
-        f("participant_id"),
-        f("started_ms"),
-        f("text", true),
-      ],
+      fields: [f("id"), f("call_id"), f("participant_id"), f("started_ms"), f("text")],
     },
     {
       id: "transfers",
@@ -205,12 +184,12 @@ export const SAMPLE_ONTOLOGY: OntologyData = {
       group: "calls",
       actor: "user",
       fields: [
-        f("id", true),
-        f("call_id", true),
+        f("id"),
+        f("call_id"),
         f("from_user_id"),
-        f("to_user_id", true),
-        f("to_queue_id", true),
-        f("reason", true),
+        f("to_user_id"),
+        f("to_queue_id"),
+        f("reason"),
         f("transferred_at"),
       ],
     },
@@ -220,13 +199,7 @@ export const SAMPLE_ONTOLOGY: OntologyData = {
       sub: "queues",
       group: "calls",
       actor: "admin",
-      fields: [
-        f("id", true),
-        f("account_id"),
-        f("name", true),
-        f("required_license"),
-        f("avg_wait_sec"),
-      ],
+      fields: [f("id"), f("account_id"), f("name"), f("required_license"), f("avg_wait_sec")],
     },
     {
       id: "intents",
@@ -234,7 +207,7 @@ export const SAMPLE_ONTOLOGY: OntologyData = {
       sub: "intents",
       group: "calls",
       actor: "admin",
-      fields: [f("id", true), f("name", true), f("requires_license", true)],
+      fields: [f("id"), f("name"), f("requires_license")],
     },
     {
       id: "knowledge_articles",
@@ -243,12 +216,12 @@ export const SAMPLE_ONTOLOGY: OntologyData = {
       group: "calls",
       actor: "admin",
       fields: [
-        f("id", true),
+        f("id"),
         f("account_id"),
-        f("title", true),
+        f("title"),
         f("body"),
         f("version"),
-        f("reviewed_by_user_id", true),
+        f("reviewed_by_user_id"),
       ],
     },
     {
@@ -257,7 +230,7 @@ export const SAMPLE_ONTOLOGY: OntologyData = {
       sub: "skills",
       group: "knowhow",
       actor: "admin",
-      fields: [f("id", true), f("name", true)],
+      fields: [f("id"), f("name")],
     },
     {
       id: "user_skills",
@@ -265,7 +238,7 @@ export const SAMPLE_ONTOLOGY: OntologyData = {
       sub: "user_skills",
       group: "knowhow",
       actor: "admin",
-      fields: [f("user_id", true), f("skill_id", true), f("level", true), f("verified_by_user_id")],
+      fields: [f("user_id"), f("skill_id"), f("level"), f("verified_by_user_id")],
     },
     {
       id: "ai_suggestions",
@@ -274,14 +247,14 @@ export const SAMPLE_ONTOLOGY: OntologyData = {
       group: "knowhow",
       actor: "auto",
       fields: [
-        f("id", true),
-        f("call_id", true),
+        f("id"),
+        f("call_id"),
         f("turn_id"),
-        f("kind", true),
+        f("kind"),
         f("content"),
         f("source_type"),
         f("source_id"),
-        f("operator_action", true),
+        f("operator_action"),
       ],
     },
     {
@@ -290,13 +263,7 @@ export const SAMPLE_ONTOLOGY: OntologyData = {
       sub: "qa_reviews",
       group: "quality",
       actor: "admin",
-      fields: [
-        f("id", true),
-        f("call_id", true),
-        f("reviewer_user_id"),
-        f("score", true),
-        f("flags", true),
-      ],
+      fields: [f("id"), f("call_id"), f("reviewer_user_id"), f("score"), f("flags")],
     },
     {
       id: "audit_events",
@@ -305,10 +272,10 @@ export const SAMPLE_ONTOLOGY: OntologyData = {
       group: "quality",
       actor: "auto",
       fields: [
-        f("id", true),
+        f("id"),
         f("account_id"),
-        f("user_id", true),
-        f("action", true),
+        f("user_id"),
+        f("action"),
         f("object_type"),
         f("object_id"),
         f("at"),

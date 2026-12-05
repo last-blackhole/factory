@@ -134,16 +134,14 @@ describe("org ontology screen", () => {
     expect(node(diagram, "発話").getAttribute("class")).toContain("opacity-25");
   });
 
-  test("the detail level shows the name, the key fields, or every field", async () => {
+  test("the detail level shows every field, or the name alone", async () => {
     const { diagram } = await open();
-    const c = node(diagram, "契約");
     const levels = within(screen.getByRole("group", { name: "詳細度" }));
-    expect(c.textContent).toContain("policy_number");
-    expect(c.textContent).not.toContain("end_date");
-    fireEvent.click(levels.getByRole("button", { name: "全項目" }));
     expect(node(diagram, "契約").textContent).toContain("end_date");
     fireEvent.click(levels.getByRole("button", { name: "簡易" }));
     expect(node(diagram, "契約").textContent).toBe("契約");
+    fireEvent.click(levels.getByRole("button", { name: "全項目" }));
+    expect(node(diagram, "契約").textContent).toContain("end_date");
   });
 
   test("relation names show on hover, or always when asked", async () => {

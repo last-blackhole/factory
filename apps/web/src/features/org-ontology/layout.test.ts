@@ -8,7 +8,7 @@ const object = (id: string, fields = 3): OntologyObject => ({
   sub: "サブ",
   group: "g",
   actor: "user",
-  fields: Array.from({ length: fields }, (_, i) => ({ name: `項目${i + 1}`, key: i === 0 })),
+  fields: Array.from({ length: fields }, (_, i) => ({ name: `項目${i + 1}` })),
 });
 const rel = (from: string, to: string): OntologyRelation => ({
   from,
@@ -66,14 +66,10 @@ describe("layoutOntology", () => {
 });
 
 describe("node size", () => {
-  test("grows with the detail level", () => {
-    const o = object("a", 4);
-    const simple = nodeSize(o, "simple");
-    const standard = nodeSize(o, "standard");
-    const full = nodeSize(o, "full");
-    expect(simple.h).toBeLessThan(standard.h);
-    expect(standard.h).toBeLessThan(full.h);
-    expect(nodeSize(object("a", 0), "standard").h).toBe(48);
+  test("is the header alone when simple, and grows with the fields when full", () => {
+    expect(nodeSize(object("a", 4), "simple").h).toBe(24);
+    expect(nodeSize(object("a", 0), "full").h).toBe(31);
+    expect(nodeSize(object("a", 4), "full").h).toBe(111);
   });
 
   test("counts wide characters as a full em", () => {

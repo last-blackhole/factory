@@ -1,7 +1,7 @@
 import type { OntologyObject, OntologyRelation } from "./ontology-data.ts";
 
-// How much of each object the diagram shows: its name, its key fields, or every field.
-export type Detail = "simple" | "standard" | "full";
+// How much of each object the diagram shows: its name, or every field.
+export type Detail = "simple" | "full";
 
 export type Point = { x: number; y: number };
 export type Box = { x: number; y: number; w: number; h: number };
@@ -10,15 +10,9 @@ const COLUMN_GAP = 110;
 const ROW_GAP = 22;
 const MIN_WIDTH = 150;
 const MAX_WIDTH = 280;
-const PADDING_X = 14;
-export const NAME_SIZE = 13;
 export const SMALL_SIZE = 11;
-const HEAD_SIMPLE = 34;
-export const HEAD = 48;
-export const FIELD_ROW = 18;
-const FIELDS_PADDING = 12;
 
-// The card for every field: a header with the name, then one monospace row per field.
+// An object's card: a header with the name, then, when every field shows, one monospace row per field.
 export const CARD = {
   head: 24,
   row: 20,
@@ -37,34 +31,15 @@ export const textWidth = (text: string, size: number): number =>
     0,
   );
 
-export const shownFields = (object: OntologyObject, detail: Detail) =>
-  detail === "simple"
-    ? []
-    : detail === "standard"
-      ? object.fields.filter((f) => f.key)
-      : object.fields;
-
 export function nodeSize(object: OntologyObject, detail: Detail): { w: number; h: number } {
-  const fields = shownFields(object, detail);
-  if (detail === "full") {
-    const texts = [
-      textWidth(object.name, CARD.nameSize),
-      ...fields.map((f) => textWidth(f.name, SMALL_SIZE)),
-    ];
-    const w = Math.min(
-      MAX_WIDTH,
-      Math.max(MIN_WIDTH, Math.ceil(Math.max(...texts)) + CARD.padX * 2),
-    );
-    return { w, h: CARD.head + fields.length * CARD.row + CARD.bottom };
-  }
+  const fields = detail === "full" ? object.fields : [];
   const texts = [
-    textWidth(object.name, NAME_SIZE) + 16,
-    ...(detail === "simple" ? [] : [textWidth(object.sub, SMALL_SIZE) + 16]),
-    ...fields.map((f) => textWidth(f.name, SMALL_SIZE) + 16),
+    textWidth(object.name, CARD.nameSize),
+    ...fields.map((f) => textWidth(f.name, SMALL_SIZE)),
   ];
-  const w = Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, Math.ceil(Math.max(...texts)) + PADDING_X * 2));
-  if (detail === "simple") return { w, h: HEAD_SIMPLE };
-  return { w, h: HEAD + (fields.length > 0 ? fields.length * FIELD_ROW + FIELDS_PADDING : 0) };
+  const w = Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, Math.ceil(Math.max(...texts)) + CARD.padX * 2));
+  if (detail === "simple") return { w, h: CARD.head };
+  return { w, h: CARD.head + fields.length * CARD.row + CARD.bottom };
 }
 
 // The column of each object: the longest chain of relations that leads to it. Relations that close a
@@ -114,7 +89,7 @@ export function layoutOntology(
   for (const id of ids) (columns[column.get(id) ?? 0] ??= []).push(id);
   orderColumns(columns, column, relations);
   const size = new Map(objects.map((o) => [o.id, nodeSize(o, detail)]));
-  return placeColumns(columns, (id) => size.get(id) ?? { w: MIN_WIDTH, h: HEAD });
+  return placeColumns(columns, (id) => size.get(id) ?? { w: MIN_WIDTH, h: CARD.head });
 }
 
 // Orders each column by the average row of the related objects, sweeping right then left, so
