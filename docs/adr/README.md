@@ -44,7 +44,8 @@
 | [0035](0035-trajectory-as-ledger.md) | Trajectory を追記のみの記録にし、Ledger の置き場所にする | |
 | [0036](0036-outcomes-okr-linkage.md) | Objective、Key Result、施策をつなぎ、作業の完了と成果を分けて持つ | |
 | [0037](0037-model-atlas.md) | Model atlas は、公式資料の出典つきの参照データとして持つ | |
-| [0038](0038-bring-your-own-factory.md) | factory は持ち込みにし、受け渡しを MCP の契約にする | |
+| [0038](0038-bring-your-own-factory.md) | factory は持ち込みにし、受け渡しを MCP の契約にする | 一部(0054) |
+| [0054](0054-launch-factory-session-from-decision.md) | 決定の画面から Claude Code の routine を起動し、PR の URL を report_result で受け取る | |
 
 ### アプリの構成
 
@@ -89,6 +90,7 @@ Web、API、Developer Docs の技術構成。
 | [0025](0025-secret-scanning.md) | 秘密情報の検出: Betterleaks | 一部(0026) |
 | [0026](0026-secret-scan-diff-only.md) | 秘密情報のスキャンは差分だけにする | |
 | [0047](0047-auto-merge-on-approval.md) | 承認 1 件と CI の成功で、PR を自動でマージする | |
+| [0053](0053-pr-lifecycle-in-the-cloud.md) | PR の作成から本番への反映までを、手元のマシンを使わずに通す | |
 
 ### デプロイとインフラ
 
@@ -114,6 +116,7 @@ Cloudflare へのデプロイと Terraform。
 | 0025 | 0026 | スキャンする範囲(履歴の全体)。Betterleaks を使うことと、バイナリの検証は残る |
 | 0030 | 0046 | RICE の値を持つ単位(施策ごとから、案ごとへ)。式と、合意した決定を動かさないことは残る |
 | 0032 | 0046 | 計画後の差分を持つ単位と、「作らない」の扱い。指標の 4 つと、入れ方と結論の対応は残る |
+| 0038 | 0054 | 棄却要件「Decision room のボタンから、そのまま factory を動かす」と、Last Blackhole から coding agent を呼ぶとクラウドの実行環境が要るという理由。持ち込みであること、受け渡しの中身、MCP の契約は残る |
 | 0040 | 0044 | Web が API を呼ぶ方法(hc の型付きクライアント)。1 つの Worker にすることは残る |
 | 0041 | 0047 | 人間がマージのボタンを押す前提。承認が、マージ、デプロイ、マイグレーションの承認を兼ねる。デプロイの順番と中身は残る |
 | 0043 | 0045 | 棄却要件「CI からの plan と apply」。`infra/cloudflare` は CI で apply する。state の置き場所と手元での実行は残る |
