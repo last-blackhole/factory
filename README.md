@@ -12,6 +12,16 @@ Build an AI agent-powered **Software Factory** that automates or reinvents one o
 (spec, design, codegen, testing/QA, review/security, deploy/infra, ops/monitoring, maintenance/migration),
 and use it to build a product tackling a challenge from YC's Requests for Startups (Winter 2027).
 
+## Live deployment
+
+Merging a PR into `main` deploys these (ADR 0041, 0048).
+
+| | URL | |
+|---|---|---|
+| App | https://c0mpiled-kfc.taikid16.workers.dev | Web app (React SPA) |
+| MCP server | https://c0mpiled-kfc.taikid16.workers.dev/api/mcp | Handoff MCP server (ADR 0049). `report_result` needs a per-workspace API key (ADR 0050, 0052) |
+| Developer Docs | https://c0mpiled-kfc-dev-docs.taikid16.workers.dev | Developer docs (Blume), Japanese and English |
+
 ## Factory overview
 
 **[Software Factory: where it stands](https://c0mpiled-kfc.taikid16.workers.dev/factory-overview.html)** (日本語 / English)

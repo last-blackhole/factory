@@ -81,7 +81,7 @@ describe("signals screen", () => {
     expect(s1.textContent).toContain("問い合わせ");
     expect(s1.textContent).toContain("2026/12/01");
     const s3 = container.querySelector('[data-signal-id="s3"]') as HTMLElement;
-    expect(s3.textContent).toContain("つながる施策はまだありません");
+    expect(s3.textContent).toContain("関連する施策はまだありません");
   });
 
   test("switches the screen texts and the demo data to English, keeping scores and order", async () => {
@@ -191,24 +191,24 @@ describe("signals screen", () => {
     const voices = () => container.querySelectorAll("[data-signal-id]").length;
     const ranking = () => container.querySelector("ol") as HTMLElement;
     // Outside the demo the made-up initiatives are not in the race.
-    expect(within(ranking()).queryByText("ログインの共通化（SSO）")).toBeNull();
+    expect(within(ranking()).queryByText("シングルサインオン(SSO)")).toBeNull();
 
-    fireEvent.click(screen.getByRole("button", { name: "週を進める（デモ）" }));
+    fireEvent.click(screen.getByRole("button", { name: "次の週へ(デモ)" }));
     expect(voices()).toBe(0);
     expect(screen.getByText("第39週")).toBeDefined();
     // Made-up initiatives join the race; they have no Decision room.
-    const sso = within(ranking()).getByText("ログインの共通化（SSO）").closest("li") as HTMLElement;
+    const sso = within(ranking()).getByText("シングルサインオン(SSO)").closest("li") as HTMLElement;
     expect(within(sso).queryByRole("link")).toBeNull();
 
     await waitFor(() => expect(voices()).toBeGreaterThan(0));
-    expect(screen.getByText("いま投入")).toBeDefined();
+    expect(screen.getByText("新着")).toBeDefined();
     // The week moves on as soon as the button is pressed.
-    fireEvent.click(screen.getByRole("button", { name: "週を進める（デモ）" }));
+    fireEvent.click(screen.getByRole("button", { name: "次の週へ(デモ)" }));
     expect(screen.getByText("第40週")).toBeDefined();
 
     fireEvent.click(screen.getByRole("button", { name: "デモを終える" }));
     expect(voices()).toBe(3);
-    expect(within(ranking()).queryByText("ログインの共通化（SSO）")).toBeNull();
+    expect(within(ranking()).queryByText("シングルサインオン(SSO)")).toBeNull();
   });
 
   test("a kind filter shows only the voices of that kind", async () => {
@@ -219,10 +219,10 @@ describe("signals screen", () => {
         li.getAttribute("data-signal-id"),
       );
     expect(shown()).toEqual(["s1", "s2", "s3"]);
-    expect(screen.getByText("3 · 観測の種類 3")).toBeDefined();
+    expect(screen.getByText("3 件 · 3 種類")).toBeDefined();
 
     // Only the kinds that have a voice get a filter.
-    const filters = screen.getByRole("group", { name: "観測の種類で絞る" });
+    const filters = screen.getByRole("group", { name: "種類で絞り込む" });
     expect(within(filters).queryByRole("button", { name: "競合" })).toBeNull();
 
     fireEvent.click(within(filters).getByRole("button", { name: "商談" }));

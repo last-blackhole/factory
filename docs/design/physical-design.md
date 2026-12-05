@@ -418,7 +418,7 @@ CREATE INDEX `initiative_decisions_initiative_id_idx` ON `initiative_decisions` 
 | `0002_seed_demo.sql` | 見本データを入れる | `drizzle-kit generate --custom --name=seed_demo` で空のファイルを作り、`INSERT` を書く |
 | `0006_seed_callwell.sql` | 見本データを Callwell のものに入れ替える(8 章) | `drizzle-kit generate --custom --name=seed_callwell`。0002 の行を消してから入れる |
 | `0009_seed_agreed.sql` | 合意済みの施策を 1 つ足す(8 章) | `drizzle-kit generate --custom --name=seed_agreed`。決定の番号は、使われたことのある番号の次にする |
-| `0012_seed_callwell_recap.sql` | ピッチの「メモのページを作らない」の施策と声、決定を足す(8 章) | `drizzle-kit generate --custom --name seed_callwell_recap`。決定の番号は、0009 と同じく使われたことのある番号の次にする |
+| `0013_seed_callwell_recap.sql` | ピッチの「メモのページを作らない」の施策と声、決定を足す(8 章) | `drizzle-kit generate --custom --name seed_callwell_recap`。決定の番号は、0009 と同じく使われたことのある番号の次にする |
 
 - どれも、テーブルの形を変えない。デプロイ済みのコードは、そのまま動く(AGENTS.md のマイグレーションのルール)
 - `0006_seed_callwell.sql` は、0002 の見本の行を消す。その施策に付いた決定と成果の判定も消える。本番で、デモのあいだに付けた決定が残っていても、それごと消える
@@ -546,7 +546,7 @@ Org ontology のサンプルと同じ、Callwell(保険のコールセンター�
 - 競合の動きの声は、どの施策にもつなげない。「根拠のリンクは 0 件でもよい」(ADR 0029)を画面で見せる
 - 数値は、デモ用の対象アプリに合わせて直す(ピッチ台本の注意書きと同じ)
 
-### ピッチの決定(`0012_seed_callwell_recap.sql`)
+### ピッチの決定(`0013_seed_callwell_recap.sql`)
 
 ピッチ(案 2)の流れに合わせる。オペレーターが頼んだメモのページは作らず、前回の通話のまとめを、いまの通話画面に出す。折り返しの予約は、小さく試す。デモのリセットは、この 3 つの決定を残す(`0009` の決定と同じ)。
 

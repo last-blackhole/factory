@@ -564,13 +564,13 @@ describe("the demo seed through the API", () => {
       "Claim status on the spot",
     ]);
     expect(ja.map((i) => i.title)).toEqual([
-      "その場で AI の答え",
+      "AI がその場で回答",
       "転送の引き継ぎメモ",
       "通話後の記録の自動化",
       "通話の予約",
       "コールリキャップ",
       "メモのページ",
-      "請求の状況をその場で見る",
+      "請求状況をその場で確認",
     ]);
     expect(en.map((i) => [i.id, i.score, i.gate])).toEqual(ja.map((i) => [i.id, i.score, i.gate]));
     const signals = (await get<{ signals: Signal[] }>("/api/signals?locale=en")).body.signals;
