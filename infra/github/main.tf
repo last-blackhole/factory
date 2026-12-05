@@ -76,12 +76,18 @@ resource "github_repository_dependabot_security_updates" "this" {
   depends_on = [github_repository_vulnerability_alerts.this]
 }
 
-# Blocking direct pushes to main needs a ruleset, which GitHub Free does not
-# offer for private repositories. Enable this once the repository is public
-# (or the org moves to GitHub Team): set enable_main_ruleset = true.
+# Blocks direct pushes, force pushes and deletion of main, and allows only
+# squash merges from pull requests. GitHub Free offers rulesets only for public
+# repositories: set enable_main_ruleset = false if the repository goes private.
 variable "enable_main_ruleset" {
   type    = bool
-  default = false
+  default = true
+}
+
+# The ruleset was created with the GitHub API before Terraform managed it.
+import {
+  to = github_repository_ruleset.main[0]
+  id = "factory:28804990"
 }
 
 resource "github_repository_ruleset" "main" {
