@@ -240,6 +240,822 @@
     ]
   },
   {
+    "id": "callwell-competitors",
+    "title": {
+      "ja": "Callwell の競合：AI 応対と有人支援",
+      "en": "Callwell competitors: AI service and human assistance"
+    },
+    "summary": {
+      "ja": "Sierra・Decagon・Cresta は、自律応対と有人担当者の支援の両方を展開しています。Liberate は保険の受付から請求システムへの書き込みを扱います。Callwell が狙う保険オペレーター支援と比べるため、公開資料にある構成と役割を整理しています。",
+      "en": "Sierra, Decagon, and Cresta offer both autonomous service and assistance for human representatives. Liberate focuses on insurance workflows through claims-system write-back. These public product models provide references for Callwell’s proposed insurance-operator assistance."
+    },
+    "models": [
+      {
+        "id": "sierra-autonomous-assisted-service",
+        "service": "Sierra",
+        "basis": "product",
+        "title": {
+          "ja": "Agent・Skill と Live Assist",
+          "en": "Agents, skills, and Live Assist"
+        },
+        "summary": {
+          "ja": "顧客に応対する AI エージェントを、目標・ガードレール・スキルで構成します。人へ引き継ぐ際は会話の要約を渡し、Live Assist は同じ知識とツールを使って担当者も支援します。自律応対だけのサービスではありません。これは公開製品資料の概念図で、API のフィールド名・型は未確認です。",
+          "en": "Sierra builds customer-facing agents from goals, policy boundaries, and composable skills. It can transfer a conversation with a summary to a person; Live Assist uses the same knowledge and tools to support representatives. Its scope includes autonomous and assisted service. This map summarizes published product concepts, not a confirmed API schema."
+        },
+        "objects": [
+          {
+            "id": "agent",
+            "name": "Agent",
+            "uiName": {
+              "ja": "AI エージェント",
+              "en": "AI agent"
+            },
+            "apiName": "Not publicly confirmed",
+            "kind": "Public product concept",
+            "attributes": ["Goals / guardrails", "Channel coverage", "Workflow flexibility"],
+            "operations": [
+              "Configure goals and policy boundaries",
+              "Deploy across customer channels"
+            ]
+          },
+          {
+            "id": "skill",
+            "name": "Skill",
+            "uiName": {
+              "ja": "組み合わせるスキル",
+              "en": "Composable skill"
+            },
+            "apiName": "Not publicly confirmed",
+            "kind": "Public product concept",
+            "attributes": ["Triage", "Respond", "Confirm"],
+            "operations": ["Compose skills into workflows"]
+          },
+          {
+            "id": "knowledge",
+            "name": "Knowledge",
+            "uiName": {
+              "ja": "共通の知識基盤",
+              "en": "Shared knowledge"
+            },
+            "apiName": "Not publicly confirmed",
+            "kind": "Public product concept",
+            "attributes": ["FAQs", "Policies", "Documentation"],
+            "operations": []
+          },
+          {
+            "id": "live-assist",
+            "name": "Live Assist",
+            "uiName": {
+              "ja": "担当者向け Live Assist",
+              "en": "Live Assist for representatives"
+            },
+            "apiName": "Not publicly confirmed",
+            "kind": "Public product concept",
+            "attributes": ["Customer context", "Draft responses", "Workflow actions"],
+            "operations": [
+              "Guide representatives during a conversation",
+              "Draft grounded replies",
+              "Trigger workflow actions"
+            ]
+          }
+        ],
+        "relations": [
+          {
+            "from": "agent",
+            "to": "skill",
+            "label": {
+              "ja": "スキルを組み合わせて動く",
+              "en": "combines skills into a workflow"
+            },
+            "cardinality": ""
+          },
+          {
+            "from": "agent",
+            "to": "knowledge",
+            "label": {
+              "ja": "企業の知識を使う",
+              "en": "uses company knowledge"
+            },
+            "cardinality": ""
+          },
+          {
+            "from": "live-assist",
+            "to": "knowledge",
+            "label": {
+              "ja": "AI 応対と同じ知識を使う",
+              "en": "uses the same knowledge as the AI agent"
+            },
+            "cardinality": ""
+          }
+        ],
+        "sources": [
+          {
+            "title": "Sierra",
+            "url": "https://sierra.ai/"
+          },
+          {
+            "title": "Agent SDK",
+            "url": "https://sierra.ai/product/agent-sdk"
+          },
+          {
+            "title": "Live Assist",
+            "url": "https://sierra.ai/product/live-assist"
+          },
+          {
+            "title": "AI voice agent handoff",
+            "url": "https://sierra.ai/learn/ai-voice-agent-handoff"
+          }
+        ],
+        "verifiedAt": "2026-12-05"
+      },
+      {
+        "id": "decagon-aop-and-assist",
+        "service": "Decagon",
+        "basis": "product",
+        "title": {
+          "ja": "AOP・AI Agent と Decagon Assist",
+          "en": "AOPs, AI agents, and Decagon Assist"
+        },
+        "summary": {
+          "ja": "AOP（Agent Operating Procedure）で AI の振る舞いを定義します。顧客への自律応対に加え、人への引き継ぎと、要約・回答案・次の操作を示す Decagon Assist も提供しています。AI と人の担当者が共通の知識を使う構成です。これは公開製品資料の概念図で、認証が必要な API 資料の型は未確認です。",
+          "en": "AOPs define agent behavior in natural-language workflows reinforced by code. Alongside customer-facing automation and human escalation, Decagon Assist gives representatives summaries, reply drafts, and actionable next steps. AI agents and representatives share company knowledge. This is a map of public product concepts; the authenticated developer documentation was not used to infer API fields or types."
+        },
+        "objects": [
+          {
+            "id": "aop",
+            "name": "AOP",
+            "uiName": {
+              "ja": "エージェントの業務手順",
+              "en": "Agent Operating Procedure"
+            },
+            "apiName": "Not publicly confirmed",
+            "kind": "Public product concept",
+            "attributes": ["Workflow instructions", "Escalation rules", "Code-based safeguards"],
+            "operations": ["Define and revise workflows", "Version and test agent logic"]
+          },
+          {
+            "id": "agent",
+            "name": "AI Agent",
+            "uiName": {
+              "ja": "顧客に応対する AI",
+              "en": "Customer-facing AI agent"
+            },
+            "apiName": "Not publicly confirmed",
+            "kind": "Public product concept",
+            "attributes": ["Chat / voice / email", "Cross-channel context"],
+            "operations": ["Handle customer requests", "Escalate to a representative"]
+          },
+          {
+            "id": "knowledge",
+            "name": "Knowledge Base",
+            "uiName": {
+              "ja": "共通のナレッジベース",
+              "en": "Shared knowledge base"
+            },
+            "apiName": "Not publicly confirmed",
+            "kind": "Public product concept",
+            "attributes": ["Company knowledge", "Internal-only sources"],
+            "operations": []
+          },
+          {
+            "id": "assist",
+            "name": "Decagon Assist",
+            "uiName": {
+              "ja": "担当者を支援する Decagon Assist",
+              "en": "Decagon Assist for representatives"
+            },
+            "apiName": "Not publicly confirmed",
+            "kind": "Public product concept",
+            "attributes": [
+              "Conversation summary",
+              "Recommended next step",
+              "Reply draft",
+              "Ask AI"
+            ],
+            "operations": [
+              "Review the previous AI conversation",
+              "Run a suggested next action",
+              "Ask company knowledge a question"
+            ]
+          }
+        ],
+        "relations": [
+          {
+            "from": "aop",
+            "to": "agent",
+            "label": {
+              "ja": "応対の振る舞いを定義する",
+              "en": "defines service behavior"
+            },
+            "cardinality": ""
+          },
+          {
+            "from": "agent",
+            "to": "knowledge",
+            "label": {
+              "ja": "回答の根拠に使う",
+              "en": "uses knowledge for its responses"
+            },
+            "cardinality": ""
+          },
+          {
+            "from": "assist",
+            "to": "knowledge",
+            "label": {
+              "ja": "AI 応対と知識を共有する",
+              "en": "shares knowledge with the AI agent"
+            },
+            "cardinality": ""
+          },
+          {
+            "from": "agent",
+            "to": "assist",
+            "label": {
+              "ja": "引き継ぎ時に文脈を渡す",
+              "en": "passes context when handing off"
+            },
+            "cardinality": ""
+          }
+        ],
+        "sources": [
+          {
+            "title": "Agent Operating Procedures",
+            "url": "https://decagon.ai/product/aop"
+          },
+          {
+            "title": "Product overview",
+            "url": "https://decagon.ai/product/overview"
+          },
+          {
+            "title": "Introducing Decagon Assist (2026-08-19)",
+            "url": "https://decagon.ai/blog/decagon-assist"
+          },
+          {
+            "title": "Voice: escalation to human representatives",
+            "url": "https://decagon.ai/product/voice"
+          }
+        ],
+        "verifiedAt": "2026-12-05"
+      },
+      {
+        "id": "cresta-agentic-assist",
+        "service": "Cresta",
+        "basis": "product",
+        "title": {
+          "ja": "Agentic Assist：知識・要約・ガイダンス",
+          "en": "Agentic Assist: knowledge, summaries, and guidance"
+        },
+        "summary": {
+          "ja": "有人担当者が会話を続けながら、Knowledge Agent が根拠つきの回答、Summary Agent が要約、Guidance Agent が次の振る舞いを支えます。Agent Assist として知られる支援領域に近い比較対象ですが、Cresta 自体は自律応対する AI Agent も提供しています。これは公開製品資料の概念図で、API のフィールド名・型は未確認です。",
+          "en": "Agentic Assist helps a human representative during the conversation: Knowledge Agent supplies grounded information, Summary Agent produces configurable summaries, and Guidance Agent supports the next step. The company also offers autonomous AI Agent, so its scope extends beyond human assistance. This map reflects public product concepts, not a verified API schema."
+        },
+        "objects": [
+          {
+            "id": "assist",
+            "name": "Agentic Assist",
+            "uiName": {
+              "ja": "有人担当者を支える Agentic Assist",
+              "en": "Agentic Assist for representatives"
+            },
+            "apiName": "Not publicly confirmed",
+            "kind": "Public product concept",
+            "attributes": ["Live conversation", "Existing agent workspace", "Customer context"],
+            "operations": ["Assist a representative during a conversation"]
+          },
+          {
+            "id": "knowledge",
+            "name": "Knowledge Agent",
+            "uiName": {
+              "ja": "根拠つきの知識を示すエージェント",
+              "en": "Knowledge Agent"
+            },
+            "apiName": "Not publicly confirmed",
+            "kind": "Public product concept",
+            "attributes": ["Conversation signals", "On-screen context", "Answer sources"],
+            "operations": ["Surface information relevant to the conversation"]
+          },
+          {
+            "id": "summary",
+            "name": "Summary Agent",
+            "uiName": {
+              "ja": "後処理と引き継ぎの要約",
+              "en": "Summary Agent"
+            },
+            "apiName": "Not publicly confirmed",
+            "kind": "Public product concept",
+            "attributes": ["Configurable summary", "Structured information", "Handoff context"],
+            "operations": ["Generate summaries for the representative"]
+          },
+          {
+            "id": "guidance",
+            "name": "Guidance Agent",
+            "uiName": {
+              "ja": "会話中の行動ガイダンス",
+              "en": "Guidance Agent"
+            },
+            "apiName": "Not publicly confirmed",
+            "kind": "Public product concept",
+            "attributes": ["Situation-specific hint", "Reminder", "Guided workflow"],
+            "operations": ["Recommend the next step during a conversation"]
+          }
+        ],
+        "relations": [
+          {
+            "from": "assist",
+            "to": "knowledge",
+            "label": {
+              "ja": "会話に合う知識を届ける",
+              "en": "brings knowledge into the conversation"
+            },
+            "cardinality": ""
+          },
+          {
+            "from": "assist",
+            "to": "summary",
+            "label": {
+              "ja": "要約と引き継ぎを支える",
+              "en": "supports summaries and handoffs"
+            },
+            "cardinality": ""
+          },
+          {
+            "from": "assist",
+            "to": "guidance",
+            "label": {
+              "ja": "次の行動を支える",
+              "en": "guides the representative's next step"
+            },
+            "cardinality": ""
+          }
+        ],
+        "sources": [
+          {
+            "title": "Agentic Assist",
+            "url": "https://cresta.com/agentic-assist"
+          },
+          {
+            "title": "Cresta AI Agent",
+            "url": "https://cresta.com/ai-agent"
+          },
+          {
+            "title": "Cresta Developers: SDK and API access",
+            "url": "https://developers.cresta.com/"
+          }
+        ],
+        "verifiedAt": "2026-12-05"
+      },
+      {
+        "id": "liberate-insurance-workflows",
+        "service": "Liberate",
+        "basis": "product",
+        "title": {
+          "ja": "保険の事故受付と請求システムへの書き込み",
+          "en": "Insurance intake and claims-system write-back"
+        },
+        "summary": {
+          "ja": "保険に特化した AI エージェントが、本人確認・契約照合から事故受付、請求作成までを進めます。Guidewire 連携では PolicyCenter で契約を確認し、ClaimCenter に請求を提出し、必要に応じて文脈を添えて人へ引き継ぎます。公開製品資料から整理した概念モデルです。",
+          "en": "Insurance-focused AI agents carry an intake through identity checks, policy lookup, and claim submission. The Guidewire accelerator validates policies in PolicyCenter, submits claims to ClaimCenter, and can warm-transfer with context. This is a model of published product concepts."
+        },
+        "objects": [
+          {
+            "id": "nicole",
+            "name": "Nicole",
+            "uiName": {
+              "ja": "保険向け AI エージェント",
+              "en": "Insurance AI agent"
+            },
+            "apiName": "Public API name not verified",
+            "kind": "Public product concept",
+            "attributes": [
+              "Insurance: claims, service, sales",
+              "Channels: voice / SMS / email / web"
+            ],
+            "operations": [
+              "Follow insurer procedures (documented workflow)",
+              "Transfer to a person with context (documented workflow)"
+            ]
+          },
+          {
+            "id": "fnol",
+            "name": "FNOL",
+            "uiName": {
+              "ja": "事故の受付",
+              "en": "First notice of loss"
+            },
+            "apiName": "Public API name not verified",
+            "kind": "Public product concept",
+            "attributes": ["Caller identity", "Policy details", "Incident information"],
+            "operations": [
+              "Capture loss information (documented workflow)",
+              "Verify policy details (documented workflow)"
+            ]
+          },
+          {
+            "id": "claimcenter",
+            "name": "ClaimCenter",
+            "uiName": {
+              "ja": "Guidewire の請求管理との連携",
+              "en": "Guidewire claims integration"
+            },
+            "apiName": "Integration endpoints not verified here",
+            "kind": "Integrated product concept",
+            "attributes": ["System: Guidewire ClaimCenter", "Policy lookup: PolicyCenter"],
+            "operations": ["Create and submit a claim (documented integration workflow)"]
+          }
+        ],
+        "relations": [
+          {
+            "from": "nicole",
+            "to": "fnol",
+            "label": {
+              "ja": "事故の受付を進める",
+              "en": "conducts claim intake"
+            },
+            "cardinality": ""
+          },
+          {
+            "from": "fnol",
+            "to": "claimcenter",
+            "label": {
+              "ja": "請求を作成・提出する",
+              "en": "creates and submits a claim"
+            },
+            "cardinality": ""
+          }
+        ],
+        "sources": [
+          {
+            "title": "Liberate: FNOL",
+            "url": "https://www.liberate.ai/claims/fnol"
+          },
+          {
+            "title": "Liberate: insurance AI platform",
+            "url": "https://www.liberate.ai/platform"
+          },
+          {
+            "title": "Liberate: Voice FNOL Accelerator for Guidewire ClaimCenter",
+            "url": "https://www.liberate.ai/blog/new-voice-fnol-accelerator-from-liberate-debuts-on-guidewire-marketplace-and-deepens-liberates-insurance-domain-roots"
+          }
+        ],
+        "verifiedAt": "2026-12-05"
+      }
+    ]
+  },
+  {
+    "id": "voice-agent-platforms",
+    "title": {
+      "ja": "音声 AI エージェントの基盤",
+      "en": "Voice AI agent platforms"
+    },
+    "summary": {
+      "ja": "Vapi は Assistant・Squad と実行の Call、Retell AI は Agent・応答エンジンと Call、Bland AI は Agent・設定の版と発信リクエストを分けます。業務担当者を支える製品と、電話エージェントを組み立てる基盤の違いも比較できます。",
+      "en": "Vapi separates Assistant and Squad configuration from Call execution; Retell AI separates agents and response engines from calls; Bland AI separates agents, configuration versions, and call requests. These are platforms for building phone agents, a different role from assisting an insurance representative."
+    },
+    "models": [
+      {
+        "id": "vapi-voice-agents",
+        "service": "Vapi",
+        "title": {
+          "ja": "Assistant・Call・Squad",
+          "en": "Assistants, calls, and squads"
+        },
+        "summary": {
+          "ja": "YC W21 の開発者向け音声 AI 基盤。モデル・声・文字起こしの設定を Assistant、会話の実行を Call に分け、複数の Assistant と引き継ぎを Squad で組み立てます。",
+          "en": "A developer voice AI platform from YC W21. Assistant holds model, voice, and transcription configuration; Call runs a conversation; Squad coordinates multiple assistants and handoffs."
+        },
+        "objects": [
+          {
+            "id": "assistant",
+            "name": "Assistant",
+            "uiName": {
+              "ja": "音声アシスタント",
+              "en": "Assistant"
+            },
+            "apiName": "Assistant",
+            "kind": "REST API object",
+            "attributes": [
+              "id: string",
+              "name: string (optional)",
+              "model: object (optional)",
+              "voice: object (optional)",
+              "transcriber: object (optional)"
+            ],
+            "operations": ["Create Assistant", "Get Assistant"]
+          },
+          {
+            "id": "call",
+            "name": "Call",
+            "uiName": {
+              "ja": "通話",
+              "en": "Call"
+            },
+            "apiName": "Call",
+            "kind": "REST API object",
+            "attributes": [
+              "id: string",
+              "type: enum (optional)",
+              "status: enum (optional)",
+              "assistantId: string (optional)",
+              "squadId: string (optional)"
+            ],
+            "operations": ["Create Call", "Get Call"]
+          },
+          {
+            "id": "squad",
+            "name": "Squad",
+            "uiName": {
+              "ja": "複数アシスタントの構成",
+              "en": "Squad"
+            },
+            "apiName": "Squad",
+            "kind": "REST API object",
+            "attributes": [
+              "id: string",
+              "name: string (optional)",
+              "members: object[]",
+              "members[].assistantId?: string | null"
+            ],
+            "operations": ["Create Squad"]
+          }
+        ],
+        "relations": [
+          {
+            "from": "call",
+            "to": "assistant",
+            "label": {
+              "ja": "assistantId または一時設定で選ぶ",
+              "en": "selects via assistantId or inline configuration"
+            },
+            "cardinality": ""
+          },
+          {
+            "from": "call",
+            "to": "squad",
+            "label": {
+              "ja": "squadId または一時設定で選ぶ",
+              "en": "selects via squadId or inline configuration"
+            },
+            "cardinality": ""
+          },
+          {
+            "from": "squad",
+            "to": "assistant",
+            "label": {
+              "ja": "members に参照または一時設定を持つ",
+              "en": "members reference or define assistants"
+            },
+            "cardinality": ""
+          }
+        ],
+        "sources": [
+          {
+            "title": "Create Assistant",
+            "url": "https://docs.vapi.ai/api-reference/assistants/create"
+          },
+          {
+            "title": "Get Assistant",
+            "url": "https://docs.vapi.ai/api-reference/assistants/get"
+          },
+          {
+            "title": "Create Call",
+            "url": "https://docs.vapi.ai/api-reference/calls/create"
+          },
+          {
+            "title": "Get Call",
+            "url": "https://docs.vapi.ai/api-reference/calls/get"
+          },
+          {
+            "title": "Create Squad",
+            "url": "https://docs.vapi.ai/api-reference/squads/create"
+          },
+          {
+            "title": "Vapi — Y Combinator, Winter 2021",
+            "url": "https://www.ycombinator.com/companies/vapi"
+          }
+        ],
+        "verifiedAt": "2026-12-05",
+        "basis": "api"
+      },
+      {
+        "id": "retell-voice-agents",
+        "service": "Retell AI",
+        "title": {
+          "ja": "Voice Agent・応答エンジン・Call",
+          "en": "Voice agents, response engines, and calls"
+        },
+        "summary": {
+          "ja": "YC W24 の音声エージェント基盤。Voice Agent が声と会話の振る舞いを持ち、応答エンジンを別に参照します。ここでは Retell LLM 型の例を抜粋し、Call に実行した Agent の ID と版を記録する構造を比べます。",
+          "en": "A voice agent platform from YC W24. Voice Agent holds voice and conversation behavior and references a separate response engine. This extract uses the Retell LLM variant; Call records the agent ID and version used."
+        },
+        "objects": [
+          {
+            "id": "agent",
+            "name": "Voice Agent",
+            "uiName": {
+              "ja": "音声エージェント",
+              "en": "Voice Agent"
+            },
+            "apiName": "Agent",
+            "kind": "REST API object",
+            "attributes": [
+              "agent_id: string",
+              "version: integer",
+              "voice_id: string",
+              "response_engine: object"
+            ],
+            "operations": ["Create Voice Agent"]
+          },
+          {
+            "id": "response-engine",
+            "name": "Retell LLM",
+            "uiName": {
+              "ja": "応答エンジン（Retell LLM 型）",
+              "en": "Response engine (Retell LLM variant)"
+            },
+            "apiName": "Retell LLM",
+            "kind": "REST API response engine",
+            "attributes": [
+              "llm_id: string",
+              "version: integer",
+              "general_prompt: string | null",
+              "general_tools: object[] | null"
+            ],
+            "operations": ["Create Retell LLM"]
+          },
+          {
+            "id": "call",
+            "name": "Call",
+            "uiName": {
+              "ja": "通話",
+              "en": "Call"
+            },
+            "apiName": "Call",
+            "kind": "REST API object",
+            "attributes": [
+              "call_id: string",
+              "agent_id: string",
+              "agent_version: integer",
+              "call_status: enum<string>"
+            ],
+            "operations": ["Create Phone Call", "Get Call"]
+          }
+        ],
+        "relations": [
+          {
+            "from": "call",
+            "to": "agent",
+            "label": {
+              "ja": "agent_id と agent_version を記録する",
+              "en": "records agent_id and agent_version"
+            },
+            "cardinality": ""
+          },
+          {
+            "from": "agent",
+            "to": "response-engine",
+            "label": {
+              "ja": "retell-llm 型では llm_id を参照する",
+              "en": "references llm_id for the retell-llm variant"
+            },
+            "cardinality": ""
+          }
+        ],
+        "sources": [
+          {
+            "title": "Create Voice Agent",
+            "url": "https://docs.retellai.com/api-references/create-agent"
+          },
+          {
+            "title": "Create Retell LLM",
+            "url": "https://docs.retellai.com/api-references/create-retell-llm"
+          },
+          {
+            "title": "Create Phone Call",
+            "url": "https://docs.retellai.com/api-references/create-phone-call"
+          },
+          {
+            "title": "Get Call",
+            "url": "https://docs.retellai.com/api-references/get-call"
+          },
+          {
+            "title": "Retell AI — Y Combinator, Winter 2024",
+            "url": "https://www.ycombinator.com/companies/retell-ai"
+          }
+        ],
+        "verifiedAt": "2026-12-05",
+        "basis": "api"
+      },
+      {
+        "id": "bland-voice-agents",
+        "service": "Bland AI",
+        "title": {
+          "ja": "Agent・設定の版・発信リクエスト",
+          "en": "Agents, configuration versions, and call requests"
+        },
+        "summary": {
+          "ja": "YC S23 の企業向け電話 AI 基盤。現在の Agent API は、エージェントと振る舞い・接続先などの設定を保存した版を分けます。発信時は agent_id と agent_version で、実行するエージェントと版・環境を選びます。 agent_version は版の UUID への直接参照ではなく、版名や環境を選ぶ文字列です。",
+          "en": "An enterprise phone AI platform from YC S23. The current Agent API separates an agent from saved versions of its behavior and other configuration. A call request selects an agent and a version or environment through agent_id and agent_version. agent_version is a named-version or environment selector, not a direct reference to a version UUID."
+        },
+        "objects": [
+          {
+            "id": "agent",
+            "name": "Agent",
+            "uiName": {
+              "ja": "電話エージェント",
+              "en": "Agent"
+            },
+            "apiName": "data.agent",
+            "kind": "REST API object",
+            "attributes": ["id: string", "org_id: string", "name: string"],
+            "operations": ["Create Agent"]
+          },
+          {
+            "id": "version",
+            "name": "Agent Version",
+            "uiName": {
+              "ja": "エージェント設定の版",
+              "en": "Agent Version"
+            },
+            "apiName": "data (Create Agent Version response)",
+            "kind": "REST API object",
+            "attributes": [
+              "id: string",
+              "agent_id: string",
+              "snapshot: object (manual save)",
+              "revision: integer"
+            ],
+            "operations": ["Create Agent Version"]
+          },
+          {
+            "id": "call-request",
+            "name": "Call Request",
+            "uiName": {
+              "ja": "エージェントを指定する発信リクエスト",
+              "en": "Agent call request"
+            },
+            "apiName": "POST /v1/calls (agent mode)",
+            "kind": "REST API request",
+            "attributes": [
+              "phone_number: string",
+              "agent_id: string",
+              "agent_version: string (optional)"
+            ],
+            "operations": ["Send Call with an Agent"]
+          }
+        ],
+        "relations": [
+          {
+            "from": "agent",
+            "to": "version",
+            "label": {
+              "ja": "設定を版として保存する",
+              "en": "saves configuration versions"
+            },
+            "cardinality": ""
+          },
+          {
+            "from": "call-request",
+            "to": "agent",
+            "label": {
+              "ja": "agent_id で実行対象を指定する",
+              "en": "selects an agent by agent_id"
+            },
+            "cardinality": ""
+          },
+          {
+            "from": "call-request",
+            "to": "version",
+            "label": {
+              "ja": "agent_version で版または環境を選ぶ",
+              "en": "selects a version or environment via agent_version"
+            },
+            "cardinality": ""
+          }
+        ],
+        "sources": [
+          {
+            "title": "Create Agent",
+            "url": "https://docs.bland.ai/api-v2/post/agents"
+          },
+          {
+            "title": "Create Agent Version",
+            "url": "https://docs.bland.ai/api-v2/post/agents-id-versions"
+          },
+          {
+            "title": "Send Call with an Agent",
+            "url": "https://docs.bland.ai/api-v1/post/calls-agent"
+          },
+          {
+            "title": "Bland AI — Y Combinator, Summer 2023",
+            "url": "https://www.ycombinator.com/companies/bland-ai"
+          }
+        ],
+        "verifiedAt": "2026-12-05",
+        "basis": "api"
+      }
+    ]
+  },
+  {
     "id": "handoffs",
     "title": {
       "ja": "転送と引き継ぎ",

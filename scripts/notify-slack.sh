@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Posts a Slack message from GitHub Actions (ADR 0057).
+# Posts a Slack message from GitHub Actions (ADR 0058).
 #
 #   scripts/notify-slack.sh <payload.json>
 #

@@ -1,4 +1,4 @@
-# 0057. Slack への通知を Worker から送り、OpenTelemetry のトレースに残す
+# 0058. Slack への通知を Worker から送り、OpenTelemetry のトレースに残す
 
 - 決めた人: taiki
 

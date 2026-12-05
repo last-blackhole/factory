@@ -57,4 +57,10 @@ describe("the frame around the screens", () => {
     const ledger = await screen.findByRole("menuitem", { name: "記録" });
     expect(ledger.getAttribute("href")).toBe("/ledger");
   });
+
+  test("the sidebar shows that CallWell is connected", async () => {
+    renderApp("/signals");
+    const callwell = await screen.findByRole("img", { name: "CallWell" });
+    expect(callwell.parentElement?.textContent).toContain("接続中");
+  });
 });

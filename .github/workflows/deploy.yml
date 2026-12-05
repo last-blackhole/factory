@@ -9,7 +9,7 @@ name: Deploy
 #   CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID  required to deploy
 #   SLACK_WEBHOOK_URL                            optional, for the notification
 #   NOTIFICATIONS_TOKEN                          optional, to send the notification
-#                                                through the Worker (ADR 0057)
+#                                                through the Worker (ADR 0058)
 #
 # Repository variables:
 #   SENTRY_DSN                                   optional, for error monitoring

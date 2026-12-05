@@ -7,7 +7,7 @@ sidebar:
 
 The Last Blackhole MCP server is a remote MCP server (Streamable HTTP). Add its URL to your coding agent's settings, and the agent can fetch decisions.
 
-The three read tools (`list_decisions`, `get_decision`, `search_signals`) work without a key. `report_result`, which reports the result, needs an API key. See [Authentication](#認証).
+The three tools that read decisions (`list_decisions`, `get_decision`, `search_signals`) work without a key. `report_result`, which reports the result, and `list_results`, which reads the results you reported, need an API key. See [Authentication](#認証).
 
 ## URL [#url]
 
@@ -48,11 +48,12 @@ Authentication uses an API key for each workspace. Send the key as `Authorizatio
 | Call                                                            | No key  | Correct key | Key that does not match |
 | --------------------------------------------------------------- | ------- | ----------- | ----------------------- |
 | Read tools (`list_decisions`, `get_decision`, `search_signals`) | Allowed | Allowed     | Refused                 |
-| `report_result`                                                 | Refused | Allowed     | Refused                 |
+| `report_result`, `list_results`                                 | Refused | Allowed     | Refused                 |
 
 - The read tools return the same decisions and signals that anyone can see in the web app. They need no key
 - A key that is sent but does not match is refused even for reads (HTTP 401). This way a mistake in your setup shows up before you report a result. The reply does not say whether the key was missing or wrong
-- Calling `report_result` without a key returns an error as the tool's answer, saying that the tool needs an API key. Nothing is stored
+- `list_results` returns only the results that the key's workspace reported. Results of other workspaces are not visible
+- Calling `report_result` or `list_results` without a key returns an error as the tool's answer, saying that the tool needs an API key. Nothing is stored
 - The Last Blackhole team issues keys. There is no sign-up screen. If you lose a key or it leaks, tell the team. They stop that key and issue a new one
 - Do not write the key in a repository, an issue, or a pull request. Put it in an environment variable and refer to it from the settings
 
@@ -92,17 +93,26 @@ A key for your local dev server is one registered in your local D1. A production
 
 ## Tools [#使えるツール]
 
-There are four tools. [MCP tools](/mcp-tools) has the full shape of their input and output.
+There are five tools. [MCP tools](/mcp-tools) has the full shape of their input and output.
 
-| Tool             | Access | What it does                                                                                               |
-| ---------------- | ------ | ---------------------------------------------------------------------------------------------------------- |
-| `list_decisions` | Read   | Lists the agreed decisions, with their status and rank                                                     |
-| `get_decision`   | Read   | Returns one decision as a prompt                                                                           |
-| `search_signals` | Read   | Searches the signals behind a decision. Use it to check them during implementation                         |
-| `report_result`  | Write  | Reports the result: pull requests, verification evidence, measurements, or the reason the work was stopped |
+| Tool             | Access | API key      | What it does                                                                                                     |
+| ---------------- | ------ | ------------ | ---------------------------------------------------------------------------------------------------------------- |
+| `list_decisions` | Read   | Not required | Lists the agreed decisions, with their status and rank                                                           |
+| `get_decision`   | Read   | Not required | Returns one decision as a prompt. How to measure (event name, threshold, day to judge) also comes back as values |
+| `search_signals` | Read   | Not required | Searches the signals behind a decision. Given only a decision ID, returns every signal behind that decision      |
+| `report_result`  | Write  | Required     | Reports the result: pull requests, verification evidence, measurements, or the reason the work was stopped       |
+| `list_results`   | Read   | Required     | Returns the results that your workspace reported, newest first                                                   |
 
 - No tool returns an initiative that was decided as "do not build"
 - MCP cannot create a decision or agree to one. People make the call in the Decision room
+
+### A typical flow [#よく使う流れ]
+
+1. Call `list_decisions` to see the decisions you can take and their rank
+2. Call `get_decision` to get the decision's prompt. When implementing the measurement, use the event name in `measurement.event` as it is
+3. During implementation, pass the decision ID to `search_signals` to check the signals behind it
+4. After opening a pull request (or stopping the work), report the result with `report_result`
+5. When resuming work, or before opening a second pull request for the same decision, check what you reported with `list_results`
 
 ## Check the connection [#つながったことを確かめる]
 

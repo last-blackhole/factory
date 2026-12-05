@@ -27,6 +27,7 @@ describe("world ontology screen", () => {
     expect(link.getAttribute("href")).toBe("/world-ontology");
     expect(link.hasAttribute("data-active")).toBe(true);
     expect(screen.getByRole("heading", { name: "Model atlas" })).toBeDefined();
+    expect(screen.getByText("7 テーマ / 22 モデル")).toBeDefined();
     for (const topic of MODEL_ATLAS) {
       expect(within(sidebar()).getByRole("button", { name: topic.title.ja })).toBeDefined();
     }
@@ -41,7 +42,7 @@ describe("world ontology screen", () => {
     }
   });
 
-  test("switches between the five comparisons and keeps each graph attached to its sources", async () => {
+  test("switches between the seven comparisons and keeps each graph attached to its sources", async () => {
     await open();
     for (const topic of MODEL_ATLAS) {
       fireEvent.click(within(sidebar()).getByRole("button", { name: topic.title.ja }));
@@ -94,6 +95,95 @@ describe("world ontology screen", () => {
     expect(within(diagram()).getByRole("button", { name: "Article" })).toBeDefined();
     expect(screen.queryByRole("button", { name: "Amazon Connect" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Intercom" })).toBeNull();
+  });
+
+  test("finds all seven added services and distinguishes product concepts from confirmed APIs", async () => {
+    await open();
+    const examples = [
+      { service: "Sierra", node: "Live Assist", basis: "product" },
+      { service: "Decagon", node: "Decagon Assist", basis: "product" },
+      { service: "Cresta", node: "Agentic Assist", basis: "product" },
+      { service: "Liberate", node: "Nicole", basis: "product" },
+      { service: "Vapi", node: "Assistant", basis: "api" },
+      { service: "Retell AI", node: "Voice Agent", basis: "api" },
+      { service: "Bland AI", node: "Agent Version", basis: "api" },
+    ];
+    const note = "公式製品資料にある概念を整理しています。API 名やフィールドの型は未確認です。";
+    for (const example of examples) {
+      fireEvent.change(search(), { target: { value: example.service } });
+      expect(screen.getByText("1 件の収録モデル")).toBeDefined();
+      fireEvent.click(screen.getByRole("button", { name: example.service }));
+      const model = MODEL_ATLAS.flatMap((topic) => topic.models).find(
+        (entry) => entry.service === example.service,
+      )!;
+      const node = within(diagram()).getByRole("button", { name: example.node });
+      fireEvent.keyDown(node, { key: "Enter" });
+      const object = model.objects.find((entry) => entry.name === example.node)!;
+      const details = screen.getByRole("region", { name: "オブジェクトの詳細" });
+      expect(details.textContent).toContain(object.apiName);
+      expect(details.textContent).toContain(object.kind);
+      const sources = screen.getByRole("list", { name: "公式出典" });
+      expect(
+        within(sources)
+          .getAllByRole("link")
+          .map((link) => link.getAttribute("href")),
+      ).toEqual(model.sources.map((source) => source.url));
+      if (example.basis === "product") {
+        expect(screen.getByText("公開製品モデル")).toBeDefined();
+        expect(screen.getByText(note)).toBeDefined();
+        expect(object.kind).toBe("Public product concept");
+        expect(object.apiName.toLowerCase()).toMatch(/not (publicly confirmed|verified)/);
+      } else {
+        expect(screen.queryByText("公開製品モデル")).toBeNull();
+        expect(screen.queryByText(note)).toBeNull();
+        expect(details.textContent).toContain("REST API object");
+      }
+    }
+  });
+
+  test("finds the three YC voice platforms with their documented batches and directory sources", async () => {
+    await open();
+    fireEvent.change(search(), { target: { value: "YC" } });
+    expect(screen.getByText("3 件の収録モデル")).toBeDefined();
+    fireEvent.change(search(), { target: { value: "yc" } });
+    expect(screen.getByText("3 件の収録モデル")).toBeDefined();
+    const comparisons = screen.getByRole("group", { name: "サービスを比較" });
+    expect(within(comparisons).getAllByRole("button")).toHaveLength(3);
+    expect(screen.queryByRole("button", { name: "Liberate" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Guidewire ClaimCenter" })).toBeNull();
+    for (const example of [
+      { service: "Vapi", batch: "YC W21", slug: "vapi" },
+      { service: "Retell AI", batch: "YC W24", slug: "retell-ai" },
+      { service: "Bland AI", batch: "YC S23", slug: "bland-ai" },
+    ]) {
+      fireEvent.click(within(comparisons).getByRole("button", { name: example.service }));
+      expect(screen.getByText((text) => text.startsWith(example.batch))).toBeDefined();
+      const sources = screen.getByRole("list", { name: "公式出典" });
+      expect(
+        within(sources)
+          .getByRole("link", { name: /Y Combinator/ })
+          .getAttribute("href"),
+      ).toBe(`https://www.ycombinator.com/companies/${example.slug}`);
+    }
+  });
+
+  test("keeps the product model limitation visible when the language changes", async () => {
+    await open();
+    fireEvent.change(search(), { target: { value: "Sierra" } });
+    fireEvent.click(screen.getByRole("button", { name: "EN" }));
+    expect(screen.getByText("Public product model")).toBeDefined();
+    expect(
+      screen.getByText(
+        "Concepts from official product documentation. API names and field types have not been verified.",
+      ),
+    ).toBeDefined();
+    expect(
+      (
+        screen.getByRole("searchbox", {
+          name: "Search ontologies, services and objects",
+        }) as HTMLInputElement
+      ).value,
+    ).toBe("Sierra");
   });
 
   test("does not carry a selected object into a different model with the same local object ID", async () => {

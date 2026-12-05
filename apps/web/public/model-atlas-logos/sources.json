@@ -88,5 +88,75 @@
     "kind": "standard",
     "note": "Official FHIR flame and wordmark from specification header; original image retained unchanged.",
     "verifiedAt": "2026-12-05"
+  },
+  {
+    "id": "sierra",
+    "services": ["Sierra"],
+    "file": "sierra.svg",
+    "sourceUrl": "https://cdn.sanity.io/files/ca4jck6w/production/7696cde27127dc64c07743d8b53fa2d512e8738a.zip",
+    "sourcePage": "https://sierra.ai/",
+    "kind": "company",
+    "note": "Original Sierra Logo_Green.svg from the official primary-logo ZIP, retained unchanged. Brand guidelines: https://sierra.ai/using-our-brand . The guidelines require homepage linking for online brand mentions/assets and describe a written-permission requirement; no permission is asserted by this manifest.",
+    "verifiedAt": "2026-12-05"
+  },
+  {
+    "id": "decagon",
+    "services": ["Decagon"],
+    "file": "decagon.svg",
+    "sourceUrl": "https://decagon.ai/",
+    "sourcePage": "https://decagon.ai/",
+    "kind": "company",
+    "note": "Original inline SVG from the official Decagon homepage header, extracted without changing paths, colors, or viewBox.",
+    "verifiedAt": "2026-12-05"
+  },
+  {
+    "id": "cresta",
+    "services": ["Cresta"],
+    "file": "cresta.svg",
+    "sourceUrl": "https://cdn.prod.website-files.com/67fe49bf21b9f9d5b910d3c9/6874ee5f01376bc6a9c05bfd_f73c5d2e03181c3ee8c6d2a190e85eed_CRE-Logotype-Deep-Sea%20%282%29.svg",
+    "sourcePage": "https://cresta.com/",
+    "kind": "company",
+    "note": "Official Cresta navigation wordmark, reflecting the July 2025 brand identity; original SVG retained unchanged.",
+    "verifiedAt": "2026-12-05"
+  },
+  {
+    "id": "vapi",
+    "services": ["Vapi"],
+    "file": "vapi.svg",
+    "sourceUrl": "https://vapi.ai/",
+    "sourcePage": "https://vapi.ai/",
+    "kind": "company",
+    "note": "Original inline SVG from the official Vapi homepage header, extracted without changing paths, colors, or viewBox.",
+    "verifiedAt": "2026-12-05"
+  },
+  {
+    "id": "retell-ai",
+    "services": ["Retell AI"],
+    "file": "retell-ai.svg",
+    "sourceUrl": "https://cdn.prod.website-files.com/64ada0f2685b2d18caa5e699/6af47328e980d936d902bbef_rh26-retell-logo.svg",
+    "sourcePage": "https://www.retellai.com/",
+    "kind": "company",
+    "note": "Official Retell navigation wordmark on the company homepage; original SVG retained unchanged.",
+    "verifiedAt": "2026-12-05"
+  },
+  {
+    "id": "bland-ai",
+    "services": ["Bland AI"],
+    "file": "bland-ai.svg",
+    "sourceUrl": "https://www.bland.ai/images/bland-wordmark-2026-12.svg",
+    "sourcePage": "https://www.bland.ai/",
+    "kind": "company",
+    "note": "Official Bland wordmark referenced by the homepage header CSS mask; original SVG retained unchanged.",
+    "verifiedAt": "2026-12-05"
+  },
+  {
+    "id": "liberate",
+    "services": ["Liberate"],
+    "file": "liberate.svg",
+    "sourceUrl": "https://www.liberate.ai/",
+    "sourcePage": "https://www.liberate.ai/",
+    "kind": "company",
+    "note": "Original inline SVG from the official Liberate homepage header, extracted without changing paths, colors, or viewBox.",
+    "verifiedAt": "2026-12-05"
   }
 ]

@@ -1,6 +1,7 @@
 import { Link, useLocation } from "@tanstack/react-router";
 import { BookText, Ellipsis, Globe, MessagesSquare, Network, Target } from "lucide-react";
 import { BlackholeMark } from "@/components/BlackholeMark.tsx";
+import { CallWellSymbol, CallWellWordmark } from "@/components/CallWellLogo.tsx";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -81,6 +82,27 @@ export function AppSidebar() {
         </SidebarGroup>
       </SidebarContent>
       <SidebarFooter>
+        <SidebarGroup className="p-0">
+          <SidebarGroupLabel>{t.connectedProducts}</SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  tooltip={t.connectedTo("CallWell")}
+                  className="cursor-default border border-sidebar-border hover:bg-transparent active:bg-transparent"
+                  render={<div />}
+                >
+                  <CallWellSymbol className="shrink-0" />
+                  <CallWellWordmark className="h-3.5! w-auto! shrink-0" />
+                  <span className="ml-auto flex items-center gap-1.5 text-xs text-muted-foreground">
+                    <span aria-hidden className="size-1.5 rounded-full bg-success" />
+                    {t.connected}
+                  </span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
         <SidebarMenu>
           <SidebarMenuItem>
             <DropdownMenu>
@@ -112,13 +134,14 @@ export function AppSidebar() {
               {languages.map((language) => (
                 <SidebarMenuItem key={language.locale}>
                   <SidebarMenuButton
+                    size="sm"
                     tooltip={language.name}
                     isActive={locale === language.locale}
                     aria-label={language.label}
                     aria-pressed={locale === language.locale}
                     onClick={() => setLocale(language.locale)}
                   >
-                    <span className="w-4 shrink-0 text-center text-xs font-medium">
+                    <span className="w-4 shrink-0 text-center text-[10px] font-medium">
                       {language.code}
                     </span>
                     <span>{language.name}</span>

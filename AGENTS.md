@@ -83,7 +83,7 @@ bun run cf auth login  # cf のその他のコマンドは `bun run cf ...` で�
 - 表を変えるときは `packages/db/src/schema.ts` を直し、`packages/db` で `bun run generate` を実行して、マイグレーションを作る
 - PR を main にマージすると、`deploy.yml` が本番に反映する(ADR 0041)。順番は、typecheck と test → 本番の D1 へのマイグレーション → Worker のデプロイ。結果は Slack に通知される
   - Slack(`#tg-c0mpiled-dev-notifications`)には 2 種類の通知が届く。マイグレーションを当てたとき(または失敗したとき)は、当てたマイグレーションの一覧。デプロイが終わったときは、成否と、前回のデプロイから今回までにマージされた PR のタイトルの一覧(リリース内容)
-  - 通知は `scripts/notify-slack.sh` が、Worker の `/api/notifications/slack` を経由して送る(OpenTelemetry のトレースに残る。ADR 0057)。Worker が受け取れないときは、Slack に直接送る
+  - 通知は `scripts/notify-slack.sh` が、Worker の `/api/notifications/slack` を経由して送る(OpenTelemetry のトレースに残る。ADR 0058)。Worker が受け取れないときは、Slack に直接送る
   - PR の承認(または手でのマージ)が、デプロイとマイグレーションの承認を兼ねる。エージェントは PR を承認もマージもしない。手元から本番にデプロイやマイグレーションをしない
   - 自動でマージされたときは、`auto-merge.yml` が Deploy を起動する(`GITHUB_TOKEN` でのマージは、push で動くワークフローを起動しないため)。Terraform(`terraform.yml`)も同じ
   - マイグレーションは、デプロイ済みのコードが動き続けられる形で書く。列や表の追加はそのまま出してよい。改名や削除は、使うのをやめるコードを先にデプロイしてから、別の PR で行う
@@ -98,7 +98,7 @@ bun run cf auth login  # cf のその他のコマンドは `bun run cf ...` で�
 - 受け渡しの MCP サーバーは `/api/mcp` で動く(ADR 0049)。手元では `bun run dev` のあと、`http://localhost:5173/api/mcp` につなぐ。ツールを足すときは、`packages/shared/src/mcp-tools.ts` の `available` を真にし、`apps/api/src/mcp.ts` にハンドラを書く
   - `report_result` には、ワークスペースごとの API キーが要る(ADR 0050、0052)。手元のキーは、`apps/api` で `bun run mcp:issue-key <workspace>` を実行し、表示された手順で手元の D1 に登録する。本番のキーの登録は、人が行う
 - 決定の画面の「factory を起動」は、Claude Code の routine を起動する(ADR 0054)。routine の URL とトークンは Worker の secrets(`FACTORY_ROUTINE_URL`、`FACTORY_ROUTINE_TOKEN`)で、登録は人が行う。手元では `apps/web/.dev.vars` に書く。本物の routine の代わりに、手元のスタブの URL を書いてもよい
-- リポジトリの secrets: `CLOUDFLARE_API_TOKEN` と `CLOUDFLARE_ACCOUNT_ID`(プレビューとデプロイ)、`SLACK_WEBHOOK_URL`(デプロイ結果の通知。Slack の Incoming Webhook の URL)、`NOTIFICATIONS_TOKEN`(通知を Worker 経由で送るときのトークン。ADR 0057)
+- リポジトリの secrets: `CLOUDFLARE_API_TOKEN` と `CLOUDFLARE_ACCOUNT_ID`(プレビューとデプロイ)、`SLACK_WEBHOOK_URL`(デプロイ結果の通知。Slack の Incoming Webhook の URL)、`NOTIFICATIONS_TOKEN`(通知を Worker 経由で送るときのトークン。ADR 0058)
 - リポジトリの variables: `SENTRY_DSN`(エラー監視、ADR 0053)。プレビューとデプロイのビルドが、Worker とブラウザの両方に埋め込む。なければ Sentry に何も送らない
 
 ### タスクの実行

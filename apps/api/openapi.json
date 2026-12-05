@@ -1402,7 +1402,7 @@
         "tags": [
           "notifications"
         ],
-        "summary": "Post a message to the team's Slack channel through the Worker (ADR 0057). Called by GitHub Actions with the NOTIFICATIONS_TOKEN as a bearer token",
+        "summary": "Post a message to the team's Slack channel through the Worker (ADR 0058). Called by GitHub Actions with the NOTIFICATIONS_TOKEN as a bearer token",
         "requestBody": {
           "description": "The message, in the shape of a Slack Incoming Webhook payload",
           "required": true,

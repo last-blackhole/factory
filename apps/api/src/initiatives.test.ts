@@ -524,21 +524,23 @@ describe("the demo seed through the API", () => {
     env = { DB: createTestDatabase({ seed: true }), DEMO_RESET_ENABLED: "true" };
   });
 
-  test("shows three initiatives with the Gate states of the demo, and no decisions", async () => {
+  test("shows the Gate states of the demo, and one initiative agreed as LB-1", async () => {
     const { initiatives } = (await get<{ initiatives: InitiativeSummary[] }>("/api/initiatives"))
       .body;
     expect(initiatives.map((i) => [i.id, i.status, i.decisionId])).toEqual([
       ["instant-ai-answer", "in_review", null],
       ["transfer-handoff-memo", "proposed", null],
       ["call-notes-automation", "proposed", null],
+      ["claim-status-lookup", "agreed", "LB-1"],
     ]);
-    expect(initiatives.map((i) => i.score)).toEqual([480, 300, null]);
+    expect(initiatives.map((i) => i.score)).toEqual([480, 300, null, 320]);
     expect(initiatives.map((i) => i.gate)).toEqual([
       { userStory: true, alignment: true, reuse: true, evidence: true },
       { userStory: true, alignment: false, reuse: true, evidence: true },
       { userStory: true, alignment: true, reuse: false, evidence: false },
+      { userStory: true, alignment: true, reuse: true, evidence: true },
     ]);
-    expect((await get<{ signals: Signal[] }>("/api/signals")).body.signals).toHaveLength(6);
+    expect((await get<{ signals: Signal[] }>("/api/signals")).body.signals).toHaveLength(8);
   });
 
   test("the seed has natural text in both languages, with the same scores and order", async () => {
@@ -550,15 +552,17 @@ describe("the demo seed through the API", () => {
       "Instant AI answers",
       "Transfer handoff memo",
       "Automated after-call notes",
+      "Claim status on the spot",
     ]);
     expect(ja.map((i) => i.title)).toEqual([
       "その場で AI の答え",
       "転送の引き継ぎメモ",
       "通話後の記録の自動化",
+      "請求の状況をその場で見る",
     ]);
     expect(en.map((i) => [i.id, i.score, i.gate])).toEqual(ja.map((i) => [i.id, i.score, i.gate]));
     const signals = (await get<{ signals: Signal[] }>("/api/signals?locale=en")).body.signals;
-    expect(signals).toHaveLength(6);
+    expect(signals).toHaveLength(8);
     expect(signals.every((s) => !/[ぁ-んァ-ヶ一-龠]/.test(s.quote))).toBe(true);
     const detail = (
       await get<{ initiative: InitiativeDetail }>("/api/initiatives/instant-ai-answer?locale=en")
@@ -578,14 +582,43 @@ describe("the demo seed through the API", () => {
     });
   });
 
-  test("agreeing on instant-ai-answer puts three quotes and [LB-1] in the prompt", async () => {
+  test("the agreed initiative has the prompt of its decision, with its id", async () => {
+    const initiative = await detail("claim-status-lookup");
+    expect(initiative.decision).toMatchObject({
+      id: "LB-1",
+      conclusion: "reuse",
+      candidateId: "claim-status-lookup-extend",
+    });
+    const prompt = initiative.decision?.prompt ?? "";
+    expect(prompt).toStartWith("# [LB-1] 通話画面に請求の状況を出す\n");
+    expect(prompt).toContain("[LB-1] を付ける");
+    expect(prompt).not.toContain("{{id}}");
+    expect(prompt.match(/^- 「/gm)).toHaveLength(2);
+  });
+
+  test("agreeing on instant-ai-answer puts three quotes and [LB-2] in the prompt", async () => {
     const candidateId = (await detail("instant-ai-answer")).candidates[0]?.id;
     const res = await decideOn("instant-ai-answer", { ...adopt, candidateId });
     const prompt = (res.body["decision"] as InitiativeDecision).prompt ?? "";
     expect(res.status).toBe(201);
     expect(prompt.match(/^- 「/gm)).toHaveLength(3);
-    expect(prompt).toContain("[LB-1]");
+    expect(prompt).toContain("[LB-2]");
     expect((await decideOn("transfer-handoff-memo", { ...dontBuild })).status).toBe(409);
+  });
+
+  test("a reset keeps the seeded decision and deletes the ones made in the demo", async () => {
+    const extend = { ...adopt, candidateId: "claim-status-lookup-extend" };
+    expect((await decideOn("claim-status-lookup", { ...dontBuild })).status).toBe(201);
+    const candidateId = (await detail("instant-ai-answer")).candidates[0]?.id;
+    expect((await decideOn("instant-ai-answer", { ...adopt, candidateId })).status).toBe(201);
+
+    const res = await post("/api/demo/reset", undefined);
+    expect([res.status, res.body]).toEqual([200, { deletedDecisions: 2 }]);
+    const seeded = await detail("claim-status-lookup");
+    expect([seeded.status, seeded.decisionId]).toEqual(["agreed", "LB-1"]);
+    expect((await detail("instant-ai-answer")).status).toBe("in_review");
+    const next = await decideOn("claim-status-lookup", extend);
+    expect((next.body["decision"] as InitiativeDecision).id).toBe("LB-4");
   });
 });
 

@@ -13,6 +13,9 @@ export const worldOntologyMessages = defineMessages({
       "公開資料をもとに整理した参照モデル。公式出典から、仕様と適用範囲を確かめられます。",
     count: (topics: number, models: number) => `${topics} テーマ / ${models} モデル`,
     objectCount: (count: number) => `${count} オブジェクト`,
+    productModel: "公開製品モデル",
+    productModelNote:
+      "公式製品資料にある概念を整理しています。API 名やフィールドの型は未確認です。",
     compare: "サービスを比較",
     objects: "オブジェクト",
     diagram: "先行サービスのオブジェクトと関係",
@@ -53,6 +56,9 @@ export const worldOntologyMessages = defineMessages({
       "Reference models drawn from public documentation. Check the official sources for specifications and scope.",
     count: (topics: number, models: number) => `${topics} topics / ${models} models`,
     objectCount: (count: number) => `${count} objects`,
+    productModel: "Public product model",
+    productModelNote:
+      "Concepts from official product documentation. API names and field types have not been verified.",
     compare: "Compare services",
     objects: "Objects",
     diagram: "Objects and relations of existing services",

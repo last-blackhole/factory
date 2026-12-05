@@ -2,7 +2,7 @@ import { expect, type Locator, type Page, test } from "@playwright/test";
 import MODEL_ATLAS from "../../../packages/shared/src/model-atlas.json" with { type: "json" };
 import logoSources from "../public/model-atlas-logos/sources.json" with { type: "json" };
 
-const screenshotDir = new URL("../../../tmp/", import.meta.url).pathname;
+const screenshotDir = new URL("../../../tmp/competitor-research/", import.meta.url).pathname;
 const canvas = (page: Page) =>
   page.getByRole("group", { name: "先行サービスのオブジェクトと関係" });
 const search = (page: Page) =>
@@ -87,7 +87,7 @@ test("searches the catalog, opens object details with the keyboard, and preserve
   await expect(canvas(page)).toBeVisible();
 });
 
-test("loads the product or provider logo for all fifteen models and follows its source", async ({
+test("loads the product or provider logo for all twenty-two models and follows its source", async ({
   page,
 }) => {
   let checked = 0;
@@ -128,7 +128,64 @@ test("loads the product or provider logo for all fifteen models and follows its 
       path: `${screenshotDir}world-ontology-atlas-logos-${topic.id}.png`,
     });
   }
-  expect(checked).toBe(15);
+  expect(checked).toBe(22);
+});
+
+test("finds the seven added services with sources and separates product concepts from API models", async ({
+  page,
+}) => {
+  const examples = [
+    { service: "Sierra", node: "Live Assist", product: true },
+    { service: "Decagon", node: "Decagon Assist", product: true },
+    { service: "Cresta", node: "Agentic Assist", product: true },
+    { service: "Liberate", node: "Nicole", product: true },
+    { service: "Vapi", node: "Assistant", product: false },
+    { service: "Retell AI", node: "Voice Agent", product: false },
+    { service: "Bland AI", node: "Agent Version", product: false },
+  ];
+  for (const example of examples) {
+    await search(page).fill(example.service);
+    await expect(page.getByText("1 件の収録モデル", { exact: true })).toBeVisible();
+    await page.getByRole("button", { name: example.service, exact: true }).click();
+    const node = canvas(page).getByRole("button", { name: example.node, exact: true });
+    await expect(node).toBeVisible();
+    await node.focus();
+    await node.press("Enter");
+    await expect(node).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByText("公開製品モデル", { exact: true })).toHaveCount(
+      example.product ? 1 : 0,
+    );
+    const note = page.getByText(
+      "公式製品資料にある概念を整理しています。API 名やフィールドの型は未確認です。",
+      { exact: true },
+    );
+    if (example.product) await expect(note).toBeVisible();
+    else await expect(note).toHaveCount(0);
+    const model = MODEL_ATLAS.flatMap((topic) => topic.models).find(
+      (entry) => entry.service === example.service,
+    )!;
+    const sources = page.getByRole("list", { name: "公式出典" }).getByRole("link");
+    await expect(sources).toHaveCount(model.sources.length);
+    expect(
+      await sources.evaluateAll((links) => links.map((link) => link.getAttribute("href"))),
+    ).toEqual(model.sources.map((source) => source.url));
+    await page.getByRole("heading", { name: "World Ontology", exact: true }).click();
+    await page.mouse.move(0, 0);
+    await page.screenshot({
+      path: `${screenshotDir}${example.service.toLowerCase().replaceAll(" ", "-")}.png`,
+      fullPage: true,
+    });
+  }
+  await search(page).fill("YC");
+  await expect(page.getByText("3 件の収録モデル", { exact: true })).toBeVisible();
+  const comparisons = page.getByRole("group", { name: "サービスを比較", exact: true });
+  await expect(comparisons.getByRole("button")).toHaveCount(3);
+  for (const service of ["Vapi", "Retell AI", "Bland AI"]) {
+    await comparisons.getByRole("button", { name: service, exact: true }).click();
+    await expect(
+      page.getByRole("list", { name: "公式出典" }).getByRole("link", { name: /Y Combinator/ }),
+    ).toHaveAttribute("href", /ycombinator\.com\/companies\//);
+  }
 });
 
 test("reveals an object selected from the sidebar after zooming it outside the canvas", async ({
@@ -163,14 +220,20 @@ test("keeps the diagram and source links usable at a narrow width with reduced m
 
   await page
     .getByRole("complementary")
-    .getByRole("button", { name: "転送と引き継ぎ", exact: true })
+    .getByRole("button", { name: "Callwell の競合：AI 応対と有人支援", exact: true })
     .click();
-  await page.getByRole("button", { name: "Twilio Flex", exact: true }).click();
+  await page.getByRole("button", { name: "Cresta", exact: true }).click();
   await page.getByRole("button", { name: "全体を表示", exact: true }).click();
-  await expect(canvas(page).getByRole("button", { name: "Task", exact: true })).toBeVisible();
+  await expect(
+    canvas(page).getByRole("button", { name: "Agentic Assist", exact: true }),
+  ).toBeVisible();
+  await expect(page.getByText("公開製品モデル", { exact: true })).toBeVisible();
   await expect(page.getByRole("list", { name: "公式出典" })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await page.getByRole("heading", { name: "World Ontology", exact: true }).click();
+  await page.mouse.move(0, 0);
   await page.screenshot({
-    path: `${screenshotDir}world-ontology-atlas-mobile.png`,
+    path: `${screenshotDir}competitors-mobile.png`,
     fullPage: true,
   });
 });

@@ -1,4 +1,4 @@
-// Slack notifications from GitHub Actions (ADR 0057). They pass through the Worker so that each one
+// Slack notifications from GitHub Actions (ADR 0058). They pass through the Worker so that each one
 // leaves a trace, with a span for the fetch to Slack, in the Workers OpenTelemetry (ADR 0055).
 import type { RouteHandler } from "@hono/zod-openapi";
 import type { Bindings } from "../env.ts";

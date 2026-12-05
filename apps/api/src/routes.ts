@@ -217,7 +217,7 @@ export const notifySlackRoute = createRoute({
   operationId: "notifySlack",
   tags: ["notifications"],
   summary:
-    "Post a message to the team's Slack channel through the Worker (ADR 0057). Called by GitHub Actions with the NOTIFICATIONS_TOKEN as a bearer token",
+    "Post a message to the team's Slack channel through the Worker (ADR 0058). Called by GitHub Actions with the NOTIFICATIONS_TOKEN as a bearer token",
   request: {
     body: {
       ...json(

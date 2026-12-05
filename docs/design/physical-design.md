@@ -403,7 +403,7 @@ CREATE INDEX `initiative_decisions_initiative_id_idx` ON `initiative_decisions` 
 | `GET /api/signals` | (読み取りの 3 つは、`locale` で指定された言語の列を返す)`signals` を `fetched_at` の新しい順に全件。`evidence` を全件。API の中で、声ごとの施策の ID にまとめる |
 | `GET /api/initiatives` | `initiatives`、`initiative_candidates`、`evidence`、`initiative_decisions` をそれぞれ全件。API の中で、点数、件数、Gate、いまの決定を出して並べる |
 | `GET /api/initiatives/{id}` | 施策 1 件。その施策の案、根拠(`signals` と結合)、番号が最大の決定 |
-| `POST /api/demo/reset` | 書き込み: 決定を持つ施策の `initiatives.status` を `in_review` にする。`initiative_decisions` を全件消す。2 つを 1 つの `batch` にまとめる |
+| `POST /api/demo/reset` | 書き込み: 決定を持つ施策の `initiatives.status` を `in_review` にする。`initiative_decisions` を、見本データの決定(8 章)を除いて消す。2 つを 1 つの `batch` にまとめる |
 | `POST /api/initiatives/{id}/decisions` | 読み取り: 施策、案、根拠、番号の最大値。書き込み: `initiative_decisions` に 1 行足し、`initiatives.status` を `agreed` にする。2 つを 1 つの `batch` にまとめる |
 
 - デモのやり直しは、決定を持つ施策の `status` を `in_review` にしてから、`initiative_decisions` を全件消す。2 つを 1 つの `batch` にまとめるので、「状態は合意なのに決定がない」という途中の状態は見えない
@@ -417,6 +417,7 @@ CREATE INDEX `initiative_decisions_initiative_id_idx` ON `initiative_decisions` 
 | `0001_<名前>.sql` | テーブルを 5 つ足す | `packages/db` で `bun run generate` |
 | `0002_seed_demo.sql` | 見本データを入れる | `drizzle-kit generate --custom --name=seed_demo` で空のファイルを作り、`INSERT` を書く |
 | `0006_seed_callwell.sql` | 見本データを Callwell のものに入れ替える(8 章) | `drizzle-kit generate --custom --name=seed_callwell`。0002 の行を消してから入れる |
+| `0009_seed_agreed.sql` | 合意済みの施策を 1 つ足す(8 章) | `drizzle-kit generate --custom --name=seed_agreed`。決定の番号は、使われたことのある番号の次にする |
 
 - どれも、テーブルの形を変えない。デプロイ済みのコードは、そのまま動く(AGENTS.md のマイグレーションのルール)
 - `0006_seed_callwell.sql` は、0002 の見本の行を消す。その施策に付いた決定と成果の判定も消える。本番で、デモのあいだに付けた決定が残っていても、それごと消える
@@ -508,6 +509,7 @@ Org ontology のサンプルと同じ、Callwell(保険のコールセンター�
 | `instant-ai-answer` | その場で AI の答え | レビュー中 | すべてそろう | 3 つの声が 1 つの困りごとにつながる。案を比べて合意し、プロンプトを渡す |
 | `transfer-handoff-memo` | 転送の引き継ぎメモ | 提案 | 全体との整合が欠ける | Gate が合意を止める |
 | `call-notes-automation` | 通話後の記録の自動化 | 提案 | 根拠と案が欠ける | 根拠のない施策は順位が付かず、合意もできない |
+| `claim-status-lookup` | 請求の状況をその場で見る | 合意 | すべてそろう | 合意済みの施策が、決定とプロンプトを持って一覧の下に並ぶ |
 
 どの施策も、いまの数は、ナビの入口 5、概念 12、設定 9、操作 7 とする。
 
@@ -521,6 +523,11 @@ Org ontology のサンプルと同じ、Callwell(保険のコールセンター�
 
 `transfer-handoff-memo` には、案が 1 つある(既存を広げる「転送に引き継ぎメモを付ける」、100 × 3 × 0.5 ÷ 0.5 = 300.0)。
 
+`claim-status-lookup` には、案が 2 つある(既存を広げる「通話画面に請求の状況を出す」、100 × 2 × 0.8 ÷ 0.5 = 320.0 と、別に足す「請求の状況を調べる画面を新しく作る」、100 × 2 × 0.8 ÷ 2 = 80.0)。`0009_seed_agreed.sql` が、前者を採用した決定(結論は「既存を活かす」)を 1 つ入れる。
+
+- 決定の番号は、使われたことのある番号(消したものも含む)の次にする。手元とプレビューの新しい D1 では `LB-1` になる。プロンプトは、`buildPrompt` が日本語で作る文面と同じで、ID の部分だけを番号から作る
+- デモのやり直しは、この決定を消さない(`apps/api/src/demo/handlers.ts` の `seededAgreed`)。デモ中にこの施策に足した決定は、ほかと同じく消える
+
 ### 声
 
 | 種類 | 引用(要旨) | つながる施策 |
@@ -531,8 +538,10 @@ Org ontology のサンプルと同じ、Callwell(保険のコールセンター�
 | インタビュー | 転送のたびに、最初から説明してもらっている | `transfer-handoff-memo` |
 | 利用データ | 転送された通話の 4 割で、加入者が同じ説明を繰り返している | `transfer-handoff-memo` |
 | 競合の動き | 競合が、通話のあとの記録を自動で書く機能を出した | なし |
+| 問い合わせ | 請求がいまどうなっているか聞かれるたびに、保留にして請求のシステムを開いている | `claim-status-lookup` |
+| 利用データ | 請求の状況の質問で、通話の 31% が平均 90 秒の保留になっている | `claim-status-lookup` |
 
-- 最後の声は、どの施策にもつなげない。「根拠のリンクは 0 件でもよい」(ADR 0029)を画面で見せる
+- 競合の動きの声は、どの施策にもつなげない。「根拠のリンクは 0 件でもよい」(ADR 0029)を画面で見せる
 - 数値は、デモ用の対象アプリに合わせて直す(ピッチ台本の注意書きと同じ)
 
 ## 9. ADR の形へ寄せる道筋

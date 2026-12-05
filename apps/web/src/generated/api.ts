@@ -1829,7 +1829,7 @@ export const getNotifySlackUrl = () => {
 };
 
 /**
- * @summary Post a message to the team's Slack channel through the Worker (ADR 0057). Called by GitHub Actions with the NOTIFICATIONS_TOKEN as a bearer token
+ * @summary Post a message to the team's Slack channel through the Worker (ADR 0058). Called by GitHub Actions with the NOTIFICATIONS_TOKEN as a bearer token
  */
 export const notifySlack = async (
   slackNotification: SlackNotification,
@@ -1886,7 +1886,7 @@ export type NotifySlackMutationBody = SlackNotification;
 export type NotifySlackMutationError = ErrorResponse;
 export type NotifySlackMutationVariables = { data: SlackNotification };
 
-/** @summary Post a message to the team's Slack channel through the Worker (ADR 0057). Called by GitHub Actions with the NOTIFICATIONS_TOKEN as a bearer token */
+/** @summary Post a message to the team's Slack channel through the Worker (ADR 0058). Called by GitHub Actions with the NOTIFICATIONS_TOKEN as a bearer token */
 export const useNotifySlack = <TError = ErrorResponse, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<

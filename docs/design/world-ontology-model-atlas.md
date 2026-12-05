@@ -35,3 +35,29 @@
 見た目の大きさは、ファイル全体ではなくロゴ本体の領域を基準にする。`ServiceLogo.tsx` に原画像のサイズと可視領域を記録し、CSS で余白だけを表示枠の外に逃がす。40px 高の共通枠で縦中央に置き、ロゴ本体は最大136px幅・28px高に収める。画像原本は加工しない。
 
 公開サービスのモデルを理解するための抜粋であり、各サービスの完全なスキーマや、相互に同じ意味を持つことを保証するものではない。更新は参照 JSON を変更する PR で行う。
+
+## 2026-12-05: Callwell の競合と音声 AI 基盤を追加
+
+依頼された7社は初回の5テーマ・15モデルに含まれていなかった。既存データを保ち、次の2テーマ・7モデルを追加する。全体は7テーマ・22モデルになる。
+
+| テーマ | 収録するサービス | 資料の範囲 |
+|---|---|---|
+| Callwell の競合：AI 応対と有人支援 | Sierra、Decagon、Cresta、Liberate | 公開製品資料から、担当する仕事と構成要素を整理 |
+| 音声 AI エージェントの基盤 | Vapi、Retell AI、Bland AI | 公開 API のモデルと、YC の公式ディレクトリ |
+
+### 調査で更新した比較
+
+- Sierra は [Live Assist](https://sierra.ai/product/live-assist)、Decagon は [Decagon Assist](https://decagon.ai/blog/decagon-assist) により人の担当者も支援する。Cresta は [Agentic Assist](https://cresta.com/agentic-assist) に加え [AI Agent](https://cresta.com/ai-agent) の自律応対も提供する。「Sierra と Decagon は代替、Cresta は支援だけ」とは記載しない。
+- Liberate は保険の [事故受付](https://www.liberate.ai/claims/fnol) を自動化し、[Guidewire 連携](https://www.liberate.ai/blog/new-voice-fnol-accelerator-from-liberate-debuts-on-guidewire-marketplace-and-deepens-liberates-insurance-domain-roots) では契約照合、請求作成・提出、必要時の有人への引き継ぎを扱う。
+- YC の公式ディレクトリで、[Vapi は W21](https://www.ycombinator.com/companies/vapi)、[Retell AI は W24](https://www.ycombinator.com/companies/retell-ai)、[Bland AI は S23](https://www.ycombinator.com/companies/bland-ai) と確認した。「YC の人なら誰でも知っている」という知名度の評価は資料から確かめられないため収録しない。
+- Callwell の保険オペレーター支援という狙いは自社の仮説として扱い、競合に同様の機能がないとは断定しない。時給15ドルという訴求も、検証済みの市場データとしては載せない。
+
+### 公開製品モデルと API モデル
+
+Sierra・Decagon・Cresta・Liberate の今回の資料では、公開 API のフィールド名・型を確認できなかった。公開製品ページが説明する Agent、AOP、支援エージェント、保険の受付などを `basis: product` として記録し、画面に「公開製品モデル」と確認範囲を常時表示する。属性・操作の文字列は資料上の構成と能力の説明であり、DB のカラムや API 型としては扱わない。API の存在自体を否定するものではない。
+
+Vapi・Retell AI・Bland AI は `basis: api` として公開 API の定義を抜粋する。Retell は応答エンジンの `retell-llm` 型に限定し、Bland の発信はリクエストと明記してレコードの応答と混同しない。公式資料で確定しない関係の多重度は空欄にする。
+
+7社のロゴも公式配信元から追加し、既存の光学サイズ調整に原寸と可視領域を登録する。Sierra のブランド名・ロゴに伴うリンク条件に合わせ、公式出典とロゴ出典にホームページへのリンクを置く。
+
+受け入れ確認は、7社それぞれを検索して図・公式出典・ロゴまでたどれること、公開製品モデルの注記が API モデルと区別できること、日英を切り替えても選択と検索を保てることとする。既存の outcome と Gate の基準は変更しない。

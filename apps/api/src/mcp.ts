@@ -27,6 +27,7 @@ import { pick } from "./locale.ts";
 import { type Caller, sha256Hex } from "./mcp-auth.ts";
 
 const MAX_SIGNALS = 20;
+const MAX_RESULTS = 50;
 
 type AvailableTool = Extract<(typeof mcpTools)[number], { available: true }>;
 type ToolResult<Tool extends AvailableTool> = {
@@ -34,10 +35,10 @@ type ToolResult<Tool extends AvailableTool> = {
   /** What an agent that ignores structured output reads. Defaults to the output as JSON. */
   text?: string;
 };
-// What a handler takes depends on the tool's access. A write handler is given the workspace that
-// the API key belongs to, and nothing about how it was proven (ADR 0050).
+// What a handler takes depends on whether the tool needs an API key. Such a handler is given the
+// workspace that the key belongs to, and nothing about how it was proven (ADR 0050).
 type Handlers = {
-  [Tool in AvailableTool as Tool["name"]]: Tool["access"] extends "write"
+  [Tool in AvailableTool as Tool["name"]]: Tool["needsApiKey"] extends true
     ? (db: Database, input: z.output<Tool["input"]>, workspace: string) => Promise<ToolResult<Tool>>
     : (db: Database, input: z.output<Tool["input"]>) => Promise<ToolResult<Tool>>;
 };
@@ -61,16 +62,16 @@ const handedOver = (db: Database) =>
     eq(initiatives.status, "agreed"),
   );
 
-/** The decision behind an ID, if it is handed over. */
+/** The decision behind an ID and its initiative, if the decision is handed over. */
 async function findHandedOver(db: Database, id: string) {
   const number = parseDecisionRef(id);
   if (number === null) return null;
   const [row] = await db
-    .select({ decision: initiativeDecisions })
+    .select({ decision: initiativeDecisions, initiative: initiatives })
     .from(initiativeDecisions)
     .innerJoin(initiatives, eq(initiatives.id, initiativeDecisions.initiativeId))
     .where(and(eq(initiativeDecisions.number, number), handedOver(db)));
-  return row?.decision ?? null;
+  return row ?? null;
 }
 
 // One answer for every decision that is not handed over: one that does not
@@ -128,34 +129,60 @@ const handlers: Handlers = {
     };
   },
 
-  async get_decision(db, { id }) {
-    const decision = await findHandedOver(db, id);
+  async get_decision(db, { id, locale }) {
+    const found = await findHandedOver(db, id);
     // The prompt was built and stored when the decision was made (ADR 0038).
-    if (decision?.prompt == null) throw notFound(id);
+    const prompt = found?.decision.prompt;
+    if (found === null || prompt == null) throw notFound(id);
+    const { decision, initiative } = found;
+    // An agreed decision always has these: the API refuses to agree without a measurement, and a
+    // decision other than "don't build" always has a day to judge.
+    const measurement =
+      initiative.measureEvent === null ||
+      initiative.measureThresholdJa === null ||
+      initiative.measureThresholdEn === null ||
+      decision.judgedOn === null
+        ? null
+        : {
+            event: initiative.measureEvent,
+            threshold: pick(locale, initiative.measureThresholdJa, initiative.measureThresholdEn),
+            judgedOn: decision.judgedOn,
+          };
     return {
-      output: { id: decisionId(decision.number), prompt: decision.prompt },
-      text: decision.prompt,
+      output: {
+        id: decisionId(decision.number),
+        // `handedOver` leaves out "don't build".
+        conclusion: decision.conclusion as HandoffConclusion,
+        prompt,
+        measurement,
+      },
+      // An agent that reads only the text gets the prompt, which already says how to measure.
+      text: prompt,
     };
   },
 
   async search_signals(db, { query, decisionId: ref, locale }) {
     let ofInitiative;
     if (ref !== undefined) {
-      const decision = await findHandedOver(db, ref);
-      if (decision === null) throw notFound(ref);
+      const found = await findHandedOver(db, ref);
+      if (found === null) throw notFound(ref);
       ofInitiative = inArray(
         signals.id,
         db
           .select({ id: evidence.signalId })
           .from(evidence)
-          .where(eq(evidence.initiativeId, decision.initiativeId)),
+          .where(eq(evidence.initiativeId, found.decision.initiativeId)),
       );
     }
     const quote = locale === "ja" ? signals.quoteJa : signals.quoteEn;
+    // With no query, every signal behind the decision. The input schema makes sure that a
+    // decision is given then, so this never lists every signal.
+    const matches =
+      query === undefined ? undefined : sql`instr(lower(${quote}), lower(${query})) > 0`;
     const rows = await db
       .select()
       .from(signals)
-      .where(and(sql`instr(lower(${quote}), lower(${query})) > 0`, ofInitiative))
+      .where(and(matches, ofInitiative))
       .orderBy(desc(signals.fetchedAt), signals.id)
       .limit(MAX_SIGNALS);
     return {
@@ -221,6 +248,37 @@ const handlers: Handlers = {
     if (stored === undefined) throw notFound(input.decisionId);
     return { output: { ok: true } };
   },
+
+  // Only the caller's own results, and never "not found": an ID with no results gets an empty
+  // list, so the answer says nothing about decisions that are not handed over (ADR 0049).
+  async list_results(db, { decisionId: ref }, workspace) {
+    let ofDecision;
+    if (ref !== undefined) {
+      // The schema already took only `LB-<number>`.
+      ofDecision = eq(decisionResults.decisionNumber, parseDecisionRef(ref) ?? -1);
+    }
+    const rows = await db
+      .select()
+      .from(decisionResults)
+      .where(and(eq(decisionResults.workspace, workspace), ofDecision))
+      .orderBy(desc(decisionResults.reportedAt), decisionResults.id)
+      .limit(MAX_RESULTS);
+    return {
+      output: {
+        results: rows.map((row) => ({
+          decisionId: decisionId(row.decisionNumber),
+          outcome: row.outcome,
+          pullRequests: row.pullRequests,
+          evidence: row.evidence,
+          metrics: row.metrics,
+          costUsd: row.costUsd,
+          snapshots: row.snapshots,
+          abandonedReason: row.abandonedReason,
+          reportedAt: row.reportedAt.toISOString(),
+        })),
+      },
+    };
+  },
 };
 
 export function createMcpServer(db: Database, caller: Caller): McpServer {
@@ -234,9 +292,9 @@ export function createMcpServer(db: Database, caller: Caller): McpServer {
       input: unknown,
       workspace?: string,
     ) => Promise<ToolResult<AvailableTool>>;
-    // The one place that looks at `access`: a write tool needs a workspace.
+    // The one place that looks at `needsApiKey`: such a tool needs a workspace.
     const call = (input: unknown) => {
-      if (tool.access === "read") return handler(db, input);
+      if (!tool.needsApiKey) return handler(db, input);
       if (caller.kind !== "workspace") throw needsApiKey();
       return handler(db, input, caller.workspace);
     };

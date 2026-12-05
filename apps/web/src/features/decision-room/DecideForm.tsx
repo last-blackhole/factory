@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button.tsx";
 import { Checkbox } from "@/components/ui/checkbox.tsx";
 import { Input } from "@/components/ui/input.tsx";
 import { Label } from "@/components/ui/label.tsx";
+import { NativeSelect } from "@/components/ui/native-select.tsx";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group.tsx";
 import { Textarea } from "@/components/ui/textarea.tsx";
 import {
@@ -27,6 +28,22 @@ const optionRow =
   "rounded-xl bg-card px-3 py-2.5 font-normal shadow-float-sm ring-1 ring-foreground/[0.07] transition-shadow has-data-checked:ring-2 has-data-checked:ring-brand";
 const decidedByKey = "decidedBy";
 
+// The local date as a date input wants it (YYYY-MM-DD); toISOString would give the UTC date.
+function today(): string {
+  const now = new Date();
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+}
+
+const judgeAfterDays = [7, 14, 28, 56, 90] as const;
+
+// Counted in UTC so a daylight-saving change cannot shift the day.
+function addDays(date: string, days: number): string {
+  const at = new Date(`${date}T00:00:00Z`);
+  at.setUTCDate(at.getUTCDate() + days);
+  return at.toISOString().slice(0, 10);
+}
+
 type Props = {
   initiative: InitiativeDetail;
   // The picked option, or "dont_build". The option cards above pick it too.
@@ -45,8 +62,8 @@ export function DecideForm({ initiative, choice, onChoice }: Props) {
   const [trial, setTrial] = useState(false);
   const [reason, setReason] = useState("");
   const [decidedBy, setDecidedBy] = useState(() => localStorage.getItem(decidedByKey) ?? "");
-  const [scheduledOn, setScheduledOn] = useState("");
-  const [judgedOn, setJudgedOn] = useState("");
+  const [scheduledOn, setScheduledOn] = useState(today);
+  const [judgeAfter, setJudgeAfter] = useState<number>(28);
   const [incomplete, setIncomplete] = useState(false);
   const [failure, setFailure] = useState<DecideFailure | null>(null);
   const decide = useCreateInitiativeDecision();
@@ -74,12 +91,12 @@ export function DecideForm({ initiative, choice, onChoice }: Props) {
     let data: NewInitiativeDecision | null = null;
     if (choice === dontBuild) {
       data = { choice: "dont_build", ...common };
-    } else if (chosen && scheduledOn && judgedOn) {
+    } else if (chosen && scheduledOn) {
       data = {
         choice: trial ? "trial" : "adopt",
         candidateId: chosen.id,
         scheduledOn,
-        judgedOn,
+        judgedOn: addDays(scheduledOn, judgeAfter),
         ...common,
       };
     }
@@ -121,6 +138,13 @@ export function DecideForm({ initiative, choice, onChoice }: Props) {
 
   return (
     <form onSubmit={submit} noValidate className="grid gap-6">
+      {!passed && (
+        <Alert variant="destructive" role="note">
+          <AlertDescription>
+            {t.gateBlocked(missingGateNames(initiative.gate, gateLabels))}
+          </AlertDescription>
+        </Alert>
+      )}
       <fieldset className="grid gap-3">
         <legend className="mb-3 text-sm font-medium">{t.chooseLabel}</legend>
         <RadioGroup value={choice ?? ""} onValueChange={onChoose} className="gap-3">
@@ -193,24 +217,16 @@ export function DecideForm({ initiative, choice, onChoice }: Props) {
             </div>
             <div className="grid gap-2">
               <Label htmlFor="decision-judged">{t.judgedOn}</Label>
-              <Input
-                id="decision-judged"
-                type="date"
-                value={judgedOn}
-                onChange={(event) => setJudgedOn(event.target.value)}
+              <JudgeAfterSelect
+                scheduledOn={scheduledOn}
+                value={judgeAfter}
+                onChange={setJudgeAfter}
               />
             </div>
           </>
         )}
       </div>
 
-      {!passed && (
-        <Alert variant="destructive" role="note">
-          <AlertDescription>
-            {t.gateBlocked(missingGateNames(initiative.gate, gateLabels))}
-          </AlertDescription>
-        </Alert>
-      )}
       {incomplete && (
         <Alert variant="destructive">
           <AlertDescription>{t.fillIn}</AlertDescription>
@@ -230,5 +246,30 @@ export function DecideForm({ initiative, choice, onChoice }: Props) {
         )}
       </div>
     </form>
+  );
+}
+
+type JudgeAfterSelectProps = {
+  scheduledOn: string;
+  value: number;
+  onChange: (days: number) => void;
+};
+
+// Each option shows the date it lands on, once the agreed date is set.
+function JudgeAfterSelect({ scheduledOn, value, onChange }: JudgeAfterSelectProps) {
+  const t = useMessages(decisionRoomMessages);
+  return (
+    <NativeSelect
+      id="decision-judged"
+      value={value}
+      onChange={(event) => onChange(Number(event.target.value))}
+    >
+      {judgeAfterDays.map((days) => (
+        <option key={days} value={days}>
+          {t.judgedAfter(days)}
+          {scheduledOn && ` (${addDays(scheduledOn, days)})`}
+        </option>
+      ))}
+    </NativeSelect>
   );
 }
