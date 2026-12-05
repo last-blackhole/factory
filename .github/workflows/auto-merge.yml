@@ -1,0 +1,150 @@
+name: Auto merge
+
+# Squash-merges a pull request into main once a human with write access has
+# approved its latest commit and every check on that commit has passed
+# (ADR 0047). The approval is the approval to deploy (ADR 0041).
+#
+# GitHub's own auto-merge needs branch protection, which GitHub Free does not
+# offer for private repositories.
+#
+# A merge made with GITHUB_TOKEN does not start the workflows that listen for
+# pushes to main, so this workflow starts them itself (see WORKFLOWS_ON_MAIN).
+# If the merge is refused (a conflict, or a pull request that changes workflow
+# files, which GITHUB_TOKEN may not be allowed to merge), the run fails and a
+# human merges by hand.
+
+on:
+  pull_request_review:
+    types: [submitted]
+
+permissions:
+  contents: write # merge the pull request
+  pull-requests: write # merge the pull request
+  checks: read # read the results of the other checks
+  actions: write # start Deploy and Terraform after the merge
+
+# One run per pull request at a time. A waiting run is not cancelled by a
+# later review (a comment would otherwise cancel the run of an approval).
+concurrency:
+  group: auto-merge-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
+jobs:
+  auto-merge:
+    # Bots (AI reviewers) do not count. Pull requests from forks get a
+    # read-only token, so they are merged by hand.
+    if: >-
+      github.event.review.state == 'approved' &&
+      github.event.review.user.type == 'User' &&
+      github.event.pull_request.base.ref == 'main' &&
+      !github.event.pull_request.draft &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      PR: ${{ github.event.pull_request.number }}
+      REVIEWER: ${{ github.event.review.user.login }}
+      # The commit the reviewer approved. Only this commit is merged.
+      APPROVED_SHA: ${{ github.event.review.commit_id }}
+    steps:
+      - name: Wait for the checks and merge
+        id: merge
+        env:
+          # This job is itself a check on the commit: leave it out, or the
+          # job would wait for itself.
+          SELF_CHECK: ${{ github.job }}
+          # The job of ci.yml. Requiring it by name keeps an approval that
+          # arrives before CI has started from merging with no checks at all.
+          REQUIRED_CHECK: check
+          WAIT_SECONDS: "900"
+        run: |
+          set -euo pipefail
+
+          permission="$(gh api "repos/${GH_REPO}/collaborators/${REVIEWER}/permission" --jq .permission)"
+          if [ "${permission}" != "admin" ] && [ "${permission}" != "write" ]; then
+            echo "::notice::Not merging: ${REVIEWER} has no write access (${permission})."
+            exit 0
+          fi
+
+          deadline=$((SECONDS + WAIT_SECONDS))
+          while :; do
+            pr="$(gh pr view "${PR}" --json state,headRefOid)"
+            if [ "$(jq -r .state <<< "${pr}")" != "OPEN" ]; then
+              echo "::notice::Not merging: the pull request is no longer open."
+              exit 0
+            fi
+            if [ "$(jq -r .headRefOid <<< "${pr}")" != "${APPROVED_SHA}" ]; then
+              echo "::notice::Not merging: commits were pushed after the approval of ${APPROVED_SHA:0:7}. Approve the latest commit to merge."
+              exit 0
+            fi
+
+            checks="$(gh api --paginate "repos/${GH_REPO}/commits/${APPROVED_SHA}/check-runs?per_page=100" \
+              --jq '.check_runs[] | select(.name != env.SELF_CHECK) | {name, status, conclusion}' | jq -s .)"
+            failed="$(jq -r '[.[] | select(.status == "completed" and (.conclusion | IN("success", "skipped", "neutral") | not)) | .name] | join(", ")' <<< "${checks}")"
+            pending="$(jq -r '[.[] | select(.status != "completed") | .name] | join(", ")' <<< "${checks}")"
+            required="$(jq -r --arg name "${REQUIRED_CHECK}" 'any(.[]; .name == $name)' <<< "${checks}")"
+
+            if [ -n "${failed}" ]; then
+              echo "::error::Not merging: these checks did not pass: ${failed}. Fix them and approve again."
+              exit 1
+            fi
+            if [ -z "${pending}" ] && [ "${required}" = "true" ]; then
+              break
+            fi
+            if [ "${SECONDS}" -ge "${deadline}" ]; then
+              echo "::error::Not merging: gave up waiting for the checks (pending: ${pending:-none}, ${REQUIRED_CHECK} present: ${required})."
+              exit 1
+            fi
+            echo "Waiting for: ${pending:-${REQUIRED_CHECK} to start}"
+            sleep 15
+          done
+
+          # --match-head-commit refuses the merge if a commit arrived since
+          # the last look. The title and body come from the repository
+          # settings (the pull request's title and body).
+          gh pr merge "${PR}" --squash --match-head-commit "${APPROVED_SHA}"
+          echo "merged=true" >> "${GITHUB_OUTPUT}"
+
+      - name: Start the workflows that a push to main would have started
+        if: steps.merge.outputs.merged == 'true'
+        env:
+          # Every workflow that acts on a push to main and can be started by
+          # hand. Each one is started only if the pull request changed a file
+          # that its own `on.push.paths` lists, read from main after the
+          # merge. CI on main is not among them: Deploy checks main again.
+          WORKFLOWS_ON_MAIN: deploy.yml terraform.yml
+        run: |
+          set -euo pipefail
+
+          files="$(gh api --paginate "repos/${GH_REPO}/pulls/${PR}/files?per_page=100" \
+            --jq '.[] | .filename, (.previous_filename // empty)')"
+
+          for workflow in ${WORKFLOWS_ON_MAIN}; do
+            patterns="$(gh api -H "Accept: application/vnd.github.raw" \
+              "repos/${GH_REPO}/contents/.github/workflows/${workflow}?ref=main" | yq '.on.push.paths[]')"
+            if [ -z "${patterns}" ] || grep -q '^!' <<< "${patterns}"; then
+              echo "::error::${workflow}: on.push.paths is empty or has a negated pattern, which this step cannot match. Start it by hand if it is needed."
+              exit 1
+            fi
+
+            matched=""
+            while IFS= read -r file; do
+              while IFS= read -r pattern; do
+                # The right side is unquoted on purpose: it is a glob, and in
+                # [[ ]] its * also matches "/".
+                if [[ "${file}" == ${pattern} ]]; then
+                  matched="${file}"
+                  break 2
+                fi
+              done <<< "${patterns}"
+            done <<< "${files}"
+
+            if [ -n "${matched}" ]; then
+              echo "::notice::Starting ${workflow} (changed: ${matched})"
+              gh workflow run "${workflow}" --ref main
+            else
+              echo "Not starting ${workflow}: no changed file matches its paths."
+            fi
+          done

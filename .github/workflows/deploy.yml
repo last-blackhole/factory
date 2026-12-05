@@ -1,0 +1,381 @@
+name: Deploy
+
+# Deploys production when a pull request is merged into main (ADR 0041):
+# checks, then D1 migrations, then the Worker. The result is posted to Slack.
+# A second job deploys the developer docs (ADR 0048), only when Nx says that
+# they changed since the last deploy.
+#
+# Repository secrets:
+#   CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID  required to deploy
+#   SLACK_WEBHOOK_URL                            optional, for the notification
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "apps/**"
+      - "packages/**"
+      - "bun.lock"
+      - "mise.toml"
+      - ".github/workflows/deploy.yml"
+  # Lets a human re-run a deploy of main by hand.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  # Read past Deploy runs to find what was deployed last time.
+  actions: read
+
+# Never run two deploys at once, and never cancel one halfway through a
+# migration: later merges wait for their turn.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    # workflow_dispatch can be started from any branch; only main is deployed.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CF_SEND_TELEMETRY: "false"
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      NX_DAEMON: "false"
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - name: Check credentials
+        id: credentials
+        working-directory: .
+        run: |
+          if [ -n "${CLOUDFLARE_API_TOKEN}" ] && [ -n "${CLOUDFLARE_ACCOUNT_ID}" ]; then
+            echo "ready=true" >> "${GITHUB_OUTPUT}"
+          else
+            echo "::warning::Skipping the deploy: CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID are not set."
+          fi
+
+      - uses: actions/checkout@v7
+        if: steps.credentials.outputs.ready == 'true'
+        with:
+          # History is needed to list what changed since the last deploy.
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Collect release notes
+        id: notes
+        # Release notes are metadata and must not block delivery.
+        continue-on-error: true
+        if: steps.credentials.outputs.ready == 'true'
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMMIT: ${{ github.sha }}
+          REPO_URL: ${{ github.server_url }}/${{ github.repository }}
+        run: |
+          set -euo pipefail
+          # The last commit that a successful Deploy run shipped. Docs-only
+          # merges do not deploy, so they show up in the next deploy's list.
+          previous=""
+          # A re-run of this commit lists nothing new if the Worker already
+          # went out. A re-run reuses the workflow run ID, so the runs list
+          # does not reliably expose its previous attempts: check their
+          # deploy steps.
+          for ((attempt = GITHUB_RUN_ATTEMPT - 1; attempt >= 1; attempt--)); do
+            deployed="$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/attempts/${attempt}/jobs" \
+              --jq 'any(.jobs[].steps[]?; .name == "Deploy the Worker" and .conclusion == "success")' || true)"
+            if [ "${deployed}" = "true" ]; then
+              previous="${COMMIT}"
+              break
+            fi
+          done
+          if [ -z "${previous}" ]; then
+            # Also counts another successful run of this same commit (a
+            # deploy started by hand). Only the notes do this: the docs job
+            # must keep comparing with an earlier commit.
+            previous="$(./scripts/last-deployed-commit.sh "${COMMIT}" --include-same-commit)"
+          fi
+          if [ -n "${previous}" ]; then
+            range="${previous}..${COMMIT}"
+          else
+            # No earlier deploy to compare with: list only this commit.
+            range="${COMMIT}^!"
+          fi
+          # One line per merged pull request (squash merge: the commit subject is
+          # the pull request title). Escape Slack's control characters, then turn
+          # "(#123)" into a link to the pull request.
+          notes="$(git log --first-parent --format='%s' "${range}" \
+            | sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g' \
+            | sed -E "s|\(#([0-9]+)\)\$|(<${REPO_URL}/pull/\\1\|#\\1>)|" \
+            | sed 's/^/• /')"
+          count="$(printf '%s\n' "${notes}" | grep -c . || true)"
+          if [ "${count}" -eq 0 ]; then
+            notes="No new changes since the last deploy (re-run)."
+          elif [ "${count}" -gt 20 ]; then
+            notes="$(printf '%s\n' "${notes}" | sed -n '1,20p')"$'\n'"…and $((count - 20)) more"
+          fi
+          {
+            echo "text<<EOF_NOTES"
+            printf '%s\n' "${notes}"
+            echo "EOF_NOTES"
+          } >> "${GITHUB_OUTPUT}"
+
+      - uses: jdx/mise-action@v5
+        if: steps.credentials.outputs.ready == 'true'
+        with:
+          # The cf CLI needs Node.js (ADR 0039).
+          install_args: bun node
+
+      - name: Install dependencies
+        if: steps.credentials.outputs.ready == 'true'
+        run: bun install --frozen-lockfile
+
+      - name: Typecheck and test
+        id: check
+        if: steps.credentials.outputs.ready == 'true'
+        working-directory: .
+        # main can differ from what the pull request was tested against, so
+        # check it again before touching production. The developer docs are
+        # left out: a broken link there must not stop the app deploy (ADR 0048).
+        run: bun nx run-many -t typecheck test --exclude=@kfc/dev-docs
+
+      - name: Apply migrations to the production database
+        id: migrate
+        if: steps.credentials.outputs.ready == 'true'
+        run: |
+          set -euo pipefail
+          # Migrations go first, so that the new code never runs against an
+          # old schema. They must stay compatible with the code that is
+          # already deployed (add, do not rename or drop, in the same change).
+          id="$(bun run --silent cf d1 list --name c0mpiled-kfc | jq -r '[.[] | select(.name == "c0mpiled-kfc") | .uuid][0] // empty')"
+          if [ -z "${id}" ]; then
+            echo "The production database c0mpiled-kfc was not found." >&2
+            exit 1
+          fi
+          # stdout is a JSON list of the migrations it applied ([] if none).
+          bun run --silent cf d1 migrations apply "${id}" --dir ../../packages/db/migrations \
+            | tee "${RUNNER_TEMP}/migrations.json"
+
+      - name: Notify Slack of the migrations
+        # Notification failures cannot prevent a successful migration from being followed by deployment.
+        continue-on-error: true
+        # Only when something happened: migrations were applied, or applying
+        # them failed. Runs before the Worker deploy, so the channel hears
+        # about the schema change as soon as it lands.
+        if: always() && steps.migrate.outcome != 'skipped' && steps.credentials.outputs.ready == 'true'
+        working-directory: .
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          OUTCOME: ${{ steps.migrate.outcome }}
+          COMMIT: ${{ github.sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          if [ -z "${SLACK_WEBHOOK_URL}" ]; then
+            echo "::notice::Skipping the Slack notification: SLACK_WEBHOOK_URL is not set."
+            exit 0
+          fi
+          applied="$(jq -r '.[]? | "• \(.name)"' "${RUNNER_TEMP}/migrations.json" 2>/dev/null || true)"
+          if [ "${OUTCOME}" = "success" ]; then
+            if [ -z "${applied}" ]; then
+              echo "No new migrations; nothing to report."
+              exit 0
+            fi
+            headline=":card_file_box: Production migrations applied (the Worker deploy comes next)"
+          else
+            headline=":x: Production migrations failed. The Worker was not deployed"
+            applied="${applied:-(see the run log for which migration failed)}"
+          fi
+          jq -n \
+            --arg headline "${headline}" \
+            --arg applied "${applied}" \
+            --arg short "${COMMIT:0:7}" \
+            --arg run_url "${RUN_URL}" \
+            '{text: "\($headline)\n\($applied)\n\nCommit \($short) / <\($run_url)|View the run>"}' \
+            > "${RUNNER_TEMP}/slack-migrations.json"
+          curl --fail --silent --show-error --retry 2 \
+            -H "Content-Type: application/json" \
+            --data @"${RUNNER_TEMP}/slack-migrations.json" \
+            "${SLACK_WEBHOOK_URL}"
+
+      - name: Deploy the Worker
+        id: deploy
+        if: steps.credentials.outputs.ready == 'true'
+        env:
+          COMMIT: ${{ github.sha }}
+        run: bun run --silent cf deploy --tag "${COMMIT}" --message "Deploy ${COMMIT} from GitHub Actions"
+
+      - name: Notify Slack
+        # Deployment success must not depend on Slack availability.
+        continue-on-error: true
+        # Report failures too, but stay quiet when the deploy was skipped.
+        if: always() && steps.credentials.outputs.ready == 'true'
+        working-directory: .
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          JOB_STATUS: ${{ job.status }}
+          CHECK: ${{ steps.check.outcome }}
+          MIGRATE: ${{ steps.migrate.outcome }}
+          DEPLOY: ${{ steps.deploy.outcome }}
+          COMMIT: ${{ github.sha }}
+          RELEASE_NOTES: ${{ steps.notes.outputs.text }}
+          ACTOR: ${{ github.actor }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          COMMIT_URL: ${{ github.server_url }}/${{ github.repository }}/commit/${{ github.sha }}
+        run: |
+          set -euo pipefail
+          if [ -z "${SLACK_WEBHOOK_URL}" ]; then
+            echo "::notice::Skipping the Slack notification: SLACK_WEBHOOK_URL is not set."
+            exit 0
+          fi
+          case "${JOB_STATUS}" in
+            success) headline=":white_check_mark: Production deploy succeeded" ;;
+            cancelled) headline=":warning: Production deploy was cancelled" ;;
+            *) headline=":x: Production deploy failed" ;;
+          esac
+          jq -n \
+            --arg headline "${headline}" \
+            --arg notes "${RELEASE_NOTES:-(release notes unavailable)}" \
+            --arg short "${COMMIT:0:7}" \
+            --arg commit_url "${COMMIT_URL}" \
+            --arg actor "${ACTOR}" \
+            --arg steps "check: ${CHECK} / migrate: ${MIGRATE} / deploy: ${DEPLOY}" \
+            --arg run_url "${RUN_URL}" \
+            '{text: "\($headline)\n\($notes)\n\n<\($commit_url)|\($short)> by \($actor)\n\($steps)\n<\($run_url)|View the run>"}' \
+            > "${RUNNER_TEMP}/slack.json"
+          curl --fail --silent --show-error --retry 2 \
+            -H "Content-Type: application/json" \
+            --data @"${RUNNER_TEMP}/slack.json" \
+            "${SLACK_WEBHOOK_URL}"
+
+  dev-docs:
+    # The developer docs are a separate, assets-only Worker (ADR 0048). They
+    # get their own job and their own Slack message, so that a broken docs
+    # build neither stops the app deploy nor reads as a failed production
+    # deploy.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CF_SEND_TELEMETRY: "false"
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      NX_DAEMON: "false"
+    defaults:
+      run:
+        working-directory: apps/dev-docs
+    steps:
+      - name: Check credentials
+        id: credentials
+        working-directory: .
+        run: |
+          if [ -n "${CLOUDFLARE_API_TOKEN}" ] && [ -n "${CLOUDFLARE_ACCOUNT_ID}" ]; then
+            echo "ready=true" >> "${GITHUB_OUTPUT}"
+          else
+            echo "::warning::Skipping the deploy: CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID are not set."
+          fi
+
+      - uses: actions/checkout@v7
+        if: steps.credentials.outputs.ready == 'true'
+        with:
+          # History is needed to work out what changed since the last deploy.
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: jdx/mise-action@v5
+        if: steps.credentials.outputs.ready == 'true'
+        with:
+          # Blume and the cf CLI need Node.js (ADR 0039).
+          install_args: bun node
+
+      - name: Install dependencies
+        if: steps.credentials.outputs.ready == 'true'
+        run: bun install --frozen-lockfile
+
+      - name: Check whether the developer docs changed
+        id: affected
+        if: steps.credentials.outputs.ready == 'true'
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT_NAME: ${{ github.event_name }}
+          COMMIT: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          # Compare with the last successful Deploy run, not with the previous
+          # push: after a failed docs deploy, the next run tries again.
+          previous=""
+          if [ "${EVENT_NAME}" != "workflow_dispatch" ]; then
+            previous="$(./scripts/last-deployed-commit.sh "${COMMIT}")"
+          fi
+          if [ -z "${previous}" ]; then
+            # Started by hand, or no earlier deploy to compare with.
+            echo "Deploying without asking Nx."
+            echo "deploy=true" >> "${GITHUB_OUTPUT}"
+            exit 0
+          fi
+          # Nx counts the docs as affected when apps/dev-docs, the OpenAPI
+          # spec they render (apps/api), or a workspace-wide input changes.
+          affected="$(bun nx show projects --affected --base="${previous}" --head="${COMMIT}" --json)"
+          echo "Affected between ${previous} and ${COMMIT}: ${affected}"
+          if jq -e 'index("@kfc/dev-docs") != null' <<< "${affected}" > /dev/null; then
+            echo "deploy=true" >> "${GITHUB_OUTPUT}"
+          else
+            echo "The developer docs did not change; skipping the deploy."
+          fi
+
+      - name: Build the developer docs
+        id: build
+        if: steps.affected.outputs.deploy == 'true'
+        run: bun run build
+
+      - name: Deploy the developer docs
+        id: deploy
+        if: steps.affected.outputs.deploy == 'true'
+        env:
+          COMMIT: ${{ github.sha }}
+        run: bun run --silent cf deploy ./dist --tag "${COMMIT}" --message "Deploy ${COMMIT} from GitHub Actions"
+
+      - name: Notify Slack
+        # A failed notification must not mark the run as failed: the next run
+        # would then treat this deploy as if it had not happened.
+        continue-on-error: true
+        # Report failures too (also a failure to work out what changed), but
+        # stay quiet when there was nothing to deploy.
+        if: always() && steps.credentials.outputs.ready == 'true' && (steps.affected.outputs.deploy == 'true' || job.status != 'success')
+        working-directory: .
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          JOB_STATUS: ${{ job.status }}
+          BUILD: ${{ steps.build.outcome }}
+          DEPLOY: ${{ steps.deploy.outcome }}
+          COMMIT: ${{ github.sha }}
+          ACTOR: ${{ github.actor }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          COMMIT_URL: ${{ github.server_url }}/${{ github.repository }}/commit/${{ github.sha }}
+        run: |
+          set -euo pipefail
+          if [ -z "${SLACK_WEBHOOK_URL}" ]; then
+            echo "::notice::Skipping the Slack notification: SLACK_WEBHOOK_URL is not set."
+            exit 0
+          fi
+          case "${JOB_STATUS}" in
+            success) headline=":books: Developer docs deploy succeeded" ;;
+            cancelled) headline=":warning: Developer docs deploy was cancelled" ;;
+            *) headline=":x: Developer docs deploy failed (the app deploy is reported separately)" ;;
+          esac
+          jq -n \
+            --arg headline "${headline}" \
+            --arg short "${COMMIT:0:7}" \
+            --arg commit_url "${COMMIT_URL}" \
+            --arg actor "${ACTOR}" \
+            --arg steps "build: ${BUILD} / deploy: ${DEPLOY}" \
+            --arg run_url "${RUN_URL}" \
+            '{text: "\($headline)\n<\($commit_url)|\($short)> by \($actor)\n\($steps)\n<\($run_url)|View the run>"}' \
+            > "${RUNNER_TEMP}/slack-dev-docs.json"
+          curl --fail --silent --show-error --retry 2 \
+            -H "Content-Type: application/json" \
+            --data @"${RUNNER_TEMP}/slack-dev-docs.json" \
+            "${SLACK_WEBHOOK_URL}"
