@@ -11,7 +11,7 @@ afterEach(cleanup);
 
 const open = async () => {
   renderApp("/org-ontology");
-  await screen.findByRole("heading", { name: "Org ontology" });
+  await screen.findByRole("heading", { name: "Org Ontology" });
   const sidebar = screen.getByRole("complementary");
   const diagram = screen.getByRole("group", { name: "オブジェクトとつながりの図" });
   return { sidebar, diagram };
@@ -24,7 +24,7 @@ describe("org ontology screen", () => {
   test("opens from the sidebar and draws every object and relation", async () => {
     const { sidebar, diagram } = await open();
     const nav = screen.getByRole("navigation", { name: "メイン" });
-    expect(within(nav).getByRole("link", { name: "Org ontology" }).getAttribute("href")).toBe(
+    expect(within(nav).getByRole("link", { name: "Org Ontology" }).getAttribute("href")).toBe(
       "/org-ontology",
     );
     expect(within(sidebar).getByText("21 / 21")).toBeDefined();

@@ -11,7 +11,7 @@ test.beforeEach(async ({ page }) => {
   await page.goto("/signals");
   await page
     .getByRole("navigation", { name: "メイン" })
-    .getByRole("link", { name: "Org ontology" })
+    .getByRole("link", { name: "Org Ontology" })
     .click();
   await expect(page).toHaveURL(/\/org-ontology$/);
 });
