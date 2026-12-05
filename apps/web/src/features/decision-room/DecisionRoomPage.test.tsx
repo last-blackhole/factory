@@ -62,7 +62,7 @@ const chooseAndFill = async () => {
   fireEvent.click(await screen.findByRole("radio", { name: /A 案 Aを採用する/ }));
   fillCommon();
   type("合意した日程", "2026-12-19");
-  type("成果を判定する日", "2027-01-16");
+  type("成果を判定する日", "28");
 };
 
 // Opens the menu beside the copy button and picks one of its apps.
@@ -225,6 +225,16 @@ describe("decision room", () => {
     expect(posts[0]).toMatchObject({ choice: "trial", candidateId: "room-a" });
   });
 
+  test("the agreed date starts at today", async () => {
+    renderApp("/decision-room/room");
+    const input = (await screen.findByLabelText("合意した日程")) as HTMLInputElement;
+    const now = new Date();
+    const pad = (n: number) => String(n).padStart(2, "0");
+    expect(input.value).toBe(
+      `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`,
+    );
+  });
+
   test("decides not to build: no dates, no prompt, no copy", async () => {
     renderApp("/decision-room/room");
     fireEvent.click(await screen.findByRole("radio", { name: "作らない" }));
@@ -308,11 +318,11 @@ describe("decision room", () => {
     type("Reason", "Fewer steps");
     type("Decided by", "taiki");
     type("Agreed date", "2026-12-19");
-    type("Date to judge the result", "2027-01-16");
+    type("Date to judge the result", "14");
     fireEvent.click(screen.getByRole("button", { name: "Agree" }));
 
     await screen.findByTestId("prompt");
-    expect(posts[0]).toMatchObject({ locale: "en" });
+    expect(posts[0]).toMatchObject({ locale: "en", judgedOn: "2027-01-02" });
     expect(screen.getByText("Decision LB-1")).toBeDefined();
   });
 
