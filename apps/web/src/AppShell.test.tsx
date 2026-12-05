@@ -44,6 +44,6 @@ describe("the frame around the screens", () => {
     fireEvent.click(screen.getByRole("button", { name: "Toggle Sidebar" }));
 
     const nav = await screen.findByRole("navigation", { name: "メイン" });
-    await waitFor(() => expect(within(nav).getAllByRole("link")).toHaveLength(4));
+    await waitFor(() => expect(within(nav).getAllByRole("link")).toHaveLength(5));
   });
 });

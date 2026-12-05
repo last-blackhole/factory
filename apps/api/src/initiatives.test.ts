@@ -528,11 +528,11 @@ describe("the demo seed through the API", () => {
     const { initiatives } = (await get<{ initiatives: InitiativeSummary[] }>("/api/initiatives"))
       .body;
     expect(initiatives.map((i) => [i.id, i.status, i.decisionId])).toEqual([
-      ["invoice-approval", "in_review", null],
-      ["csv-encoding", "proposed", null],
-      ["bulk-approval", "proposed", null],
+      ["instant-ai-answer", "in_review", null],
+      ["transfer-handoff-memo", "proposed", null],
+      ["call-notes-automation", "proposed", null],
     ]);
-    expect(initiatives.map((i) => i.score)).toEqual([96, 24, null]);
+    expect(initiatives.map((i) => i.score)).toEqual([480, 300, null]);
     expect(initiatives.map((i) => i.gate)).toEqual([
       { userStory: true, alignment: true, reuse: true, evidence: true },
       { userStory: true, alignment: false, reuse: true, evidence: true },
@@ -547,26 +547,28 @@ describe("the demo seed through the API", () => {
     const ja = (await get<{ initiatives: InitiativeSummary[] }>("/api/initiatives")).body
       .initiatives;
     expect(en.map((i) => i.title)).toEqual([
-      "Invoice approval",
-      "Garbled characters in CSV export",
-      "Bulk approval",
+      "Instant AI answers",
+      "Transfer handoff memo",
+      "Automated after-call notes",
     ]);
-    expect(ja.map((i) => i.title)).toEqual(["請求の承認", "CSV 出力の文字化け", "一括承認"]);
+    expect(ja.map((i) => i.title)).toEqual([
+      "その場で AI の答え",
+      "転送の引き継ぎメモ",
+      "通話後の記録の自動化",
+    ]);
     expect(en.map((i) => [i.id, i.score, i.gate])).toEqual(ja.map((i) => [i.id, i.score, i.gate]));
     const signals = (await get<{ signals: Signal[] }>("/api/signals?locale=en")).body.signals;
     expect(signals).toHaveLength(6);
     expect(signals.every((s) => !/[ぁ-んァ-ヶ一-龠]/.test(s.quote))).toBe(true);
     const detail = (
-      await get<{ initiative: InitiativeDetail }>("/api/initiatives/invoice-approval?locale=en")
+      await get<{ initiative: InitiativeDetail }>("/api/initiatives/instant-ai-answer?locale=en")
     ).body.initiative;
-    expect(detail.candidates[0]?.title).toBe(
-      "Let people finish the approval from the invoice detail",
-    );
+    expect(detail.candidates[0]?.title).toBe("Show the answer in the call screen we already have");
   });
 
-  test("invoice-approval has the three candidates of the pitch, 96, 32 and 20", async () => {
-    const initiative = await detail("invoice-approval");
-    expect(initiative.candidates.map((c) => c.score)).toEqual([96, 32, 20]);
+  test("instant-ai-answer has the three candidates of the pitch, 480, 144 and 120", async () => {
+    const initiative = await detail("instant-ai-answer");
+    expect(initiative.candidates.map((c) => c.score)).toEqual([480, 144, 120]);
     expect(initiative.evidenceCount).toBe(3);
     expect(initiative.baseline).toEqual({
       navEntries: 5,
@@ -576,14 +578,14 @@ describe("the demo seed through the API", () => {
     });
   });
 
-  test("agreeing on invoice-approval puts three quotes and [LB-1] in the prompt", async () => {
-    const candidateId = (await detail("invoice-approval")).candidates[0]?.id;
-    const res = await decideOn("invoice-approval", { ...adopt, candidateId });
+  test("agreeing on instant-ai-answer puts three quotes and [LB-1] in the prompt", async () => {
+    const candidateId = (await detail("instant-ai-answer")).candidates[0]?.id;
+    const res = await decideOn("instant-ai-answer", { ...adopt, candidateId });
     const prompt = (res.body["decision"] as InitiativeDecision).prompt ?? "";
     expect(res.status).toBe(201);
     expect(prompt.match(/^- 「/gm)).toHaveLength(3);
     expect(prompt).toContain("[LB-1]");
-    expect((await decideOn("csv-encoding", { ...dontBuild })).status).toBe(409);
+    expect((await decideOn("transfer-handoff-memo", { ...dontBuild })).status).toBe(409);
   });
 });
 
