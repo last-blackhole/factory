@@ -1,5 +1,6 @@
 import { type Conclusion, concludeDecision, gatePassed } from "@kfc/shared";
 import { useQueryClient } from "@tanstack/react-query";
+import { cn } from "cn";
 import { type FormEvent, useState } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert.tsx";
 import { Button } from "@/components/ui/button.tsx";
@@ -21,6 +22,9 @@ import { missingGateNames, useGateLabels } from "./GateChecklist.tsx";
 import { decisionRoomMessages } from "./messages.ts";
 
 const dontBuild = "dont_build";
+// The options are Beautiful UI's approval-card rows; the chosen one is ringed in the brand.
+const optionRow =
+  "rounded-xl bg-card px-3 py-2.5 font-normal shadow-float-sm ring-1 ring-foreground/[0.07] transition-shadow has-data-checked:ring-2 has-data-checked:ring-brand";
 const decidedByKey = "decidedBy";
 
 type Props = {
@@ -121,7 +125,7 @@ export function DecideForm({ initiative, choice, onChoice }: Props) {
         <legend className="mb-3 text-sm font-medium">{t.chooseLabel}</legend>
         <RadioGroup value={choice ?? ""} onValueChange={onChoose} className="gap-3">
           {initiative.candidates.map((candidate, index) => (
-            <Label key={candidate.id} className="flex-wrap leading-normal font-normal">
+            <Label key={candidate.id} className={cn(optionRow, "flex-wrap leading-normal")}>
               <RadioGroupItem
                 value={candidate.id}
                 aria-label={t.optionLabel(candidateLetter(index), candidate.title)}
@@ -140,7 +144,7 @@ export function DecideForm({ initiative, choice, onChoice }: Props) {
               </span>
             </Label>
           ))}
-          <Label className="font-normal">
+          <Label className={optionRow}>
             <RadioGroupItem value={dontBuild} aria-label={t.dontBuild} />
             <span>{t.dontBuild}</span>
           </Label>

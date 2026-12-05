@@ -1,5 +1,5 @@
 import type { Gate } from "@kfc/shared";
-import { Check, X } from "lucide-react";
+import { CircleCheck, CircleX } from "lucide-react";
 import { Badge } from "@/components/ui/badge.tsx";
 import { useMessages } from "@/i18n/messages.ts";
 import { decisionRoomMessages } from "./messages.ts";
@@ -30,21 +30,21 @@ export function GateChecklist({ gate }: { gate: Gate }) {
   const t = useMessages(decisionRoomMessages);
   const labels = useGateLabels();
   return (
-    <ul className="divide-y">
+    <ul className="flex flex-col gap-2">
       {gateKeys.map((key) => (
         <li
           key={key}
           data-gate={key}
           data-passed={gate[key]}
-          className="flex flex-wrap items-center gap-3 py-3 first:pt-0 last:pb-0"
+          className="flex flex-wrap items-center gap-3 rounded-full bg-card py-2 pr-2.5 pl-3 shadow-float-sm ring-1 ring-foreground/[0.07]"
         >
           {gate[key] ? (
-            <Check aria-hidden className="size-4 text-brand" />
+            <CircleCheck aria-hidden className="size-5 fill-success text-card" />
           ) : (
-            <X aria-hidden className="size-4 text-destructive" />
+            <CircleX aria-hidden className="size-5 fill-destructive text-card" />
           )}
           <span className="font-medium">{labels[key]}</span>
-          <Badge variant={gate[key] ? "secondary" : "destructive"}>
+          <Badge className="ml-auto" variant={gate[key] ? "success" : "destructive"}>
             {gate[key] ? t.gateOk : t.gateMissing}
           </Badge>
         </li>

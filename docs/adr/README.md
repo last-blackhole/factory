@@ -46,6 +46,7 @@
 | [0037](0037-model-atlas.md) | Model atlas は、公式資料の出典つきの参照データとして持つ | |
 | [0038](0038-bring-your-own-factory.md) | factory は持ち込みにし、受け渡しを MCP の契約にする | 一部(0054) |
 | [0054](0054-launch-factory-session-from-decision.md) | 決定の画面から Claude Code の routine を起動し、PR の URL を report_result で受け取る | |
+| [0056](0056-agent-telemetry-grafana-cloud.md) | factory の実行(Claude Code の routine)のテレメトリーを、OTel で Grafana Cloud に送る | |
 
 ### アプリの構成
 
@@ -72,7 +73,8 @@ Web、API、Developer Docs の技術構成。
 | [0051](0051-developer-docs-in-japanese-and-english.md) | Developer Docs を日本語と英語で出す | |
 | [0052](0052-report-result-storage.md) | `report_result` の結果は、決定に付けて、足すだけで保存する | |
 | [0053](0053-sentry-setup.md) | Sentry は Web と Worker の両方に入れ、DSN はビルドのときに渡す | |
-| [0055](0055-mcp-tools-for-agent-operability.md) | MCP に、agent が迷わず進めるための読み取りを足す | |
+| [0055](0055-workers-opentelemetry.md) | Worker のトレースは、Workers に組み込みの OpenTelemetry で取り、Cloudflare の画面で見る | |
+| [0057](0057-mcp-tools-for-agent-operability.md) | MCP に、agent が迷わず進めるための読み取りを足す | |
 
 ### 開発の道具とリポジトリ運用
 

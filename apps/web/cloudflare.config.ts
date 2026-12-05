@@ -67,6 +67,14 @@ export default defineConfig(({ mode, isPreview }) => ({
       // for OAuth metadata would fail to parse it as JSON.
       runWorkerFirst: ["/api/*", "/.well-known/*"],
     },
+    // Workers' built-in OpenTelemetry (ADR 0055): every request gets a trace,
+    // with spans for fetch and D1, viewed in the Cloudflare dashboard. Sentry
+    // keeps errors only (ADR 0053).
+    observability: {
+      enabled: true,
+      logs: { enabled: true, invocationLogs: true },
+      traces: { enabled: true, headSamplingRate: 1 },
+    },
     env: {
       DB: bindings.d1(database(mode, isPreview)),
       // POST /api/demo/reset deletes every decision and has no auth, so it is on only for local
