@@ -1,0 +1,82 @@
+name: Terraform
+
+# Plans infra/cloudflare on pull requests and applies it when the change is
+# merged into main (ADR 0045). Merging the pull request is the human approval
+# of the plan it shows.
+#
+# Repository secrets:   CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID
+# Repository variable:  R2_PARENT_ACCESS_KEY_ID (not a secret, see infra/README.md)
+#
+# infra/github is not run here: it needs an admin token for the repository.
+
+on:
+  pull_request:
+    paths:
+      - "infra/cloudflare/**"
+      - "scripts/terraform.sh"
+      - ".github/workflows/terraform.yml"
+  push:
+    branches: [main]
+    paths:
+      - "infra/cloudflare/**"
+      - "scripts/terraform.sh"
+      - ".github/workflows/terraform.yml"
+  # Lets a human re-run the apply of main by hand.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One run at a time against the shared state, and never cancel an apply.
+concurrency:
+  group: terraform-cloudflare
+  cancel-in-progress: false
+
+jobs:
+  terraform:
+    # Pull requests from forks do not receive secrets.
+    if: >-
+      github.event_name != 'pull_request' ||
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CF_SEND_TELEMETRY: "false"
+      # scripts/terraform.sh uses this token for the provider and, through the
+      # cf CLI, to mint the short-lived R2 credentials for the state.
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      R2_PARENT_ACCESS_KEY_ID: ${{ vars.R2_PARENT_ACCESS_KEY_ID }}
+      TF_IN_AUTOMATION: "true"
+      TF_INPUT: "false"
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: jdx/mise-action@v5
+        with:
+          # The cf CLI needs Node.js (ADR 0039).
+          install_args: bun node terraform
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Init
+        run: ./scripts/terraform.sh cloudflare init -lockfile=readonly
+
+      - name: Plan
+        run: |
+          set -euo pipefail
+          ./scripts/terraform.sh cloudflare plan -lock-timeout=5m -out=tfplan -no-color | tee "${RUNNER_TEMP}/plan.txt"
+          {
+            echo '## terraform plan (infra/cloudflare)'
+            echo '```'
+            cat "${RUNNER_TEMP}/plan.txt"
+            echo '```'
+          } >> "${GITHUB_STEP_SUMMARY}"
+
+      - name: Apply
+        # Only main is applied, including a by-hand run from another branch.
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: ./scripts/terraform.sh cloudflare apply -lock-timeout=5m -no-color tfplan
