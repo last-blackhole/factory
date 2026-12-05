@@ -39,10 +39,10 @@ Merging a PR into `main` deploys these (ADR 0041, 0048).
 
 ## Product introduction
 
-**[Last Blackhole](https://c0mpiled-kfc.taikid16.workers.dev/last-blackhole/)** (日本語 / English)
+**[Last Blackhole](https://c0mpiled-kfc.taikid16.workers.dev/landing/)** (日本語 / English)
 
 The product introduction and interactive demos, imported from the [Claude artifact](https://claude.ai/artifact/M4x8oDYRYgSbD8mzFP28fU).
-The static pages live in `apps/web/public/last-blackhole/` and are served by the app’s Worker. The demos use fictional data; contact forms do not send or store submissions.
+The static pages live in `apps/web/public/landing/` and are served by the app’s Worker. The demos use fictional data; contact forms do not send or store submissions.
 
 ## Factory overview
 
