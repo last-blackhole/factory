@@ -524,23 +524,29 @@ describe("the demo seed through the API", () => {
     env = { DB: createTestDatabase({ seed: true }), DEMO_RESET_ENABLED: "true" };
   });
 
-  test("shows the Gate states of the demo, and one initiative agreed as LB-1", async () => {
+  test("shows the Gate states of the demo, then the agreed initiatives, newest first", async () => {
     const { initiatives } = (await get<{ initiatives: InitiativeSummary[] }>("/api/initiatives"))
       .body;
     expect(initiatives.map((i) => [i.id, i.status, i.decisionId])).toEqual([
       ["instant-ai-answer", "in_review", null],
       ["transfer-handoff-memo", "proposed", null],
       ["call-notes-automation", "proposed", null],
+      ["callback-scheduling", "agreed", "LB-4"],
+      ["call-recap", "agreed", "LB-3"],
+      ["notes-page", "agreed", "LB-2"],
       ["claim-status-lookup", "agreed", "LB-1"],
     ]);
-    expect(initiatives.map((i) => i.score)).toEqual([480, 300, null, 320]);
+    expect(initiatives.map((i) => i.score)).toEqual([480, 300, null, 80, 540, 20, 320]);
     expect(initiatives.map((i) => i.gate)).toEqual([
       { userStory: true, alignment: true, reuse: true, evidence: true },
       { userStory: true, alignment: false, reuse: true, evidence: true },
       { userStory: true, alignment: true, reuse: false, evidence: false },
       { userStory: true, alignment: true, reuse: true, evidence: true },
+      { userStory: true, alignment: true, reuse: true, evidence: true },
+      { userStory: true, alignment: true, reuse: true, evidence: true },
+      { userStory: true, alignment: true, reuse: true, evidence: true },
     ]);
-    expect((await get<{ signals: Signal[] }>("/api/signals")).body.signals).toHaveLength(9);
+    expect((await get<{ signals: Signal[] }>("/api/signals")).body.signals).toHaveLength(16);
   });
 
   test("the seed has natural text in both languages, with the same scores and order", async () => {
@@ -552,17 +558,23 @@ describe("the demo seed through the API", () => {
       "Instant AI answers",
       "Transfer handoff memo",
       "Automated after-call notes",
+      "Callback scheduling",
+      "Call recap",
+      "Notes page",
       "Claim status on the spot",
     ]);
     expect(ja.map((i) => i.title)).toEqual([
       "AI がその場で回答",
       "転送の引き継ぎメモ",
       "通話後の記録の自動化",
+      "通話の予約",
+      "コールリキャップ",
+      "メモのページ",
       "請求状況をその場で確認",
     ]);
     expect(en.map((i) => [i.id, i.score, i.gate])).toEqual(ja.map((i) => [i.id, i.score, i.gate]));
     const signals = (await get<{ signals: Signal[] }>("/api/signals?locale=en")).body.signals;
-    expect(signals).toHaveLength(9);
+    expect(signals).toHaveLength(16);
     expect(signals.every((s) => !/[ぁ-んァ-ヶ一-龠]/.test(s.quote))).toBe(true);
     const detail = (
       await get<{ initiative: InitiativeDetail }>("/api/initiatives/instant-ai-answer?locale=en")
@@ -596,17 +608,47 @@ describe("the demo seed through the API", () => {
     expect(prompt.match(/^- 「/gm)).toHaveLength(2);
   });
 
-  test("agreeing on instant-ai-answer puts three quotes and [LB-2] in the prompt", async () => {
+  // The pitch: the notes page the operators asked for is not built; Call recap is, on the call
+  // screen; callback scheduling is tried small.
+  test("the notes page is not built, Call recap reuses the call screen, scheduling is a trial", async () => {
+    const decisionOf = async (id: string) => (await detail(id)).decision;
+    expect(await decisionOf("notes-page")).toMatchObject({
+      id: "LB-2",
+      conclusion: "dont_build",
+      candidateId: null,
+      prompt: null,
+    });
+    const recap = await decisionOf("call-recap");
+    expect(recap).toMatchObject({
+      id: "LB-3",
+      conclusion: "reuse",
+      candidateId: "call-recap-extend",
+    });
+    expect(recap?.prompt).toStartWith("# [LB-3] 前回の通話のまとめを、いまの通話画面に出す\n");
+    expect(recap?.prompt).toContain("[LB-3] を付ける");
+    expect(recap?.prompt).not.toContain("{{id}}");
+    expect(recap?.prompt?.match(/^- 「/gm)).toHaveLength(4);
+    const scheduling = await decisionOf("callback-scheduling");
+    expect(scheduling).toMatchObject({
+      id: "LB-4",
+      conclusion: "trial",
+      scheduledOn: "2026-12-07",
+      judgedOn: "2026-12-21",
+    });
+    expect(scheduling?.prompt).toStartWith("# [LB-4] ");
+  });
+
+  test("agreeing on instant-ai-answer puts three quotes and [LB-5] in the prompt", async () => {
     const candidateId = (await detail("instant-ai-answer")).candidates[0]?.id;
     const res = await decideOn("instant-ai-answer", { ...adopt, candidateId });
     const prompt = (res.body["decision"] as InitiativeDecision).prompt ?? "";
     expect(res.status).toBe(201);
     expect(prompt.match(/^- 「/gm)).toHaveLength(3);
-    expect(prompt).toContain("[LB-2]");
+    expect(prompt).toContain("[LB-5]");
     expect((await decideOn("transfer-handoff-memo", { ...dontBuild })).status).toBe(409);
   });
 
-  test("a reset keeps the seeded decision and deletes the ones made in the demo", async () => {
+  test("a reset keeps the seeded decisions and deletes the ones made in the demo", async () => {
     const extend = { ...adopt, candidateId: "claim-status-lookup-extend" };
     expect((await decideOn("claim-status-lookup", { ...dontBuild })).status).toBe(201);
     const candidateId = (await detail("instant-ai-answer")).candidates[0]?.id;
@@ -616,9 +658,11 @@ describe("the demo seed through the API", () => {
     expect([res.status, res.body]).toEqual([200, { deletedDecisions: 2 }]);
     const seeded = await detail("claim-status-lookup");
     expect([seeded.status, seeded.decisionId]).toEqual(["agreed", "LB-1"]);
+    const recap = await detail("call-recap");
+    expect([recap.status, recap.decisionId]).toEqual(["agreed", "LB-3"]);
     expect((await detail("instant-ai-answer")).status).toBe("in_review");
     const next = await decideOn("claim-status-lookup", extend);
-    expect((next.body["decision"] as InitiativeDecision).id).toBe("LB-4");
+    expect((next.body["decision"] as InitiativeDecision).id).toBe("LB-7");
   });
 });
 

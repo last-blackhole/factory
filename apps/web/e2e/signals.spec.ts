@@ -20,7 +20,7 @@ test("/signals shows the voices and the initiatives in the API's order", async (
 }) => {
   await page.goto("/");
   await expect(page).toHaveURL(/\/signals$/);
-  await expect(page.locator("[data-signal-id]")).toHaveCount(8);
+  await expect(page.locator("[data-signal-id]")).toHaveCount(16);
 
   // The screen shows the order the API returns, not one of its own.
   const api = await request.get("/api/initiatives?locale=ja");

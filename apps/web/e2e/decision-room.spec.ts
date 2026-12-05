@@ -70,14 +70,15 @@ test("the demo path: open an initiative, compare, agree, copy the prompt, see it
   await page.getByRole("button", { name: "合意する" }).click();
 
   // The prompt has the decision's number; copying puts exactly that text on the clipboard.
+  // The seed holds LB-1 to LB-4, so this one is LB-5.
   const prompt = page.getByTestId("prompt");
-  await expect(prompt).toContainText("[LB-2]");
-  await expect(page.getByText("決定 LB-2")).toBeVisible();
+  await expect(prompt).toContainText("[LB-5]");
+  await expect(page.getByText("決定 LB-5")).toBeVisible();
   await page.getByRole("button", { name: "コピー" }).click();
   await expect(page.getByText("コピーしました")).toBeVisible();
   const copied = await page.evaluate(() => navigator.clipboard.readText());
   expect(copied).toBe(await prompt.innerText());
-  expect(copied).toContain("[LB-2]");
+  expect(copied).toContain("[LB-5]");
 
   // The arrow beside it lists the desktop apps the prompt can be opened in.
   await page.getByRole("button", { name: "アプリで開く" }).click();
@@ -92,7 +93,7 @@ test("the demo path: open an initiative, compare, agree, copy the prompt, see it
   // The ledger lists the decision.
   await page.getByRole("link", { name: "記録" }).click();
   await expect(page).toHaveURL(/\/ledger$/);
-  const row = page.locator('li[data-decision-id="LB-2"]');
+  const row = page.locator('li[data-decision-id="LB-5"]');
   await expect(row).toContainText("AI がその場で回答");
   await expect(row).toContainText("既存を活かす");
   await expect(row).toContainText("taiki");
@@ -118,7 +119,7 @@ test("a small trial can be chosen once an option is, and 'don't build' has no pr
   await page.getByLabel("決めた人").fill("taiki");
   await page.getByRole("button", { name: "作らないと決める" }).click();
 
-  await expect(page.getByText("決定 LB-3")).toBeVisible();
+  await expect(page.getByText("決定 LB-6")).toBeVisible();
   await expect(page.getByText("「作らない」の決定には、プロンプトはありません。")).toBeVisible();
   await expect(page.getByRole("button", { name: "コピー" })).toHaveCount(0);
 });
