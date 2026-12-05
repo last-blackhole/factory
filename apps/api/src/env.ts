@@ -10,6 +10,11 @@ export type Bindings = {
   // answers 503.
   FACTORY_ROUTINE_URL?: string;
   FACTORY_ROUTINE_TOKEN?: string;
+  // Slack notifications from GitHub Actions (ADR 0058): the bearer token Actions sends, and the
+  // Incoming Webhook the Worker forwards to. Worker secrets, registered by a person. Unset: the
+  // route answers 503, and Actions posts to Slack directly.
+  NOTIFICATIONS_TOKEN?: string;
+  SLACK_WEBHOOK_URL?: string;
   // Sentry (ADR 0053). Set at deploy time from the workflow's environment; unset locally.
   SENTRY_DSN?: string;
   SENTRY_ENVIRONMENT?: string;

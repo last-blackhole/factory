@@ -848,6 +848,20 @@
           "sessionId"
         ],
         "additionalProperties": false
+      },
+      "SlackNotification": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40000
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false
       }
     },
     "parameters": {}
@@ -1372,6 +1386,71 @@
           },
           "400": {
             "description": "invalid_event (the name is not a known event, or a field is missing)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/notifications/slack": {
+      "post": {
+        "operationId": "notifySlack",
+        "tags": [
+          "notifications"
+        ],
+        "summary": "Post a message to the team's Slack channel through the Worker (ADR 0058). Called by GitHub Actions with the NOTIFICATIONS_TOKEN as a bearer token",
+        "requestBody": {
+          "description": "The message, in the shape of a Slack Incoming Webhook payload",
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SlackNotification"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Slack accepted the message"
+          },
+          "400": {
+            "description": "invalid_notification (no text, or text over 40,000 characters)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthorized (no bearer token, or the wrong one)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "slack_failed (Slack did not accept the message)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "notifications_not_configured (the Worker has no NOTIFICATIONS_TOKEN or SLACK_WEBHOOK_URL)",
             "content": {
               "application/json": {
                 "schema": {

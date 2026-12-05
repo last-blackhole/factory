@@ -210,3 +210,31 @@ export const recordBehaviorEventRoute = createRoute({
     ),
   },
 });
+
+export const notifySlackRoute = createRoute({
+  method: "post",
+  path: "/notifications/slack",
+  operationId: "notifySlack",
+  tags: ["notifications"],
+  summary:
+    "Post a message to the team's Slack channel through the Worker (ADR 0058). Called by GitHub Actions with the NOTIFICATIONS_TOKEN as a bearer token",
+  request: {
+    body: {
+      ...json(
+        z.strictObject({ text: z.string().min(1).max(40000) }).meta({ id: "SlackNotification" }),
+        "The message, in the shape of a Slack Incoming Webhook payload",
+      ),
+      required: true,
+    },
+  },
+  responses: {
+    202: { description: "Slack accepted the message" },
+    400: json(ErrorResponse, "invalid_notification (no text, or text over 40,000 characters)"),
+    401: json(ErrorResponse, "unauthorized (no bearer token, or the wrong one)"),
+    502: json(ErrorResponse, "slack_failed (Slack did not accept the message)"),
+    503: json(
+      ErrorResponse,
+      "notifications_not_configured (the Worker has no NOTIFICATIONS_TOKEN or SLACK_WEBHOOK_URL)",
+    ),
+  },
+});

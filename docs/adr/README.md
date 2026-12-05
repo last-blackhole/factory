@@ -75,6 +75,7 @@ Web、API、Developer Docs の技術構成。
 | [0053](0053-sentry-setup.md) | Sentry は Web と Worker の両方に入れ、DSN はビルドのときに渡す | |
 | [0055](0055-workers-opentelemetry.md) | Worker のトレースは、Workers に組み込みの OpenTelemetry で取り、Cloudflare の画面で見る | |
 | [0057](0057-mcp-tools-for-agent-operability.md) | MCP に、agent が迷わず進めるための読み取りを足す | |
+| [0058](0058-slack-notifications-through-worker.md) | Slack への通知を Worker から送り、OpenTelemetry のトレースに残す | |
 
 ### 開発の道具とリポジトリ運用
 

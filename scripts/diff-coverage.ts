@@ -19,6 +19,9 @@ import { parseArgs } from "node:util";
 const SOURCE_ROOTS = ["apps/", "packages/"];
 const SOURCE_FILE = /\.(ts|tsx)$/;
 const EXCLUDED_FILE = /(\.(test|spec)\.tsx?|\.d\.ts|\.config\.ts)$/;
+// Code generated from the OpenAPI document (`bun run generate:api`, ADR 0044). Its source,
+// apps/api/src/routes.ts, is measured instead.
+const GENERATED_DIR = "/src/generated/";
 
 type LineHits = Map<number, number>;
 
@@ -50,7 +53,8 @@ function isMeasured(file: string): boolean {
   return (
     SOURCE_ROOTS.some((dir) => file.startsWith(dir)) &&
     SOURCE_FILE.test(file) &&
-    !EXCLUDED_FILE.test(file)
+    !EXCLUDED_FILE.test(file) &&
+    !file.includes(GENERATED_DIR)
   );
 }
 
