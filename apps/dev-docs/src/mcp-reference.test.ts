@@ -8,6 +8,7 @@ const sampleTool: McpTool = {
   name: "sample_tool",
   description: "サンプルのツール。",
   access: "write",
+  needsApiKey: true,
   available: false,
   input: z.object({
     id: z.string().meta({ description: "ID" }),
@@ -47,6 +48,24 @@ describe("fieldRows", () => {
   });
 });
 
+const nullableSchema = z.object({
+  cost: z.number().nullable().meta({ description: "費用" }),
+  measurement: z
+    .object({ event: z.string().meta({ description: "イベント" }) })
+    .nullable()
+    .meta({ description: "測り方" }),
+});
+
+describe("fieldRows with nullable fields", () => {
+  test("labels a nullable field with null, and lists the fields of a nullable object", () => {
+    expect(fieldRows(nullableSchema)).toEqual([
+      { path: "cost", type: "number | null", required: true, description: "費用" },
+      { path: "measurement", type: "object | null", required: true, description: "測り方" },
+      { path: "measurement.event", type: "string", required: true, description: "イベント" },
+    ]);
+  });
+});
+
 describe("renderMcpReference", () => {
   const page = renderMcpReference([sampleTool], "ja");
 
@@ -56,7 +75,7 @@ describe("renderMcpReference", () => {
 
   test("has a section for the tool, with its direction, input, and output", () => {
     expect(page).toContain("## `sample_tool`");
-    expect(page).toContain("- 向き: 書き込み\n- 状態: 未実装");
+    expect(page).toContain("- 向き: 書き込み\n- API キー: 必要\n- 状態: 未実装");
     expect(page).toContain("| `id` | `string` | 必須 | ID |");
     expect(page).toContain("| `ok` | `true` | 必須 |  |");
   });
@@ -86,14 +105,14 @@ describe("renderMcpReference in English", () => {
 
   test("writes the page's own words in English", () => {
     expect(page.startsWith("---\ntitle: MCP tools\n")).toBe(true);
-    expect(page).toContain("- Access: Write");
+    expect(page).toContain("- Access: Write\n- API key: Required");
     expect(page).toContain("### Input");
     expect(renderMcpReference([noInputTool], "en", sampleEnglish)).toContain("### Input\n\nNone.");
   });
 
   test("replaces each description with its English, escaped", () => {
     expect(page).toContain(
-      "| [`sample_tool`](#sample_tool) | Write | Not built | A sample tool. |",
+      "| [`sample_tool`](#sample_tool) | Write | Required | Not built | A sample tool. |",
     );
     expect(page).toContain("| `id` | `string` | Required | The ID |");
     expect(page).toContain("| `note` | `string` | Optional | A note \\{optional\\} \\<b\\> |");
@@ -126,12 +145,13 @@ describe("referencePath", () => {
 });
 
 describe("mcpTools", () => {
-  test("has the four tools of ADR 0038, each with a unique name", () => {
+  test("has the tools of ADR 0038 and list_results, each with a unique name", () => {
     expect(mcpTools.map((tool) => tool.name)).toEqual([
       "list_decisions",
       "get_decision",
       "search_signals",
       "report_result",
+      "list_results",
     ]);
   });
 
@@ -141,9 +161,10 @@ describe("mcpTools", () => {
       "get_decision",
       "search_signals",
       "report_result",
+      "list_results",
     ]);
     expect(renderMcpReference(mcpTools, "ja")).toContain(
-      "| [`list_decisions`](#list_decisions) | 読み取り | 使える |",
+      "| [`list_decisions`](#list_decisions) | 読み取り | 不要 | 使える |",
     );
   });
 
@@ -151,6 +172,20 @@ describe("mcpTools", () => {
     expect(mcpTools.filter((tool) => tool.access === "write").map((tool) => tool.name)).toEqual([
       "report_result",
     ]);
+  });
+
+  test("only report_result and list_results need an API key", () => {
+    expect(mcpTools.filter((tool) => tool.needsApiKey).map((tool) => tool.name)).toEqual([
+      "report_result",
+      "list_results",
+    ]);
+  });
+
+  test("lets search_signals leave out the query only when a decision is given", () => {
+    const searchSignals = mcpTools[2];
+    expect(searchSignals.input.safeParse({ decisionId: "LB-1" }).success).toBe(true);
+    expect(searchSignals.input.safeParse({ query: "承認" }).success).toBe(true);
+    expect(searchSignals.input.safeParse({}).success).toBe(false);
   });
 
   test("accepts a result that reports a pull request", () => {

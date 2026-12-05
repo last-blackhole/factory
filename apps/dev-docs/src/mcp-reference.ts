@@ -6,7 +6,10 @@ import * as z from "zod";
 import { englishDescriptions } from "./mcp-reference-en.ts";
 
 type JsonSchema = {
-  type?: string;
+  /** An array for a nullable scalar: `["number", "null"]`. */
+  type?: string | string[];
+  /** A nullable object: the object, and `{ type: "null" }`. */
+  anyOf?: JsonSchema[];
   description?: string;
   properties?: Record<string, JsonSchema>;
   required?: string[];
@@ -34,6 +37,9 @@ type PageText = {
   tool: string;
   access: string;
   accessLabels: Record<McpTool["access"], string>;
+  apiKey: string;
+  apiKeyRequired: string;
+  apiKeyNotRequired: string;
   availability: string;
   available: string;
   notBuilt: string;
@@ -60,6 +66,9 @@ const pageText: Record<Locale, PageText> = {
     tool: "ツール",
     access: "向き",
     accessLabels: { read: "読み取り", write: "書き込み" },
+    apiKey: "API キー",
+    apiKeyRequired: "必要",
+    apiKeyNotRequired: "不要",
     availability: "状態",
     available: "使える",
     notBuilt: "未実装",
@@ -84,6 +93,9 @@ const pageText: Record<Locale, PageText> = {
     tool: "Tool",
     access: "Access",
     accessLabels: { read: "Read", write: "Write" },
+    apiKey: "API key",
+    apiKeyRequired: "Required",
+    apiKeyNotRequired: "Not required",
     availability: "Status",
     available: "Available",
     notBuilt: "Not built",
@@ -132,7 +144,12 @@ function describeIn(
 const availabilityLabel = (tool: McpTool, text: PageText) =>
   tool.available ? text.available : text.notBuilt;
 
+const apiKeyLabel = (tool: McpTool, text: PageText) =>
+  tool.needsApiKey ? text.apiKeyRequired : text.apiKeyNotRequired;
+
 function typeLabel(schema: JsonSchema): string {
+  if (schema.anyOf) return schema.anyOf.map(typeLabel).join(" | ");
+  if (Array.isArray(schema.type)) return schema.type.join(" | ");
   if (schema.const !== undefined) return JSON.stringify(schema.const);
   if (schema.enum) return schema.enum.map((value) => JSON.stringify(value)).join(" | ");
   if (schema.type === "array") return `${typeLabel(schema.items ?? {})}[]`;
@@ -150,7 +167,10 @@ function jsonFieldRows(schema: JsonSchema, prefix = ""): FieldRow[] {
       required: required.has(name),
       description: field.description ?? "",
     };
-    if (field.type === "object") return [row, ...jsonFieldRows(field, `${path}.`)];
+    // The fields of an object are listed under it, also when the object can be null.
+    const object =
+      field.type === "object" ? field : field.anyOf?.find((part) => part.type === "object");
+    if (object) return [row, ...jsonFieldRows(object, `${path}.`)];
     if (field.type === "array" && field.items?.type === "object") {
       return [row, ...jsonFieldRows(field.items, `${path}[].`)];
     }
@@ -185,7 +205,7 @@ function toolSection(tool: McpTool, text: PageText, describe: Describe): string 
   return [
     `## \`${tool.name}\``,
     escapeCell(describe(tool.description)),
-    `- ${text.access}: ${text.accessLabels[tool.access]}\n- ${text.availability}: ${availabilityLabel(tool, text)}`,
+    `- ${text.access}: ${text.accessLabels[tool.access]}\n- ${text.apiKey}: ${apiKeyLabel(tool, text)}\n- ${text.availability}: ${availabilityLabel(tool, text)}`,
     `### ${text.input}`,
     fieldTable(tool.input, text, describe),
     `### ${text.output}`,
@@ -216,11 +236,11 @@ sidebar:
     `:::warning
 ${text.draftWarning}
 :::`,
-    `| ${text.tool} | ${text.access} | ${text.availability} | ${text.summary} |\n| --- | --- | --- | --- |\n` +
+    `| ${text.tool} | ${text.access} | ${text.apiKey} | ${text.availability} | ${text.summary} |\n| --- | --- | --- | --- | --- |\n` +
       tools
         .map(
           (tool) =>
-            `| [\`${tool.name}\`](#${tool.name}) | ${text.accessLabels[tool.access]} | ${availabilityLabel(tool, text)} | ${escapeCell(describe(tool.description))} |`,
+            `| [\`${tool.name}\`](#${tool.name}) | ${text.accessLabels[tool.access]} | ${apiKeyLabel(tool, text)} | ${availabilityLabel(tool, text)} | ${escapeCell(describe(tool.description))} |`,
         )
         .join("\n"),
     ...tools.map((tool) => toolSection(tool, text, describe)),
