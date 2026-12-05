@@ -28,7 +28,7 @@ export const decide = async (
   input: NewInitiativeDecision,
   now: Date,
 ): Promise<DecideResult> => {
-  const initiative = await getInitiativeDetail(db, initiativeId, input.locale);
+  const initiative = await getInitiativeDetail(db, initiativeId, input.locale, now);
   if (initiative === null) return { ok: false, error: "initiative_not_found" };
 
   let chosen: Candidate | undefined;

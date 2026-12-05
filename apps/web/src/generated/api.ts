@@ -268,6 +268,22 @@ export type InitiativeDecision = {
   prompt: string | null;
 } | null;
 
+export type FactoryRunStatus = (typeof FactoryRunStatus)[keyof typeof FactoryRunStatus];
+
+export const FactoryRunStatus = {
+  running: "running",
+  completed: "completed",
+  abandoned: "abandoned",
+  no_response: "no_response",
+} as const;
+
+export interface FactoryRun {
+  sessionUrl: string;
+  startedAt: string;
+  status: FactoryRunStatus;
+  pullRequests: string[];
+}
+
 export interface InitiativeDetail {
   id: string;
   title: string;
@@ -292,6 +308,7 @@ export interface InitiativeDetail {
   candidates: Candidate[];
   evidence: Signal[];
   decision: InitiativeDecision | null;
+  runs: FactoryRun[];
 }
 
 export type GateNotPassedResponseError =
@@ -350,6 +367,50 @@ export type NewInitiativeDecision =
       decidedBy: string;
       locale: "ja" | "en";
     };
+
+export type NotLaunchableResponseError =
+  (typeof NotLaunchableResponseError)[keyof typeof NotLaunchableResponseError];
+
+export const NotLaunchableResponseError = {
+  not_launchable: "not_launchable",
+} as const;
+
+export interface NotLaunchableResponse {
+  error: NotLaunchableResponseError;
+}
+
+export type RunInProgressResponseError =
+  (typeof RunInProgressResponseError)[keyof typeof RunInProgressResponseError];
+
+export const RunInProgressResponseError = {
+  run_in_progress: "run_in_progress",
+} as const;
+
+export interface RunInProgressResponse {
+  error: RunInProgressResponseError;
+}
+
+export type FireFailedResponseError =
+  (typeof FireFailedResponseError)[keyof typeof FireFailedResponseError];
+
+export const FireFailedResponseError = {
+  fire_failed: "fire_failed",
+} as const;
+
+export interface FireFailedResponse {
+  error: FireFailedResponseError;
+}
+
+export type FactoryNotConfiguredResponseError =
+  (typeof FactoryNotConfiguredResponseError)[keyof typeof FactoryNotConfiguredResponseError];
+
+export const FactoryNotConfiguredResponseError = {
+  factory_not_configured: "factory_not_configured",
+} as const;
+
+export interface FactoryNotConfiguredResponse {
+  error: FactoryNotConfiguredResponseError;
+}
 
 export type GetHealth200 = {
   ok: true;
@@ -411,6 +472,10 @@ export type GetInitiative200 = {
 
 export type CreateInitiativeDecision201 = {
   decision: InitiativeDecision | null;
+};
+
+export type LaunchFactoryRun201 = {
+  run: FactoryRun;
 };
 
 export type ResetDemo200 = {
@@ -1374,6 +1439,148 @@ export const useCreateInitiativeDecision = <
   return useMutation(getCreateInitiativeDecisionMutationOptions(options), queryClient);
 };
 
+export type launchFactoryRunResponse201 = {
+  data: LaunchFactoryRun201;
+  status: 201;
+};
+
+export type launchFactoryRunResponse404 = {
+  data: ErrorResponse;
+  status: 404;
+};
+
+export type launchFactoryRunResponse409 = {
+  data: NotLaunchableResponse | RunInProgressResponse;
+  status: 409;
+};
+
+export type launchFactoryRunResponse502 = {
+  data: FireFailedResponse;
+  status: 502;
+};
+
+export type launchFactoryRunResponse503 = {
+  data: FactoryNotConfiguredResponse;
+  status: 503;
+};
+
+export type launchFactoryRunResponseSuccess = launchFactoryRunResponse201 & {
+  headers: Headers;
+};
+export type launchFactoryRunResponseError = (
+  | launchFactoryRunResponse404
+  | launchFactoryRunResponse409
+  | launchFactoryRunResponse502
+  | launchFactoryRunResponse503
+) & {
+  headers: Headers;
+};
+
+export type launchFactoryRunResponse =
+  | launchFactoryRunResponseSuccess
+  | launchFactoryRunResponseError;
+
+export const getLaunchFactoryRunUrl = (id: string) => {
+  return `/api/initiatives/${id}/runs`;
+};
+
+/**
+ * @summary Start a factory session (a Claude Code routine) for the current decision of an initiative. The session reports its pull requests back through report_result
+ */
+export const launchFactoryRun = async (
+  id: string,
+  options?: Parameters<typeof fetcher>[1],
+): Promise<launchFactoryRunResponse> => {
+  return fetcher<launchFactoryRunResponse>(getLaunchFactoryRunUrl(id), {
+    ...options,
+    method: "POST",
+  });
+};
+
+export const getLaunchFactoryRunMutationKey = () => ["launchFactoryRun"] as const;
+
+export const getLaunchFactoryRunMutationOptions = <
+  TError =
+    | ErrorResponse
+    | NotLaunchableResponse
+    | RunInProgressResponse
+    | FireFailedResponse
+    | FactoryNotConfiguredResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof launchFactoryRun>>,
+    TError,
+    LaunchFactoryRunMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof fetcher>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof launchFactoryRun>>,
+  TError,
+  LaunchFactoryRunMutationVariables,
+  TContext
+> => {
+  const mutationKey = getLaunchFactoryRunMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && "mutationKey" in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof launchFactoryRun>>,
+    LaunchFactoryRunMutationVariables
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return launchFactoryRun(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type LaunchFactoryRunMutationResult = NonNullable<
+  Awaited<ReturnType<typeof launchFactoryRun>>
+>;
+
+export type LaunchFactoryRunMutationError =
+  | ErrorResponse
+  | NotLaunchableResponse
+  | RunInProgressResponse
+  | FireFailedResponse
+  | FactoryNotConfiguredResponse;
+export type LaunchFactoryRunMutationVariables = { id: string };
+
+/** @summary Start a factory session (a Claude Code routine) for the current decision of an initiative. The session reports its pull requests back through report_result */
+export const useLaunchFactoryRun = <
+  TError =
+    | ErrorResponse
+    | NotLaunchableResponse
+    | RunInProgressResponse
+    | FireFailedResponse
+    | FactoryNotConfiguredResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof launchFactoryRun>>,
+      TError,
+      LaunchFactoryRunMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof fetcher>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof launchFactoryRun>>,
+  TError,
+  LaunchFactoryRunMutationVariables,
+  TContext
+> => {
+  return useMutation(getLaunchFactoryRunMutationOptions(options), queryClient);
+};
+
 export type resetDemoResponse200 = {
   data: ResetDemo200;
   status: 200;
@@ -1398,7 +1605,7 @@ export const getResetDemoUrl = () => {
 };
 
 /**
- * @summary Start the demo over: delete every initiative decision and put the decided initiatives back to in_review. Signals, evidence, initiatives and candidates are kept
+ * @summary Start the demo over: delete every initiative decision, with its results and factory runs, and put the decided initiatives back to in_review. Signals, evidence, initiatives and candidates are kept
  */
 export const resetDemo = async (
   options?: Parameters<typeof fetcher>[1],
@@ -1433,7 +1640,7 @@ export type ResetDemoMutationResult = NonNullable<Awaited<ReturnType<typeof rese
 
 export type ResetDemoMutationError = ErrorResponse;
 
-/** @summary Start the demo over: delete every initiative decision and put the decided initiatives back to in_review. Signals, evidence, initiatives and candidates are kept */
+/** @summary Start the demo over: delete every initiative decision, with its results and factory runs, and put the decided initiatives back to in_review. Signals, evidence, initiatives and candidates are kept */
 export const useResetDemo = <TError = ErrorResponse, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<Awaited<ReturnType<typeof resetDemo>>, TError, void, TContext>;

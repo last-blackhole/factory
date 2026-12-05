@@ -55,6 +55,7 @@ const initiative: InitiativeDetail = {
     },
   ],
   decision: null,
+  runs: [],
 };
 
 const decision = {

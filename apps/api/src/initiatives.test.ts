@@ -666,7 +666,7 @@ describe("POST /api/demo/reset", () => {
     },
   );
 
-  test("deletes the results reported for the decisions, and keeps the API keys", async () => {
+  test("deletes the results and factory runs of the decisions, and keeps the API keys", async () => {
     await addAgreeable("a");
     await decideOn("a", adopt);
     await insertRow(env.DB, "decision_results", {
@@ -675,6 +675,12 @@ describe("POST /api/demo/reset", () => {
       workspace: "acme",
       outcome: "completed",
       reported_at: at,
+    });
+    await insertRow(env.DB, "factory_runs", {
+      session_id: "session_1",
+      decision_number: 1,
+      session_url: "https://claude.ai/code/session_1",
+      started_at: at,
     });
     await insertRow(env.DB, "mcp_api_keys", { key_hash: "h1", workspace: "acme", created_at: at });
 
@@ -686,7 +692,9 @@ describe("POST /api/demo/reset", () => {
           results: { n: number }[];
         }
       ).results[0]?.n;
-    expect([await count("decision_results"), await count("mcp_api_keys")]).toEqual([0, 1]);
+    expect(
+      await Promise.all(["decision_results", "factory_runs", "mcp_api_keys"].map(count)),
+    ).toEqual([0, 0, 1]);
   });
 
   test("deletes nothing and answers 0 when there is nothing to delete", async () => {

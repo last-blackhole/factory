@@ -1,0 +1,1345 @@
+[
+  {
+    "id": "contact-records",
+    "title": {
+      "ja": "通話と問い合わせの記録",
+      "en": "Calls and inquiry records"
+    },
+    "summary": {
+      "ja": "Amazon Connect は Contact の連なり、Zendesk は Call と Leg、Salesforce Voice は VoiceCall と関連レコードで、通話を捉えます。",
+      "en": "Amazon Connect links Contacts, Zendesk separates Calls and Legs, and Salesforce Voice connects VoiceCall to related records."
+    },
+    "models": [
+      {
+        "id": "connect-contact-records",
+        "service": "Amazon Connect Customer",
+        "title": {
+          "ja": "Contact とコンタクトレコード",
+          "en": "Contacts and contact records"
+        },
+        "summary": {
+          "ja": "コンタクトレコードにキューと担当者の情報を含め、転送などで生まれた区間を Contact ID でつなぎます。",
+          "en": "A contact record includes queue and agent information. Contact IDs connect segments created by events such as transfers."
+        },
+        "objects": [
+          {
+            "id": "contact",
+            "name": "Contact",
+            "uiName": {
+              "ja": "コンタクト",
+              "en": "Contact"
+            },
+            "apiName": "Contact record",
+            "kind": "JSON record",
+            "attributes": ["ContactId: string", "Channel: string", "InitiationMethod: string"],
+            "operations": []
+          },
+          {
+            "id": "queue",
+            "name": "QueueInfo",
+            "uiName": {
+              "ja": "キュー情報",
+              "en": "QueueInfo"
+            },
+            "apiName": "QueueInfo",
+            "kind": "Embedded object",
+            "attributes": [
+              "Name: string",
+              "EnqueueTimestamp: timestamp",
+              "DequeueTimestamp: timestamp"
+            ],
+            "operations": []
+          },
+          {
+            "id": "agent",
+            "name": "AgentInfo",
+            "uiName": {
+              "ja": "担当者情報",
+              "en": "AgentInfo"
+            },
+            "apiName": "Agent",
+            "kind": "Embedded object",
+            "attributes": ["ConnectedToAgentTimestamp: timestamp", "CustomerHoldDuration: integer"],
+            "operations": []
+          }
+        ],
+        "relations": [
+          {
+            "from": "contact",
+            "to": "queue",
+            "label": {
+              "ja": "キュー情報を持つ",
+              "en": "has queue information"
+            },
+            "cardinality": ""
+          },
+          {
+            "from": "contact",
+            "to": "agent",
+            "label": {
+              "ja": "担当者情報を持つ",
+              "en": "has agent information"
+            },
+            "cardinality": ""
+          }
+        ],
+        "sources": [
+          {
+            "title": "Contact record data model",
+            "url": "https://docs.aws.amazon.com/connect/latest/adminguide/ctr-data-model.html"
+          }
+        ],
+        "verifiedAt": "2026-12-05"
+      },
+      {
+        "id": "zendesk-call-records",
+        "service": "Zendesk",
+        "title": {
+          "ja": "通話・区間・チケット",
+          "en": "Calls, legs, and tickets"
+        },
+        "summary": {
+          "ja": "通話を Call と、その通話中の担当者やシステムの区間を表す Leg に分け、ticket_id で問い合わせにつなぎます。",
+          "en": "Calls contain legs for individual agent or system segments, and ticket_id connects a call to its support ticket."
+        },
+        "objects": [
+          {
+            "id": "call",
+            "name": "Call",
+            "uiName": {
+              "ja": "通話",
+              "en": "Call"
+            },
+            "apiName": "Call",
+            "kind": "API object",
+            "attributes": ["id: integer", "ticket_id: integer", "direction: string"],
+            "operations": ["Incremental Calls Export"]
+          },
+          {
+            "id": "leg",
+            "name": "Leg",
+            "uiName": {
+              "ja": "通話区間",
+              "en": "Leg"
+            },
+            "apiName": "Leg",
+            "kind": "API object",
+            "attributes": ["call_id: integer", "type: string", "agent_id: integer"],
+            "operations": ["Incremental Call Legs Export"]
+          },
+          {
+            "id": "ticket",
+            "name": "Ticket",
+            "uiName": {
+              "ja": "チケット",
+              "en": "Ticket"
+            },
+            "apiName": "Ticket",
+            "kind": "API resource",
+            "attributes": ["id: integer", "status: string", "via: object"],
+            "operations": ["Show Ticket"]
+          }
+        ],
+        "relations": [
+          {
+            "from": "call",
+            "to": "leg",
+            "label": {
+              "ja": "区間に分かれる",
+              "en": "has legs"
+            },
+            "cardinality": "1:N"
+          },
+          {
+            "from": "call",
+            "to": "ticket",
+            "label": {
+              "ja": "問い合わせにひもづく",
+              "en": "links to a ticket"
+            },
+            "cardinality": ""
+          }
+        ],
+        "sources": [
+          {
+            "title": "Incremental Exports",
+            "url": "https://developer.zendesk.com/api-reference/voice/talk-api/incremental_exports/"
+          },
+          {
+            "title": "Tickets",
+            "url": "https://developer.zendesk.com/api-reference/ticketing/tickets/tickets/"
+          }
+        ],
+        "verifiedAt": "2026-12-05"
+      },
+      {
+        "id": "salesforce-call-records",
+        "service": "Salesforce Voice",
+        "title": {
+          "ja": "VoiceCall と関連レコード",
+          "en": "VoiceCall and related records"
+        },
+        "summary": {
+          "ja": "VoiceCall に通話の状態と時刻を記録し、RelatedRecordId で Case などの業務レコードに関連付けます。",
+          "en": "VoiceCall stores call status and timestamps, and RelatedRecordId associates the call with a business record such as a Case."
+        },
+        "objects": [
+          {
+            "id": "call",
+            "name": "VoiceCall",
+            "uiName": {
+              "ja": "音声通話",
+              "en": "VoiceCall"
+            },
+            "apiName": "VoiceCall",
+            "kind": "sObject",
+            "attributes": [
+              "CallType: picklist",
+              "CallDisposition: string",
+              "CallAcceptDateTime: datetime",
+              "RelatedRecordId: reference"
+            ],
+            "operations": ["query()", "update()"]
+          },
+          {
+            "id": "case",
+            "name": "Case",
+            "uiName": {
+              "ja": "ケース",
+              "en": "Case"
+            },
+            "apiName": "Case",
+            "kind": "sObject",
+            "attributes": ["CaseNumber: string", "Status: picklist"],
+            "operations": ["query()", "update()"]
+          }
+        ],
+        "relations": [
+          {
+            "from": "call",
+            "to": "case",
+            "label": {
+              "ja": "関連レコードとして参照する",
+              "en": "can reference as a related record"
+            },
+            "cardinality": ""
+          }
+        ],
+        "sources": [
+          {
+            "title": "VoiceCall",
+            "url": "https://developer.salesforce.com/docs/platform/object-reference/references/standard-objects/object-voicecall.html"
+          },
+          {
+            "title": "Case",
+            "url": "https://developer.salesforce.com/docs/platform/object-reference/references/standard-objects/object-case.html"
+          }
+        ],
+        "verifiedAt": "2026-12-05"
+      }
+    ]
+  },
+  {
+    "id": "handoffs",
+    "title": {
+      "ja": "転送と引き継ぎ",
+      "en": "Transfers and handoffs"
+    },
+    "summary": {
+      "ja": "Amazon Connect は Contact を ID で連結し、Twilio Flex は Task と担当者への割当を分け、Genesys Cloud は会話の参加者を操作します。",
+      "en": "Amazon Connect links Contacts by ID, Twilio Flex separates Tasks from worker assignments, and Genesys Cloud operates on conversation participants."
+    },
+    "models": [
+      {
+        "id": "connect-transfers",
+        "service": "Amazon Connect Customer",
+        "title": {
+          "ja": "クイック接続と Contact の連なり",
+          "en": "Quick connects and linked Contacts"
+        },
+        "summary": {
+          "ja": "クイック接続で担当者・キュー・電話番号への転送先を定義し、区間ごとの Contact を前後と最初の ID でたどれます。",
+          "en": "Quick connects define destinations such as agents, queues, and phone numbers. Previous, next, and initial Contact IDs trace the segments."
+        },
+        "objects": [
+          {
+            "id": "quick-connect",
+            "name": "QuickConnectConfig",
+            "uiName": {
+              "ja": "クイック接続の設定",
+              "en": "QuickConnectConfig"
+            },
+            "apiName": "QuickConnectConfig",
+            "kind": "API object",
+            "attributes": [
+              "QuickConnectType: string",
+              "UserConfig: object",
+              "QueueConfig: object",
+              "PhoneConfig: object"
+            ],
+            "operations": ["UpdateQuickConnectConfig"]
+          },
+          {
+            "id": "contact",
+            "name": "Contact",
+            "uiName": {
+              "ja": "コンタクト",
+              "en": "Contact"
+            },
+            "apiName": "Contact record",
+            "kind": "JSON record",
+            "attributes": [
+              "InitiationMethod: string",
+              "PreviousContactId: string",
+              "NextContactId: string",
+              "InitialContactId: string"
+            ],
+            "operations": []
+          }
+        ],
+        "relations": [
+          {
+            "from": "quick-connect",
+            "to": "contact",
+            "label": {
+              "ja": "転送によって新しい区間を作る",
+              "en": "a transfer creates a new segment"
+            },
+            "cardinality": ""
+          }
+        ],
+        "sources": [
+          {
+            "title": "QuickConnectConfig",
+            "url": "https://docs.aws.amazon.com/connect/latest/APIReference/API_QuickConnectConfig.html"
+          },
+          {
+            "title": "Quick connect actions",
+            "url": "https://docs.aws.amazon.com/connect/latest/devguide/quick-connects-api.html"
+          },
+          {
+            "title": "Identify conferences and transfers",
+            "url": "https://docs.aws.amazon.com/connect/latest/adminguide/identify-conferences-transfers.html"
+          }
+        ],
+        "verifiedAt": "2026-12-05"
+      },
+      {
+        "id": "twilio-task-transfers",
+        "service": "Twilio Flex",
+        "title": {
+          "ja": "Task・Reservation と転送",
+          "en": "Tasks, Reservations, and transfers"
+        },
+        "summary": {
+          "ja": "仕事を Task、担当者への割当候補を Reservation として扱います。Flex は転送のモードと宛先を TaskTransfer に持ちます。",
+          "en": "A Task represents work, while a Reservation represents a proposed worker assignment. Flex tracks transfer mode and destination in TaskTransfer."
+        },
+        "objects": [
+          {
+            "id": "task",
+            "name": "Task",
+            "uiName": {
+              "ja": "タスク",
+              "en": "Task"
+            },
+            "apiName": "Task",
+            "kind": "REST resource",
+            "attributes": ["sid: SID", "assignment_status: enum", "attributes: JSON string"],
+            "operations": ["Create Task", "Update Task"]
+          },
+          {
+            "id": "reservation",
+            "name": "Reservation",
+            "uiName": {
+              "ja": "割当候補",
+              "en": "Reservation"
+            },
+            "apiName": "Reservation",
+            "kind": "REST resource",
+            "attributes": ["reservation_status: enum", "task_sid: SID", "worker_sid: SID"],
+            "operations": ["Update Reservation"]
+          },
+          {
+            "id": "transfer",
+            "name": "TaskTransfer",
+            "uiName": {
+              "ja": "転送",
+              "en": "TaskTransfer"
+            },
+            "apiName": "ITask.TaskTransfer",
+            "kind": "Flex UI type",
+            "attributes": ["mode: COLD | WARM", "type: QUEUE | WORKER", "status: enum"],
+            "operations": []
+          }
+        ],
+        "relations": [
+          {
+            "from": "task",
+            "to": "reservation",
+            "label": {
+              "ja": "担当者へ割当を提案する",
+              "en": "has worker assignment proposals"
+            },
+            "cardinality": "1:N"
+          },
+          {
+            "from": "task",
+            "to": "transfer",
+            "label": {
+              "ja": "転送の状態を持つ",
+              "en": "has transfer state"
+            },
+            "cardinality": ""
+          }
+        ],
+        "sources": [
+          {
+            "title": "Task resource",
+            "url": "https://www.twilio.com/docs/taskrouter/api/task"
+          },
+          {
+            "title": "Reservation resource",
+            "url": "https://www.twilio.com/docs/taskrouter/api/reservation"
+          },
+          {
+            "title": "Flex ITask",
+            "url": "https://assets.flex.twilio.com/docs/releases/flex-ui/1.20.0/ITask.html"
+          }
+        ],
+        "verifiedAt": "2026-12-05"
+      },
+      {
+        "id": "genesys-conversation-transfers",
+        "service": "Genesys Cloud",
+        "title": {
+          "ja": "会話と参加者の引き継ぎ",
+          "en": "Conversations and participant handoffs"
+        },
+        "summary": {
+          "ja": "会話の中の参加者を指定して、相談先や転送先を操作します。通話の単位と担当者の参加を分けて考えられます。",
+          "en": "Consults and transfers target a participant within a conversation, separating the call from individual agent participation."
+        },
+        "objects": [
+          {
+            "id": "conversation",
+            "name": "Conversation",
+            "uiName": {
+              "ja": "会話",
+              "en": "Conversation"
+            },
+            "apiName": "Conversation",
+            "kind": "API object",
+            "attributes": ["id: string", "state: string", "participants: Participant[]"],
+            "operations": []
+          },
+          {
+            "id": "participant",
+            "name": "Participant",
+            "uiName": {
+              "ja": "参加者",
+              "en": "Participant"
+            },
+            "apiName": "Participant",
+            "kind": "API object",
+            "attributes": ["id: string", "purpose: string", "userId: string"],
+            "operations": []
+          },
+          {
+            "id": "consult",
+            "name": "ConsultTransfer",
+            "uiName": {
+              "ja": "相談",
+              "en": "ConsultTransfer"
+            },
+            "apiName": "ConsultTransfer",
+            "kind": "Request body",
+            "attributes": ["speakTo: DESTINATION | OBJECT | BOTH", "destination: Destination"],
+            "operations": ["postConversationsCallParticipantConsult"]
+          }
+        ],
+        "relations": [
+          {
+            "from": "conversation",
+            "to": "participant",
+            "label": {
+              "ja": "参加者を持つ",
+              "en": "has participants"
+            },
+            "cardinality": "1:N"
+          },
+          {
+            "from": "participant",
+            "to": "consult",
+            "label": {
+              "ja": "相談先を指定する",
+              "en": "starts a consult"
+            },
+            "cardinality": ""
+          }
+        ],
+        "sources": [
+          {
+            "title": "Conversation",
+            "url": "https://sdk-cdn.mypurecloud.com/internal/java/latest/Conversation.html"
+          },
+          {
+            "title": "Participant",
+            "url": "https://sdk-cdn.mypurecloud.com/internal/java/latest/Participant.html"
+          },
+          {
+            "title": "ConsultTransfer",
+            "url": "https://sdk-cdn.mypurecloud.com/internal/java/latest/ConsultTransfer.html"
+          },
+          {
+            "title": "ConversationsApi",
+            "url": "https://sdk-cdn.mypurecloud.com/internal/java/latest/ConversationsApi.html"
+          }
+        ],
+        "verifiedAt": "2026-12-05"
+      }
+    ]
+  },
+  {
+    "id": "wrap-up",
+    "title": {
+      "ja": "後処理と通話の要約",
+      "en": "After-call work and summaries"
+    },
+    "summary": {
+      "ja": "後処理の時間、処理結果、AI の要約を、同じレコードに置くか別のモデルに分けるかを比較できます。",
+      "en": "Compare how services place after-call time, outcomes, and AI summaries in the same record or in separate models."
+    },
+    "models": [
+      {
+        "id": "connect-after-contact-work",
+        "service": "Amazon Connect Customer",
+        "title": {
+          "ja": "後処理の時間・属性・通話後要約",
+          "en": "After-contact time, attributes, and summaries"
+        },
+        "summary": {
+          "ja": "後処理の時刻と時間はコンタクトレコードの Agent に、任意の結果は Attributes に持たせられます。AI の要約には別の分析結果の型があります。",
+          "en": "The contact record stores after-contact timestamps and duration under Agent, and custom outcomes can use Attributes. AI summaries have a separate analytics result type."
+        },
+        "objects": [
+          {
+            "id": "record",
+            "name": "ContactRecord",
+            "uiName": {
+              "ja": "コンタクトレコード",
+              "en": "ContactRecord"
+            },
+            "apiName": "Contact record",
+            "kind": "JSON record",
+            "attributes": ["DisconnectTimestamp: timestamp", "Attributes: map<string, string>"],
+            "operations": []
+          },
+          {
+            "id": "agent",
+            "name": "Agent",
+            "uiName": {
+              "ja": "担当者の後処理",
+              "en": "Agent"
+            },
+            "apiName": "Agent",
+            "kind": "Embedded object",
+            "attributes": [
+              "AfterContactWorkStartTimestamp: timestamp",
+              "AfterContactWorkEndTimestamp: timestamp",
+              "AfterContactWorkDuration: integer"
+            ],
+            "operations": []
+          },
+          {
+            "id": "summary",
+            "name": "PostContactSummary",
+            "uiName": {
+              "ja": "通話後要約",
+              "en": "PostContactSummary"
+            },
+            "apiName": "PostContactSummary",
+            "kind": "API object",
+            "attributes": ["Status: string", "Content: string", "FailureCode: string"],
+            "operations": []
+          }
+        ],
+        "relations": [
+          {
+            "from": "record",
+            "to": "agent",
+            "label": {
+              "ja": "後処理の時間を含む",
+              "en": "contains after-contact work timing"
+            },
+            "cardinality": ""
+          },
+          {
+            "from": "record",
+            "to": "summary",
+            "label": {
+              "ja": "通話後の分析で生成する",
+              "en": "summary generated by post-contact analytics"
+            },
+            "cardinality": ""
+          }
+        ],
+        "sources": [
+          {
+            "title": "Contact record data model",
+            "url": "https://docs.aws.amazon.com/connect/latest/adminguide/ctr-data-model.html"
+          },
+          {
+            "title": "PostContactSummary",
+            "url": "https://docs.aws.amazon.com/connect/latest/APIReference/API_connect-contact-lens_PostContactSummary.html"
+          }
+        ],
+        "verifiedAt": "2026-12-05"
+      },
+      {
+        "id": "salesforce-after-conversation-work",
+        "service": "Salesforce Voice",
+        "title": {
+          "ja": "後処理と、項目に保存する AI 要約",
+          "en": "After-call work and AI summaries in mapped fields"
+        },
+        "summary": {
+          "ja": "後処理の実績を AgentWork、制限時間を ServiceChannel に持ちます。AI の Summary・Issue・Resolution は、管理者が VoiceCall または関連オブジェクトのテキストエリア項目へ割り当てます。",
+          "en": "AgentWork tracks after-call work and ServiceChannel configures its time allowance. Admins map the AI-generated Summary, Issue, and Resolution to text-area fields on VoiceCall or a related object."
+        },
+        "objects": [
+          {
+            "id": "call",
+            "name": "VoiceCall",
+            "uiName": {
+              "ja": "音声通話",
+              "en": "VoiceCall"
+            },
+            "apiName": "VoiceCall",
+            "kind": "sObject",
+            "attributes": [
+              "CallDisposition: string",
+              "CallResolution: picklist",
+              "Description: textarea"
+            ],
+            "operations": ["update()"]
+          },
+          {
+            "id": "work",
+            "name": "AgentWork",
+            "uiName": {
+              "ja": "担当者への作業割当",
+              "en": "AgentWork"
+            },
+            "apiName": "AgentWork",
+            "kind": "sObject",
+            "attributes": [
+              "WorkItemId: reference",
+              "AfterConversationActualTime: integer",
+              "AcwExtensionCount: integer",
+              "ServiceChannelId: reference"
+            ],
+            "operations": ["query()"]
+          },
+          {
+            "id": "channel",
+            "name": "ServiceChannel",
+            "uiName": {
+              "ja": "サービスチャネル",
+              "en": "ServiceChannel"
+            },
+            "apiName": "ServiceChannel",
+            "kind": "sObject",
+            "attributes": [
+              "HasAfterConvoWorkTimer: boolean",
+              "AfterConvoWorkMaxTime: integer",
+              "AcwExtensionDuration: integer",
+              "MaxExtensions: integer"
+            ],
+            "operations": ["query()", "update()"]
+          }
+        ],
+        "relations": [
+          {
+            "from": "work",
+            "to": "call",
+            "label": {
+              "ja": "WorkItemId で参照する",
+              "en": "references via WorkItemId"
+            },
+            "cardinality": ""
+          },
+          {
+            "from": "work",
+            "to": "channel",
+            "label": {
+              "ja": "ServiceChannelId で参照する",
+              "en": "references via ServiceChannelId"
+            },
+            "cardinality": "N:1"
+          }
+        ],
+        "sources": [
+          {
+            "title": "VoiceCall",
+            "url": "https://developer.salesforce.com/docs/platform/object-reference/references/standard-objects/object-voicecall.html"
+          },
+          {
+            "title": "AgentWork",
+            "url": "https://developer.salesforce.com/docs/platform/object-reference/references/standard-objects/object-agentwork.html"
+          },
+          {
+            "title": "ServiceChannel",
+            "url": "https://developer.salesforce.com/docs/platform/object-reference/references/standard-objects/object-servicechannel.html"
+          },
+          {
+            "title": "Map Outputs to Voice Call Summary Fields",
+            "url": "https://help.salesforce.com/s/articleView?id=sf.work_summaries_voice_map_output.htm&language=en_US&type=5"
+          }
+        ],
+        "verifiedAt": "2026-12-05"
+      },
+      {
+        "id": "genesys-wrap-up",
+        "service": "Genesys Cloud",
+        "title": {
+          "ja": "参加者ごとのラップアップ",
+          "en": "Participant-level wrap-up"
+        },
+        "summary": {
+          "ja": "後処理の結果を WrapupCode として管理し、キューの後処理設定と、会話に参加する担当者の後処理を分けます。",
+          "en": "WrapupCode manages outcome classifications, separate from queue-level settings and each participant’s wrap-up state."
+        },
+        "objects": [
+          {
+            "id": "code",
+            "name": "WrapupCode",
+            "uiName": {
+              "ja": "ラップアップコード",
+              "en": "WrapupCode"
+            },
+            "apiName": "WrapupCode",
+            "kind": "API object",
+            "attributes": ["id: string", "name: string", "dateCreated: datetime"],
+            "operations": ["postRoutingWrapupcodes"]
+          },
+          {
+            "id": "queue",
+            "name": "Queue",
+            "uiName": {
+              "ja": "キュー",
+              "en": "Queue"
+            },
+            "apiName": "Queue",
+            "kind": "API object",
+            "attributes": ["name: string", "division: object", "acwSettings: object"],
+            "operations": []
+          },
+          {
+            "id": "participant",
+            "name": "Participant",
+            "uiName": {
+              "ja": "参加者",
+              "en": "Participant"
+            },
+            "apiName": "Participant",
+            "kind": "API object",
+            "attributes": ["wrapupRequired: boolean", "wrapupPrompt: string", "wrapup: object"],
+            "operations": []
+          }
+        ],
+        "relations": [
+          {
+            "from": "queue",
+            "to": "code",
+            "label": {
+              "ja": "利用するコードを設定する",
+              "en": "configures available wrap-up codes"
+            },
+            "cardinality": ""
+          },
+          {
+            "from": "participant",
+            "to": "code",
+            "label": {
+              "ja": "後処理結果として選ぶ",
+              "en": "selects an outcome code"
+            },
+            "cardinality": ""
+          }
+        ],
+        "sources": [
+          {
+            "title": "WrapupCode",
+            "url": "https://sdk-cdn.mypurecloud.com/internal/java/latest/WrapupCode.html"
+          },
+          {
+            "title": "Queue",
+            "url": "https://sdk-cdn.mypurecloud.com/internal/java/latest/Queue.html"
+          },
+          {
+            "title": "Participant",
+            "url": "https://sdk-cdn.mypurecloud.com/internal/java/latest/Participant.html"
+          },
+          {
+            "title": "Wrapup",
+            "url": "https://sdk-cdn.mypurecloud.com/internal/java/latest/Wrapup.html"
+          },
+          {
+            "title": "RoutingApi",
+            "url": "https://sdk-cdn.mypurecloud.com/internal/java/latest/RoutingApi.html"
+          }
+        ],
+        "verifiedAt": "2026-12-05"
+      }
+    ]
+  },
+  {
+    "id": "grounded-answers",
+    "title": {
+      "ja": "根拠つきの答え",
+      "en": "Answers with sources"
+    },
+    "summary": {
+      "ja": "記事と翻訳、ナレッジの推薦、AI ごとの利用可否。答えの裏側にある知識モデルの境界を比べられます。",
+      "en": "Compare knowledge boundaries: articles and translations, knowledge recommendations, and availability for different AI assistants."
+    },
+    "models": [
+      {
+        "id": "zendesk-knowledge",
+        "service": "Zendesk",
+        "title": {
+          "ja": "記事・翻訳・セクション",
+          "en": "Articles, translations, and sections"
+        },
+        "summary": {
+          "ja": "記事の所属を Section で表し、言語ごとの内容を Translation に分けます。元の言語と表示する言語を区別できます。",
+          "en": "Sections organize articles, while Translations separate language-specific content. The source locale and display locale remain distinct."
+        },
+        "objects": [
+          {
+            "id": "article",
+            "name": "Article",
+            "uiName": {
+              "ja": "記事",
+              "en": "Article"
+            },
+            "apiName": "Article",
+            "kind": "API resource",
+            "attributes": ["section_id: integer", "locale: string", "source_locale: string"],
+            "operations": ["Show Article", "Create Article"]
+          },
+          {
+            "id": "translation",
+            "name": "Translation",
+            "uiName": {
+              "ja": "翻訳",
+              "en": "Translation"
+            },
+            "apiName": "Translation",
+            "kind": "API object",
+            "attributes": ["source_id: integer", "source_type: string", "locale: string"],
+            "operations": ["List Translations"]
+          },
+          {
+            "id": "section",
+            "name": "Section",
+            "uiName": {
+              "ja": "セクション",
+              "en": "Section"
+            },
+            "apiName": "Section",
+            "kind": "API resource",
+            "attributes": ["category_id: integer", "parent_section_id: integer"],
+            "operations": ["Show Section"]
+          }
+        ],
+        "relations": [
+          {
+            "from": "article",
+            "to": "translation",
+            "label": {
+              "ja": "言語ごとの翻訳を持つ",
+              "en": "has locale translations"
+            },
+            "cardinality": "1:N"
+          },
+          {
+            "from": "article",
+            "to": "section",
+            "label": {
+              "ja": "セクションに属する",
+              "en": "belongs to a section"
+            },
+            "cardinality": "N:1"
+          }
+        ],
+        "sources": [
+          {
+            "title": "Articles",
+            "url": "https://developer.zendesk.com/api-reference/help_center/help-center-api/articles/"
+          },
+          {
+            "title": "Translations",
+            "url": "https://developer.zendesk.com/api-reference/help_center/help-center-api/translations/"
+          },
+          {
+            "title": "Sections",
+            "url": "https://developer.zendesk.com/api-reference/help_center/help-center-api/sections/"
+          }
+        ],
+        "verifiedAt": "2026-12-05"
+      },
+      {
+        "id": "connect-knowledge",
+        "service": "Amazon Connect",
+        "title": {
+          "ja": "ナレッジ・内容・セッションごとの推薦",
+          "en": "Knowledge, content, and session recommendations"
+        },
+        "summary": {
+          "ja": "知識ベースと内容の版を分け、セッションごとに推薦を取得します。推薦の根拠となる内容と、推薦自体を区別できます。",
+          "en": "Knowledge bases and content revisions are separate from session-specific recommendations, making the recommendation distinct from its source content."
+        },
+        "objects": [
+          {
+            "id": "knowledge",
+            "name": "KnowledgeBaseData",
+            "uiName": {
+              "ja": "ナレッジベース",
+              "en": "KnowledgeBaseData"
+            },
+            "apiName": "KnowledgeBaseData",
+            "kind": "API object",
+            "attributes": [
+              "knowledgeBaseType: string",
+              "status: string",
+              "ingestionStatus: string"
+            ],
+            "operations": ["GetKnowledgeBase"]
+          },
+          {
+            "id": "content",
+            "name": "ContentData",
+            "uiName": {
+              "ja": "内容",
+              "en": "ContentData"
+            },
+            "apiName": "ContentData",
+            "kind": "API object",
+            "attributes": ["contentId: string", "revisionId: string", "status: string"],
+            "operations": ["GetContent"]
+          },
+          {
+            "id": "session",
+            "name": "SessionData",
+            "uiName": {
+              "ja": "セッション",
+              "en": "SessionData"
+            },
+            "apiName": "SessionData",
+            "kind": "API object",
+            "attributes": ["sessionId: string", "origin: string"],
+            "operations": ["GetRecommendations"]
+          }
+        ],
+        "relations": [
+          {
+            "from": "knowledge",
+            "to": "content",
+            "label": {
+              "ja": "内容を収録する",
+              "en": "contains content"
+            },
+            "cardinality": "1:N"
+          },
+          {
+            "from": "session",
+            "to": "content",
+            "label": {
+              "ja": "内容を根拠に推薦する",
+              "en": "receives recommendations based on content"
+            },
+            "cardinality": ""
+          }
+        ],
+        "sources": [
+          {
+            "title": "KnowledgeBaseData",
+            "url": "https://docs.aws.amazon.com/connect/latest/APIReference/API_amazon-q-connect_KnowledgeBaseData.html"
+          },
+          {
+            "title": "ContentData",
+            "url": "https://docs.aws.amazon.com/connect/latest/APIReference/API_amazon-q-connect_ContentData.html"
+          },
+          {
+            "title": "SessionData",
+            "url": "https://docs.aws.amazon.com/connect/latest/APIReference/API_amazon-q-connect_SessionData.html"
+          },
+          {
+            "title": "GetRecommendations",
+            "url": "https://docs.aws.amazon.com/connect/latest/APIReference/API_amazon-q-connect_GetRecommendations.html"
+          }
+        ],
+        "verifiedAt": "2026-12-05"
+      },
+      {
+        "id": "intercom-knowledge",
+        "service": "Intercom",
+        "title": {
+          "ja": "記事・外部ページ・取り込み元",
+          "en": "Articles, external pages, and import sources"
+        },
+        "summary": {
+          "ja": "外部ページごとに AI Agent と AI Copilot での利用可否を持ちます。source_id が取り込み元を指し、url が答えの出典リンクになります。",
+          "en": "Each external page controls availability to AI Agent and AI Copilot. source_id identifies its import source, and url supplies a source link for answers."
+        },
+        "objects": [
+          {
+            "id": "article",
+            "name": "Article",
+            "uiName": {
+              "ja": "記事",
+              "en": "Article"
+            },
+            "apiName": "Article",
+            "kind": "API resource",
+            "attributes": ["state: string", "parent_ids: integer[]", "default_locale: string"],
+            "operations": ["Retrieve an article"]
+          },
+          {
+            "id": "page",
+            "name": "ExternalPage",
+            "uiName": {
+              "ja": "外部ページ",
+              "en": "ExternalPage"
+            },
+            "apiName": "external_page",
+            "kind": "API resource",
+            "attributes": [
+              "url: string",
+              "ai_agent_availability: boolean",
+              "ai_copilot_availability: boolean",
+              "source_id: integer"
+            ],
+            "operations": ["Retrieve an external page"]
+          },
+          {
+            "id": "source",
+            "name": "ContentImportSource",
+            "uiName": {
+              "ja": "コンテンツ取り込み元",
+              "en": "ContentImportSource"
+            },
+            "apiName": "content_import_source",
+            "kind": "API resource",
+            "attributes": ["id: integer", "sync_behavior: string", "status: string"],
+            "operations": []
+          }
+        ],
+        "relations": [
+          {
+            "from": "source",
+            "to": "page",
+            "label": {
+              "ja": "外部ページを取り込む",
+              "en": "imports external pages"
+            },
+            "cardinality": "1:N"
+          }
+        ],
+        "sources": [
+          {
+            "title": "External pages",
+            "url": "https://developers.intercom.com/docs/references/2.14/rest-api/api.intercom.io/ai-content/listexternalpages"
+          },
+          {
+            "title": "Content Import Source",
+            "url": "https://developers.intercom.com/docs/references/2.13/rest-api/api.intercom.io/ai-content/updatecontentimportsource"
+          },
+          {
+            "title": "Article",
+            "url": "https://developers.intercom.com/docs/references/2.11/rest-api/api.intercom.io/articles"
+          }
+        ],
+        "verifiedAt": "2026-12-05"
+      }
+    ]
+  },
+  {
+    "id": "insurance-claims",
+    "title": {
+      "ja": "保険の契約と保険金請求",
+      "en": "Insurance policies and claims"
+    },
+    "summary": {
+      "ja": "Guidewire は請求と補償ごとの扱い、Socotra は事故受付と損害、HL7 FHIR は医療費の請求と査定結果を分けて表します。",
+      "en": "Guidewire separates claims and coverage exposures, Socotra separates loss notices and losses, and HL7 FHIR separates healthcare claims and adjudication results."
+    },
+    "models": [
+      {
+        "id": "guidewire-claims",
+        "service": "Guidewire ClaimCenter",
+        "title": {
+          "ja": "請求・エクスポージャー・関係者",
+          "en": "Claims, exposures, and claim contacts"
+        },
+        "summary": {
+          "ja": "請求の下で補償ごとの Exposure を扱い、ClaimContact の役割を請求やその子オブジェクトに結びます。",
+          "en": "Exposures organize covered losses under a claim. ClaimContact roles relate people to the claim or one of its child objects."
+        },
+        "objects": [
+          {
+            "id": "claim",
+            "name": "Claim",
+            "uiName": {
+              "ja": "保険金請求",
+              "en": "Claim"
+            },
+            "apiName": "Claim",
+            "kind": "API resource",
+            "attributes": ["policyNumber: string", "lossDate: datetime", "claimNumber: string"],
+            "operations": ["Create claim", "Submit claim"]
+          },
+          {
+            "id": "exposure",
+            "name": "Exposure",
+            "uiName": {
+              "ja": "エクスポージャー",
+              "en": "Exposure"
+            },
+            "apiName": "Exposure",
+            "kind": "API resource",
+            "attributes": [
+              "primaryCoverage: typekey",
+              "coverageSubtype: typekey",
+              "claimant: reference"
+            ],
+            "operations": ["Get exposure", "Close exposure"]
+          },
+          {
+            "id": "contact",
+            "name": "ClaimContact",
+            "uiName": {
+              "ja": "請求関係者",
+              "en": "ClaimContact"
+            },
+            "apiName": "ClaimContact",
+            "kind": "API resource",
+            "attributes": ["roles: object[]", "editableRoles: object[]"],
+            "operations": ["Create ClaimContact"]
+          }
+        ],
+        "relations": [
+          {
+            "from": "claim",
+            "to": "exposure",
+            "label": {
+              "ja": "補償ごとの損害を扱う",
+              "en": "has exposures"
+            },
+            "cardinality": "1:N"
+          },
+          {
+            "from": "claim",
+            "to": "contact",
+            "label": {
+              "ja": "役割のある関係者を持つ",
+              "en": "has contacts with roles"
+            },
+            "cardinality": "1:N"
+          }
+        ],
+        "sources": [
+          {
+            "title": "Exposures in Cloud API",
+            "url": "https://docs.guidewire.com/cloud/is/202611/cloudapibf/cloudAPI/ClaimCenter/fnol/exposures/c_overview_of_exposures_in_cloud_api.html"
+          },
+          {
+            "title": "ClaimContact roles",
+            "url": "https://docs.guidewire.com/cloud/is/202611/cloudapibf/cloudAPI/ClaimCenter/fnol/claimcontacts/c_claimcontact_roles.html"
+          },
+          {
+            "title": "Submitting a draft claim",
+            "url": "https://docs.guidewire.com/cloud/is/202611/cloudapibf/cloudAPI/ClaimCenter/fnol/executing-fnol/c_submitting-a-draft-claim.html"
+          },
+          {
+            "title": "Exposure API",
+            "url": "https://docs.guidewire.com/cloud/cc/202607/apiref/generated/Claim%20API/claims--claimId--exposures--get/"
+          }
+        ],
+        "verifiedAt": "2026-12-05"
+      },
+      {
+        "id": "socotra-fnol",
+        "service": "Socotra",
+        "title": {
+          "ja": "事故受付と損害ごとの補償確認",
+          "en": "First notice of loss and coverage checks"
+        },
+        "summary": {
+          "ja": "事故の受付を FNOL として持ち、損害ごとの FnolLoss で補償を確認します。関係者には ContactRoles で役割を付けます。",
+          "en": "FNOL captures the initial loss notice. FnolLoss tracks coverage checks for each loss, and ContactRoles associates contacts with roles."
+        },
+        "objects": [
+          {
+            "id": "fnol",
+            "name": "FNOL",
+            "uiName": {
+              "ja": "事故受付",
+              "en": "FNOL"
+            },
+            "apiName": "FnolResponse",
+            "kind": "API response",
+            "attributes": ["fnolState: enum", "policyLocator: ulid", "segmentLocator: ulid"],
+            "operations": ["Create FNOL", "Validate FNOL", "Create claim from FNOL"]
+          },
+          {
+            "id": "loss",
+            "name": "FnolLoss",
+            "uiName": {
+              "ja": "損害",
+              "en": "FnolLoss"
+            },
+            "apiName": "FnolLoss",
+            "kind": "API object",
+            "attributes": [
+              "fnolLossState: pending | valid | excluded",
+              "category: string",
+              "type: string"
+            ],
+            "operations": ["Check losses"]
+          },
+          {
+            "id": "roles",
+            "name": "ContactRoles",
+            "uiName": {
+              "ja": "関係者の役割",
+              "en": "ContactRoles"
+            },
+            "apiName": "ContactRoles",
+            "kind": "API object",
+            "attributes": ["contactLocator: ulid", "roles: string[]"],
+            "operations": ["Add FNOL contact"]
+          }
+        ],
+        "relations": [
+          {
+            "from": "fnol",
+            "to": "loss",
+            "label": {
+              "ja": "損害を持つ",
+              "en": "has losses"
+            },
+            "cardinality": "1:N"
+          },
+          {
+            "from": "fnol",
+            "to": "roles",
+            "label": {
+              "ja": "関係者に役割を付ける",
+              "en": "assigns contact roles"
+            },
+            "cardinality": "1:N"
+          }
+        ],
+        "sources": [
+          {
+            "title": "First Notice of Loss API",
+            "url": "https://docs.socotra.com/api/claims"
+          },
+          {
+            "title": "FNOL coverage checks",
+            "url": "https://docs.socotra.com/features/claims/coverage-checks"
+          }
+        ],
+        "verifiedAt": "2026-12-05"
+      },
+      {
+        "id": "fhir-claims",
+        "service": "HL7 FHIR R5",
+        "title": {
+          "ja": "Claim・ClaimResponse・Coverage",
+          "en": "Claim, ClaimResponse, and Coverage"
+        },
+        "summary": {
+          "ja": "医療費の請求を Claim、査定の応答を ClaimResponse、保険や支払いの情報を Coverage として分けます。損害保険の事故受付とは対象が異なります。",
+          "en": "Claim requests healthcare reimbursement, ClaimResponse returns adjudication results, and Coverage describes insurance or payment coverage. Its domain differs from property-loss notices."
+        },
+        "objects": [
+          {
+            "id": "claim",
+            "name": "Claim",
+            "uiName": {
+              "ja": "医療費請求",
+              "en": "Claim"
+            },
+            "apiName": "Claim",
+            "kind": "FHIR resource",
+            "attributes": ["status: code", "use: code", "insurance: BackboneElement[]"],
+            "operations": []
+          },
+          {
+            "id": "response",
+            "name": "ClaimResponse",
+            "uiName": {
+              "ja": "査定結果",
+              "en": "ClaimResponse"
+            },
+            "apiName": "ClaimResponse",
+            "kind": "FHIR resource",
+            "attributes": ["outcome: code", "disposition: string", "decision: CodeableConcept"],
+            "operations": []
+          },
+          {
+            "id": "coverage",
+            "name": "Coverage",
+            "uiName": {
+              "ja": "保険・支払い情報",
+              "en": "Coverage"
+            },
+            "apiName": "Coverage",
+            "kind": "FHIR resource",
+            "attributes": ["status: code", "kind: code"],
+            "operations": []
+          }
+        ],
+        "relations": [
+          {
+            "from": "response",
+            "to": "claim",
+            "label": {
+              "ja": "request で元の請求を参照する",
+              "en": "references the request via request"
+            },
+            "cardinality": ""
+          },
+          {
+            "from": "claim",
+            "to": "coverage",
+            "label": {
+              "ja": "insurance.coverage で参照する",
+              "en": "references via insurance.coverage"
+            },
+            "cardinality": ""
+          }
+        ],
+        "sources": [
+          {
+            "title": "Claim (R5)",
+            "url": "https://hl7.org/fhir/R5/claim.html"
+          },
+          {
+            "title": "ClaimResponse (R5)",
+            "url": "https://hl7.org/fhir/R5/claimresponse.html"
+          },
+          {
+            "title": "Coverage (R5)",
+            "url": "https://hl7.org/fhir/R5/coverage.html"
+          }
+        ],
+        "verifiedAt": "2026-12-05"
+      }
+    ]
+  }
+]

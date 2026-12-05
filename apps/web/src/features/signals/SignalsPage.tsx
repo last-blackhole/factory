@@ -1,16 +1,18 @@
 import { useState } from "react";
 import { PageHead } from "@/components/PageHead.tsx";
 import { Alert, AlertDescription } from "@/components/ui/alert.tsx";
+import { Button } from "@/components/ui/button.tsx";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card.tsx";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group.tsx";
-import { InitiativeList } from "@/components/InitiativeList.tsx";
 import { useInitiatives } from "@/components/useInitiatives.ts";
 import { type Signal, useListSignals } from "@/generated/api.ts";
 import { useLocale } from "@/i18n/locale.ts";
 import { useMessages } from "@/i18n/messages.ts";
 import { signalsMessages } from "./messages.ts";
+import { RiceRanking } from "./RiceRanking.tsx";
 import { SignalBranches } from "./SignalBranches.tsx";
 import { SignalList } from "./SignalList.tsx";
+import { useSignalsDemo } from "./useSignalsDemo.ts";
 
 type Props = {
   // The initiative chosen in the URL (`?initiative=`).
@@ -42,15 +44,19 @@ export function SignalsPage({ selectedInitiativeId, onSelectInitiative }: Props)
     usage: t.kindUsage,
     competitor: t.kindCompetitor,
   };
-  const presentKinds = kinds.filter((k) => signals.data?.some((signal) => signal.kind === k));
-  const shown = signals.data?.filter((signal) => kind === null || signal.kind === kind);
+  const demo = useSignalsDemo(signals.data, initiatives.data);
+  const fedIn = demo.signals;
+  const presentKinds = kinds.filter((k) => fedIn?.some((signal) => signal.kind === k));
+  const shown = fedIn?.filter((signal) => kind === null || signal.kind === kind);
 
   // Choosing on one side highlights what is linked on the other. No lines are drawn.
-  const selectedSignal = signals.data?.find((signal) => signal.id === selectedSignalId);
+  // The API's initiatives and the ones the demo adds: a voice can be evidence for either.
+  const allInitiatives = [...(initiatives.data ?? []), ...demo.extras];
+  const selectedSignal = fedIn?.find((signal) => signal.id === selectedSignalId);
   const highlightedInitiativeIds = new Set(selectedSignal?.initiativeIds);
   const highlightedSignalIds = new Set(
     (selectedInitiativeId &&
-      signals.data
+      fedIn
         ?.filter((signal) => signal.initiativeIds.includes(selectedInitiativeId))
         .map((signal) => signal.id)) ||
       [],
@@ -69,7 +75,7 @@ export function SignalsPage({ selectedInitiativeId, onSelectInitiative }: Props)
     <div className="flex flex-col gap-6">
       <PageHead
         title={t.title}
-        meta={signals.data && t.counts(signals.data.length, presentKinds.length)}
+        meta={fedIn && t.counts(fedIn.length, presentKinds.length)}
         actions={
           presentKinds.length > 0 && (
             <ToggleGroup
@@ -105,14 +111,15 @@ export function SignalsPage({ selectedInitiativeId, onSelectInitiative }: Props)
               <AlertDescription>{t.loadFailed}</AlertDescription>
             </Alert>
           )}
-          {signals.data?.length === 0 && <p className="text-sm text-muted-foreground">{t.empty}</p>}
+          {fedIn?.length === 0 && <p className="text-sm text-muted-foreground">{t.empty}</p>}
           {shown && shown.length > 0 && (
             <SignalList
               signals={shown}
-              initiatives={initiatives.data ?? []}
+              initiatives={allInitiatives}
               kindLabel={kindLabel}
               selectedId={selectedSignalId}
               highlightedIds={highlightedSignalIds}
+              freshId={demo.freshId}
               onSelect={selectSignal}
             />
           )}
@@ -125,11 +132,29 @@ export function SignalsPage({ selectedInitiativeId, onSelectInitiative }: Props)
                 <h2 id="initiatives-heading">{t.initiativesHeading}</h2>
               </CardTitle>
             </CardHeader>
-            <CardContent>
-              <InitiativeList
+            <CardContent className="flex flex-col gap-3">
+              <div className="flex justify-end gap-1">
+                {demo.active && (
+                  <Button variant="ghost" size="sm" onClick={demo.end}>
+                    {t.replayEnd}
+                  </Button>
+                )}
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={!demo.canAdvance}
+                  onClick={demo.advance}
+                >
+                  {t.advanceWeek}
+                </Button>
+              </div>
+              <RiceRanking
                 selectedId={selectedInitiativeId}
                 highlightedIds={highlightedInitiativeIds}
                 onSelect={selectInitiative}
+                week={demo.week}
+                scores={demo.scores}
+                extras={demo.extras}
               />
             </CardContent>
             <CardFooter className="text-xs text-muted-foreground">{t.rankingNote}</CardFooter>
@@ -140,7 +165,7 @@ export function SignalsPage({ selectedInitiativeId, onSelectInitiative }: Props)
       <SignalBranches
         signal={selectedSignal ?? null}
         kindLabel={kindLabel}
-        linkedTitles={(initiatives.data ?? [])
+        linkedTitles={allInitiatives
           .filter((initiative) => selectedSignal?.initiativeIds.includes(initiative.id))
           .map((initiative) => initiative.title)}
         onClose={() => setChosenSignalId(null)}
