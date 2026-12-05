@@ -1,6 +1,7 @@
 // Code shared between the web app and the API lives here.
 export * from "./conclusion.ts";
 export * from "./decision.ts";
+export * from "./factory-run.ts";
 export * from "./gate.ts";
 export * from "./initiative.ts";
 export * from "./locale.ts";

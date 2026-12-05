@@ -349,3 +349,20 @@ export const decisionResults = sqliteTable(
     check("decision_results_not_blank_check", sql`length(trim(${table.workspace})) > 0`),
   ],
 );
+
+// A factory session that the decision screen started as a Claude Code routine (ADR 0054). Only the
+// facts of the start are stored. Whether it is still running, came back, or went silent is derived
+// on read from `decision_results`, so it never goes stale. Rows are only ever added.
+export const factoryRuns = sqliteTable(
+  "factory_runs",
+  {
+    // `claude_code_session_id` from the routine's fire response.
+    sessionId: text("session_id").primaryKey(),
+    decisionNumber: integer("decision_number")
+      .notNull()
+      .references(() => initiativeDecisions.number),
+    sessionUrl: text("session_url").notNull(),
+    startedAt: integer("started_at", { mode: "timestamp_ms" }).notNull(),
+  },
+  (table) => [index("factory_runs_decision_number_idx").on(table.decisionNumber, table.startedAt)],
+);

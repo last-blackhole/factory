@@ -372,6 +372,12 @@
           },
           "decision": {
             "$ref": "#/components/schemas/InitiativeDecision"
+          },
+          "runs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FactoryRun"
+            }
           }
         },
         "required": [
@@ -390,7 +396,8 @@
           "baseline",
           "candidates",
           "evidence",
-          "decision"
+          "decision",
+          "runs"
         ],
         "additionalProperties": false
       },
@@ -599,6 +606,42 @@
         ],
         "additionalProperties": false
       },
+      "FactoryRun": {
+        "type": "object",
+        "properties": {
+          "sessionUrl": {
+            "type": "string",
+            "format": "uri"
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "running",
+              "completed",
+              "abandoned",
+              "no_response"
+            ]
+          },
+          "pullRequests": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uri"
+            }
+          }
+        },
+        "required": [
+          "sessionUrl",
+          "startedAt",
+          "status",
+          "pullRequests"
+        ],
+        "additionalProperties": false
+      },
       "GateNotPassedResponse": {
         "type": "object",
         "properties": {
@@ -719,6 +762,62 @@
             ],
             "additionalProperties": false
           }
+        ]
+      },
+      "NotLaunchableResponse": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string",
+            "enum": [
+              "not_launchable"
+            ]
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "RunInProgressResponse": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string",
+            "enum": [
+              "run_in_progress"
+            ]
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "FireFailedResponse": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string",
+            "enum": [
+              "fire_failed"
+            ]
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "FactoryNotConfiguredResponse": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string",
+            "enum": [
+              "factory_not_configured"
+            ]
+          }
+        },
+        "required": [
+          "error"
         ]
       }
     },
@@ -1087,13 +1186,106 @@
         }
       }
     },
+    "/api/initiatives/{id}/runs": {
+      "post": {
+        "operationId": "launchFactoryRun",
+        "tags": [
+          "initiatives"
+        ],
+        "summary": "Start a factory session (a Claude Code routine) for the current decision of an initiative. The session reports its pull requests back through report_result",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "The run that was started",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "run": {
+                      "$ref": "#/components/schemas/FactoryRun"
+                    }
+                  },
+                  "required": [
+                    "run"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "There is no such initiative",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "not_launchable (no decision, or a decision not to build) or run_in_progress (a run of this decision has not come back yet)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/NotLaunchableResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/RunInProgressResponse"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "error",
+                    "mapping": {
+                      "not_launchable": "#/components/schemas/NotLaunchableResponse",
+                      "run_in_progress": "#/components/schemas/RunInProgressResponse"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "The routine refused to start",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FireFailedResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The routine's URL and token are not set",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FactoryNotConfiguredResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/demo/reset": {
       "post": {
         "operationId": "resetDemo",
         "tags": [
           "demo"
         ],
-        "summary": "Start the demo over: delete every initiative decision and put the decided initiatives back to in_review. Signals, evidence, initiatives and candidates are kept",
+        "summary": "Start the demo over: delete every initiative decision, with its results and factory runs, and put the decided initiatives back to in_review. Signals, evidence, initiatives and candidates are kept",
         "responses": {
           "200": {
             "description": "How many decisions were deleted",
