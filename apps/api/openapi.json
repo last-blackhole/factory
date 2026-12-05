@@ -1,0 +1,1132 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "c0mpiled-kfc API",
+    "version": "0.0.0"
+  },
+  "components": {
+    "schemas": {
+      "Decision": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "built",
+              "not_built",
+              "removed"
+            ]
+          },
+          "subject": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          },
+          "outcomeRef": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "hypothesisId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 200,
+            "default": null
+          },
+          "decidedBy": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "id": {
+            "type": "string"
+          },
+          "decidedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "kind",
+          "subject",
+          "reason",
+          "outcomeRef",
+          "decidedBy",
+          "id",
+          "decidedAt"
+        ]
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string"
+          },
+          "issues": {
+            "type": "array",
+            "items": {}
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "NewDecision": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "built",
+              "not_built",
+              "removed"
+            ]
+          },
+          "subject": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          },
+          "outcomeRef": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "hypothesisId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 200,
+            "default": null
+          },
+          "decidedBy": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          }
+        },
+        "required": [
+          "kind",
+          "subject",
+          "reason",
+          "outcomeRef",
+          "decidedBy"
+        ]
+      },
+      "Signal": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "deal",
+              "interview",
+              "inquiry",
+              "usage",
+              "competitor"
+            ]
+          },
+          "quote": {
+            "type": "string"
+          },
+          "source": {
+            "type": "object",
+            "properties": {
+              "location": {
+                "type": "string"
+              },
+              "position": {
+                "type": "string"
+              },
+              "fetchedAt": {
+                "type": "string",
+                "format": "date-time"
+              }
+            },
+            "required": [
+              "location",
+              "position",
+              "fetchedAt"
+            ],
+            "additionalProperties": false
+          },
+          "initiativeIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "quote",
+          "source",
+          "initiativeIds"
+        ],
+        "additionalProperties": false
+      },
+      "InitiativeSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "problem": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "proposed",
+              "in_review",
+              "agreed",
+              "re_review"
+            ]
+          },
+          "score": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "evidenceCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "gate": {
+            "$ref": "#/components/schemas/Gate"
+          },
+          "decisionId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "problem",
+          "status",
+          "score",
+          "evidenceCount",
+          "gate",
+          "decisionId"
+        ],
+        "additionalProperties": false
+      },
+      "Gate": {
+        "type": "object",
+        "properties": {
+          "userStory": {
+            "type": "boolean"
+          },
+          "alignment": {
+            "type": "boolean"
+          },
+          "reuse": {
+            "type": "boolean"
+          },
+          "evidence": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "userStory",
+          "alignment",
+          "reuse",
+          "evidence"
+        ],
+        "additionalProperties": false
+      },
+      "InitiativeDetail": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "problem": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "proposed",
+              "in_review",
+              "agreed",
+              "re_review"
+            ]
+          },
+          "score": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "evidenceCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "gate": {
+            "$ref": "#/components/schemas/Gate"
+          },
+          "decisionId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "userStory": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "persona": {
+                "type": "string"
+              },
+              "job": {
+                "type": "string"
+              },
+              "change": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "persona",
+              "job",
+              "change"
+            ],
+            "additionalProperties": false
+          },
+          "objective": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "keyResult": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "measurement": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "event": {
+                "type": "string"
+              },
+              "threshold": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "event",
+              "threshold"
+            ],
+            "additionalProperties": false
+          },
+          "baseline": {
+            "$ref": "#/components/schemas/ImpactCounts"
+          },
+          "candidates": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Candidate"
+            }
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Signal"
+            }
+          },
+          "decision": {
+            "$ref": "#/components/schemas/InitiativeDecision"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "problem",
+          "status",
+          "score",
+          "evidenceCount",
+          "gate",
+          "decisionId",
+          "userStory",
+          "objective",
+          "keyResult",
+          "measurement",
+          "baseline",
+          "candidates",
+          "evidence",
+          "decision"
+        ],
+        "additionalProperties": false
+      },
+      "ImpactCounts": {
+        "type": "object",
+        "properties": {
+          "navEntries": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "concepts": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "settings": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "operations": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "navEntries",
+          "concepts",
+          "settings",
+          "operations"
+        ],
+        "additionalProperties": false
+      },
+      "Candidate": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "approach": {
+            "type": "string",
+            "enum": [
+              "extend",
+              "replace",
+              "add"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "rice": {
+            "type": "object",
+            "properties": {
+              "reach": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "impact": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "enum": [
+                      0.25
+                    ]
+                  },
+                  {
+                    "type": "number",
+                    "enum": [
+                      0.5
+                    ]
+                  },
+                  {
+                    "type": "number",
+                    "enum": [
+                      1
+                    ]
+                  },
+                  {
+                    "type": "number",
+                    "enum": [
+                      2
+                    ]
+                  },
+                  {
+                    "type": "number",
+                    "enum": [
+                      3
+                    ]
+                  }
+                ]
+              },
+              "confidence": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 1
+              },
+              "effort": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            },
+            "required": [
+              "reach",
+              "impact",
+              "confidence",
+              "effort"
+            ],
+            "additionalProperties": false
+          },
+          "score": {
+            "type": "number"
+          },
+          "planned": {
+            "$ref": "#/components/schemas/ImpactCounts"
+          },
+          "reuses": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "approach",
+          "title",
+          "summary",
+          "rice",
+          "score",
+          "planned",
+          "reuses"
+        ],
+        "additionalProperties": false
+      },
+      "InitiativeDecision": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "initiativeId": {
+            "type": "string"
+          },
+          "conclusion": {
+            "type": "string",
+            "enum": [
+              "build",
+              "reuse",
+              "merge",
+              "trial",
+              "dont_build"
+            ]
+          },
+          "candidateId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reason": {
+            "type": "string"
+          },
+          "scheduledOn": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "judgedOn": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "decidedBy": {
+            "type": "string"
+          },
+          "decidedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "prompt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "initiativeId",
+          "conclusion",
+          "candidateId",
+          "reason",
+          "scheduledOn",
+          "judgedOn",
+          "decidedBy",
+          "decidedAt",
+          "prompt"
+        ],
+        "additionalProperties": false
+      },
+      "GateNotPassedResponse": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string",
+            "enum": [
+              "gate_not_passed"
+            ]
+          },
+          "gate": {
+            "$ref": "#/components/schemas/Gate"
+          }
+        },
+        "required": [
+          "error",
+          "gate"
+        ]
+      },
+      "DecisionConflictResponse": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string",
+            "enum": [
+              "decision_conflict"
+            ]
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "NewInitiativeDecision": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "choice": {
+                "type": "string",
+                "enum": [
+                  "dont_build"
+                ]
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4000
+              },
+              "decidedBy": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              },
+              "locale": {
+                "type": "string",
+                "enum": [
+                  "ja",
+                  "en"
+                ]
+              }
+            },
+            "required": [
+              "choice",
+              "reason",
+              "decidedBy",
+              "locale"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "choice": {
+                "type": "string",
+                "enum": [
+                  "adopt",
+                  "trial"
+                ]
+              },
+              "candidateId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "scheduledOn": {
+                "type": "string",
+                "format": "date"
+              },
+              "judgedOn": {
+                "type": "string",
+                "format": "date"
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4000
+              },
+              "decidedBy": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              },
+              "locale": {
+                "type": "string",
+                "enum": [
+                  "ja",
+                  "en"
+                ]
+              }
+            },
+            "required": [
+              "choice",
+              "candidateId",
+              "scheduledOn",
+              "judgedOn",
+              "reason",
+              "decidedBy",
+              "locale"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "parameters": {}
+  },
+  "paths": {
+    "/api/health": {
+      "get": {
+        "operationId": "getHealth",
+        "tags": [
+          "system"
+        ],
+        "summary": "Check that the API is up",
+        "responses": {
+          "200": {
+            "description": "The API is up",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    }
+                  },
+                  "required": [
+                    "ok"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/decisions": {
+      "get": {
+        "operationId": "listDecisions",
+        "tags": [
+          "decisions"
+        ],
+        "summary": "List the latest 100 decisions, newest first",
+        "responses": {
+          "200": {
+            "description": "The decisions",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "decisions": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Decision"
+                      }
+                    }
+                  },
+                  "required": [
+                    "decisions"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "createDecision",
+        "tags": [
+          "decisions"
+        ],
+        "summary": "Record a decision. Decisions are only ever added, never updated or deleted",
+        "requestBody": {
+          "description": "The decision to record",
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewDecision"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The recorded decision",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "decision": {
+                      "$ref": "#/components/schemas/Decision"
+                    }
+                  },
+                  "required": [
+                    "decision"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The decision is invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/signals": {
+      "get": {
+        "operationId": "listSignals",
+        "tags": [
+          "signals"
+        ],
+        "summary": "List the signals (voices), newest fetched first",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ja",
+                "en"
+              ],
+              "default": "ja"
+            },
+            "required": false,
+            "name": "locale",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The signals",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "signals": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Signal"
+                      }
+                    }
+                  },
+                  "required": [
+                    "signals"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/initiatives": {
+      "get": {
+        "operationId": "listInitiatives",
+        "tags": [
+          "initiatives"
+        ],
+        "summary": "List the initiatives: not yet agreed ones by best RICE score, then agreed ones by newest decision",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ja",
+                "en"
+              ],
+              "default": "ja"
+            },
+            "required": false,
+            "name": "locale",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The initiatives",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "initiatives": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/InitiativeSummary"
+                      }
+                    }
+                  },
+                  "required": [
+                    "initiatives"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/initiatives/{id}": {
+      "get": {
+        "operationId": "getInitiative",
+        "tags": [
+          "initiatives"
+        ],
+        "summary": "Get an initiative with its candidates, evidence, Gate and current decision",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ja",
+                "en"
+              ],
+              "default": "ja"
+            },
+            "required": false,
+            "name": "locale",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The initiative",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "initiative": {
+                      "$ref": "#/components/schemas/InitiativeDetail"
+                    }
+                  },
+                  "required": [
+                    "initiative"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "There is no such initiative",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/initiatives/{id}/decisions": {
+      "post": {
+        "operationId": "createInitiativeDecision",
+        "tags": [
+          "initiatives"
+        ],
+        "summary": "Agree on an initiative: add a decision, which becomes the current one, and set the initiative to agreed. Decisions are only ever added",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "description": "The decision to add",
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewInitiativeDecision"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The decision that was added",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "decision": {
+                      "$ref": "#/components/schemas/InitiativeDecision"
+                    }
+                  },
+                  "required": [
+                    "decision"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "invalid_decision (the input does not fit the schema, or the candidate is not this initiative's) or measurement_required (the initiative has no measurement)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "There is no such initiative",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "gate_not_passed (a check is missing; `gate` says which) or decision_conflict (another decision took the number first)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/GateNotPassedResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DecisionConflictResponse"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "error",
+                    "mapping": {
+                      "gate_not_passed": "#/components/schemas/GateNotPassedResponse",
+                      "decision_conflict": "#/components/schemas/DecisionConflictResponse"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/demo/reset": {
+      "post": {
+        "operationId": "resetDemo",
+        "tags": [
+          "demo"
+        ],
+        "summary": "Start the demo over: delete every initiative decision and put the decided initiatives back to in_review. Signals, evidence, initiatives and candidates are kept",
+        "responses": {
+          "200": {
+            "description": "How many decisions were deleted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "deletedDecisions": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "deletedDecisions"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "demo_reset_disabled (the environment does not turn the reset on, as in production)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "webhooks": {}
+}

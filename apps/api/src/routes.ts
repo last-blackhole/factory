@@ -1,0 +1,159 @@
+// The API contract: every route, with its request and response schemas.
+// `app.ts` implements these routes, and the OpenAPI document is generated from them.
+import { createRoute, z } from "@hono/zod-openapi";
+import {
+  decisionSchema,
+  gateSchema,
+  initiativeDecisionSchema,
+  initiativeDetailSchema,
+  initiativeSummarySchema,
+  newDecisionSchema,
+  newInitiativeDecisionSchema,
+  localeSchema,
+  signalSchema,
+} from "@kfc/shared";
+
+// Named with `.meta`, not `.openapi`: `.openapi` is only on schemas created after
+// @hono/zod-openapi is loaded, which depends on import order.
+const Decision = decisionSchema.meta({ id: "Decision" });
+const NewDecision = newDecisionSchema.meta({ id: "NewDecision" });
+
+export const ErrorResponse = z
+  .object({
+    error: z.string(),
+    issues: z.array(z.unknown()).optional(),
+  })
+  .openapi("ErrorResponse");
+
+// The language of the demo text. Scores, order and Gate never depend on it.
+const localeQuery = z.object({ locale: localeSchema.default("ja") });
+
+const json = <T extends z.ZodType>(schema: T, description: string) => ({
+  content: { "application/json": { schema } },
+  description,
+});
+
+export const healthRoute = createRoute({
+  method: "get",
+  path: "/health",
+  operationId: "getHealth",
+  tags: ["system"],
+  summary: "Check that the API is up",
+  responses: {
+    200: json(z.object({ ok: z.literal(true) }), "The API is up"),
+  },
+});
+
+export const listDecisionsRoute = createRoute({
+  method: "get",
+  path: "/decisions",
+  operationId: "listDecisions",
+  tags: ["decisions"],
+  summary: "List the latest 100 decisions, newest first",
+  responses: {
+    200: json(z.object({ decisions: z.array(Decision) }), "The decisions"),
+  },
+});
+
+export const createDecisionRoute = createRoute({
+  method: "post",
+  path: "/decisions",
+  operationId: "createDecision",
+  tags: ["decisions"],
+  summary: "Record a decision. Decisions are only ever added, never updated or deleted",
+  request: {
+    body: { ...json(NewDecision, "The decision to record"), required: true },
+  },
+  responses: {
+    201: json(z.object({ decision: Decision }), "The recorded decision"),
+    400: json(ErrorResponse, "The decision is invalid"),
+  },
+});
+
+export const listSignalsRoute = createRoute({
+  method: "get",
+  path: "/signals",
+  operationId: "listSignals",
+  tags: ["signals"],
+  summary: "List the signals (voices), newest fetched first",
+  request: { query: localeQuery },
+  responses: {
+    200: json(z.object({ signals: z.array(signalSchema) }), "The signals"),
+  },
+});
+
+export const listInitiativesRoute = createRoute({
+  method: "get",
+  path: "/initiatives",
+  operationId: "listInitiatives",
+  tags: ["initiatives"],
+  summary:
+    "List the initiatives: not yet agreed ones by best RICE score, then agreed ones by newest decision",
+  request: { query: localeQuery },
+  responses: {
+    200: json(z.object({ initiatives: z.array(initiativeSummarySchema) }), "The initiatives"),
+  },
+});
+
+const initiativeParams = z.object({ id: z.string() });
+
+export const getInitiativeRoute = createRoute({
+  method: "get",
+  path: "/initiatives/{id}",
+  operationId: "getInitiative",
+  tags: ["initiatives"],
+  summary: "Get an initiative with its candidates, evidence, Gate and current decision",
+  request: { params: initiativeParams, query: localeQuery },
+  responses: {
+    200: json(z.object({ initiative: initiativeDetailSchema }), "The initiative"),
+    404: json(ErrorResponse, "There is no such initiative"),
+  },
+});
+
+const GateNotPassed = z
+  .object({ error: z.literal("gate_not_passed"), gate: gateSchema })
+  .meta({ id: "GateNotPassedResponse" });
+const DecisionConflict = z
+  .object({ error: z.literal("decision_conflict") })
+  .meta({ id: "DecisionConflictResponse" });
+
+export const createInitiativeDecisionRoute = createRoute({
+  method: "post",
+  path: "/initiatives/{id}/decisions",
+  operationId: "createInitiativeDecision",
+  tags: ["initiatives"],
+  summary:
+    "Agree on an initiative: add a decision, which becomes the current one, and set the initiative to agreed. Decisions are only ever added",
+  request: {
+    params: initiativeParams,
+    body: { ...json(newInitiativeDecisionSchema, "The decision to add"), required: true },
+  },
+  responses: {
+    201: json(z.object({ decision: initiativeDecisionSchema }), "The decision that was added"),
+    400: json(
+      ErrorResponse,
+      "invalid_decision (the input does not fit the schema, or the candidate is not this initiative's) or measurement_required (the initiative has no measurement)",
+    ),
+    404: json(ErrorResponse, "There is no such initiative"),
+    409: json(
+      z.discriminatedUnion("error", [GateNotPassed, DecisionConflict]),
+      "gate_not_passed (a check is missing; `gate` says which) or decision_conflict (another decision took the number first)",
+    ),
+  },
+});
+
+export const resetDemoRoute = createRoute({
+  method: "post",
+  path: "/demo/reset",
+  operationId: "resetDemo",
+  tags: ["demo"],
+  summary:
+    "Start the demo over: delete every initiative decision and put the decided initiatives back to in_review. Signals, evidence, initiatives and candidates are kept",
+  responses: {
+    200: json(z.object({ deletedDecisions: z.int().min(0) }), "How many decisions were deleted"),
+    404: json(
+      ErrorResponse,
+      "demo_reset_disabled (the environment does not turn the reset on, as in production)",
+    ),
+  },
+});
