@@ -12,9 +12,9 @@ afterEach(cleanup);
 describe("world ontology screen", () => {
   test("opens from the sidebar", async () => {
     renderApp("/world-ontology");
-    await screen.findByRole("heading", { name: "World ontology" });
+    await screen.findByRole("heading", { name: "World Ontology" });
     const nav = screen.getByRole("navigation", { name: "メイン" });
-    const link = within(nav).getByRole("link", { name: "World ontology" });
+    const link = within(nav).getByRole("link", { name: "World Ontology" });
     expect(link.getAttribute("href")).toBe("/world-ontology");
     expect(link.hasAttribute("data-active")).toBe(true);
     expect(screen.getByText("まだオブジェクトがありません。")).toBeDefined();

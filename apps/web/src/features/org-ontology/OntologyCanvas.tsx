@@ -1,28 +1,11 @@
 import { cn } from "cn";
 import { type PointerEvent, type Ref, useRef, useState } from "react";
-import type { Actor, OntologyObject, OntologyRelation } from "./ontology-data.ts";
+import type { OntologyObject, OntologyRelation } from "./ontology-data.ts";
 import { type ActorFilter, isOutOfRole, neighborhood } from "./ontology-view.ts";
-import {
-  type Box,
-  type Detail,
-  FIELD_ROW,
-  HEAD,
-  NAME_SIZE,
-  type Point,
-  routeEdge,
-  shownFields,
-  SMALL_SIZE,
-} from "./layout.ts";
+import { type Box, CARD, type Detail, type Point, routeEdge, SMALL_SIZE } from "./layout.ts";
 import type { View } from "./viewport.ts";
 
-// Tailwind needs the class names written out in full.
-const actorFill: Record<Actor, string> = {
-  user: "fill-actor-user",
-  admin: "fill-actor-admin",
-  auto: "fill-actor-auto",
-};
-
-// The header of a card when every field shows, one color per group.
+// Tailwind needs the class names written out in full. The header of a card, one color per group.
 const entityFill = [
   "fill-entity-1",
   "fill-entity-2",
@@ -30,6 +13,10 @@ const entityFill = [
   "fill-entity-4",
   "fill-entity-5",
   "fill-entity-6",
+  "fill-entity-7",
+  "fill-entity-8",
+  "fill-entity-9",
+  "fill-entity-10",
 ];
 const groupFill = (groupIds: string[], group: string) =>
   entityFill[Math.max(0, groupIds.indexOf(group)) % entityFill.length] ?? "fill-entity-1";
@@ -51,7 +38,6 @@ type Props = {
   relations: OntologyRelation[];
   boxes: ReadonlyMap<string, Box>;
   detail: Detail;
-  actorLabel: Record<Actor, string>;
   actorFilter: ActorFilter;
   showAllLabels: boolean;
   selectedId: string | null;
@@ -105,6 +91,10 @@ export function OntologyCanvas(props: Props) {
     return a && b ? [{ r, route: routeEdge(a, b) }] : [];
   });
   const edgeDimmed = (r: OntologyRelation) => focus !== null && !focus.relations.has(r);
+  const edgeStroke = (r: OntologyRelation) =>
+    hoveredEdge === r ? "stroke-ring" : "stroke-entity-line";
+  const edgeWidth = (r: OntologyRelation) =>
+    focus?.relations.has(r) || hoveredEdge === r ? 1.8 : 1.2;
 
   return (
     <svg
@@ -132,12 +122,9 @@ export function OntologyCanvas(props: Props) {
               <path
                 d={route.d}
                 fill="none"
-                className={cn(
-                  "stroke-muted-foreground",
-                  focus?.relations.has(r) && "stroke-foreground",
-                  hoveredEdge === r && "stroke-ring",
-                )}
-                strokeWidth={focus?.relations.has(r) || hoveredEdge === r ? 1.8 : 1.1}
+                strokeLinejoin="round"
+                className={edgeStroke(r)}
+                strokeWidth={edgeWidth(r)}
               />
               {/* A wider, invisible line that is easier to hover. */}
               <path d={route.d} fill="none" stroke="transparent" strokeWidth={12} />
@@ -158,7 +145,6 @@ export function OntologyCanvas(props: Props) {
                 box={box}
                 detail={detail}
                 headerFill={groupFill(props.groupIds, o.group)}
-                actorLabel={props.actorLabel[o.actor]}
                 dimmed={dimmed}
                 selected={o.id === selectedId}
                 matched={props.matches.has(o.id)}
@@ -191,7 +177,7 @@ export function OntologyCanvas(props: Props) {
                   y={route.start.y - 5}
                   textAnchor={route.startSide === 1 ? "start" : "end"}
                   fontSize={10}
-                  className="fill-muted-foreground"
+                  className="fill-entity-card font-mono"
                 >
                   {r.fromCard}
                 </text>
@@ -200,7 +186,7 @@ export function OntologyCanvas(props: Props) {
                   y={route.end.y - 5}
                   textAnchor={route.endSide === 1 ? "start" : "end"}
                   fontSize={10}
-                  className="fill-muted-foreground"
+                  className="fill-entity-card font-mono"
                 >
                   {r.toCard}
                 </text>
@@ -231,7 +217,6 @@ type NodeProps = {
   box: Box;
   detail: Detail;
   headerFill: string;
-  actorLabel: string;
   dimmed: boolean;
   selected: boolean;
   matched: boolean;
@@ -246,12 +231,13 @@ type NodeProps = {
 const frame = (selected: boolean, matched: boolean) => {
   if (selected) return { className: "stroke-ring", strokeWidth: 2.5 };
   if (matched) return { className: "stroke-brand", strokeWidth: 1.8, strokeDasharray: "4 3" };
-  return { className: "stroke-border", strokeWidth: 1 };
+  return { className: "stroke-entity-outline", strokeWidth: 1 };
 };
 
 function Node(props: NodeProps) {
-  const { object, box, detail, headerFill, actorLabel, dimmed, selected, matched, ...on } = props;
+  const { object, box, detail, headerFill, dimmed, selected, matched, ...on } = props;
   const { className: outline, ...stroke } = frame(selected, matched);
+  const radius = CARD.radius;
   return (
     <g
       role="button"
@@ -271,7 +257,7 @@ function Node(props: NodeProps) {
         on.onActivate();
       }}
     >
-      <rect width={box.w} height={box.h} rx={8} className="fill-card" />
+      <rect width={box.w} height={box.h} rx={radius} className="fill-card" />
       {/* The keyboard focus: a ring around the box, only when focused from the keyboard. */}
       <rect
         data-focus-ring
@@ -279,119 +265,60 @@ function Node(props: NodeProps) {
         y={-4}
         width={box.w + 8}
         height={box.h + 8}
-        rx={11}
+        rx={radius + 3}
         fill="none"
         strokeWidth={2}
         className="hidden stroke-ring group-focus-visible:block"
       />
-      {detail === "simple" && (
-        <>
-          <rect
-            x={0}
-            y={6}
-            width={4}
-            height={box.h - 12}
-            rx={2}
-            className={actorFill[object.actor]}
-          />
-          <text x={14} y={21} fontSize={NAME_SIZE} className="fill-foreground font-medium">
-            {object.name}
-          </text>
-        </>
-      )}
-      {detail === "standard" && (
-        <>
-          <rect
-            x={0}
-            y={6}
-            width={4}
-            height={box.h - 12}
-            rx={2}
-            className={actorFill[object.actor]}
-          />
-          <NodeDetails object={object} width={box.w} detail={detail} actorLabel={actorLabel} />
-        </>
-      )}
-      {detail === "full" && (
-        <NodeCard object={object} box={box} headerFill={headerFill} actorLabel={actorLabel} />
-      )}
-      {/* Drawn last, so the outline stays on top of the colored header. */}
-      <rect
-        width={box.w}
-        height={box.h}
-        rx={8}
-        fill="none"
-        className={outline}
-        {...(detail === "full" && !selected && !matched ? { strokeWidth: 1.5 } : stroke)}
+      <NodeCard
+        object={object}
+        box={box}
+        fields={detail === "full" ? object.fields : []}
+        headerFill={headerFill}
       />
+      {/* Drawn last, so the outline stays on top of the colored header. */}
+      <rect width={box.w} height={box.h} rx={radius} fill="none" className={outline} {...stroke} />
     </g>
   );
 }
 
-// The name, the subtitle with who works with the object, and the fields the detail level shows.
-function NodeDetails(props: {
-  object: OntologyObject;
-  width: number;
-  detail: Detail;
-  actorLabel: string;
-}) {
-  const { object } = props;
-  const fields = shownFields(object, props.detail);
-  return (
-    <>
-      <text x={14} y={20} fontSize={NAME_SIZE} className="fill-foreground font-medium">
-        {object.name}
-      </text>
-      <text x={14} y={37} fontSize={SMALL_SIZE} className="fill-muted-foreground">
-        <tspan className={actorFill[object.actor]}>● </tspan>
-        {object.sub} · {props.actorLabel}
-      </text>
-      {fields.length > 0 && (
-        <line x1={0} x2={props.width} y1={HEAD} y2={HEAD} className="stroke-border" />
-      )}
-      {fields.map((f, i) => (
-        <text
-          key={f.name}
-          x={14}
-          y={HEAD + 18 + i * FIELD_ROW}
-          fontSize={SMALL_SIZE}
-          className={f.key ? "fill-foreground" : "fill-muted-foreground"}
-        >
-          {f.key ? "◆ " : "· "}
-          {f.name}
-        </text>
-      ))}
-    </>
-  );
-}
-
-// Every field: a card whose header, in the group's color, holds the name, and whose body lists the
-// fields in monospace.
+// A card whose header, in the group's color, holds the name. Below it, the fields it is given, in
+// monospace. With no fields, the card is the header alone.
 function NodeCard(props: {
   object: OntologyObject;
   box: Box;
+  fields: OntologyObject["fields"];
   headerFill: string;
-  actorLabel: string;
 }) {
-  const { object, box } = props;
+  const { object, box, fields } = props;
+  const r = CARD.radius;
   return (
     <>
-      {/* Rounded at the top only: a rounded rectangle, with its bottom corners squared off. */}
-      <rect width={box.w} height={HEAD} rx={8} className={props.headerFill} />
-      <rect y={HEAD - 8} width={box.w} height={8} className={props.headerFill} />
-      <text x={14} y={21} fontSize={NAME_SIZE} className="fill-brand-foreground font-semibold">
+      {fields.length === 0 ? (
+        <rect width={box.w} height={CARD.head} rx={r} className={props.headerFill} />
+      ) : (
+        // Rounded at the top only.
+        <path
+          d={`M0 ${r}a${r} ${r} 0 0 1 ${r}-${r}h${box.w - 2 * r}a${r} ${r} 0 0 1 ${r} ${r}v${CARD.head - r}H0z`}
+          className={props.headerFill}
+        />
+      )}
+      <text
+        x={CARD.padX}
+        y={CARD.head / 2}
+        dominantBaseline="central"
+        fontSize={CARD.nameSize}
+        className="fill-brand-foreground font-semibold"
+      >
         {object.name}
       </text>
-      <text x={14} y={37} fontSize={SMALL_SIZE} className="fill-brand-foreground opacity-80">
-        {object.sub} · {props.actorLabel}
-      </text>
-      {object.fields.map((f, i) => (
+      {fields.map((f, i) => (
         <text
           key={f.name}
-          x={14}
-          y={HEAD + 18 + i * FIELD_ROW}
+          x={CARD.padX}
+          y={CARD.head + CARD.baseline + i * CARD.row}
           fontSize={SMALL_SIZE}
-          className={cn("font-mono", f.key ? "fill-foreground" : "fill-muted-foreground")}
+          className="fill-entity-field font-mono"
         >
           {f.name}
         </text>

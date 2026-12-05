@@ -11,7 +11,7 @@ afterEach(cleanup);
 
 const open = async () => {
   renderApp("/org-ontology");
-  await screen.findByRole("heading", { name: "Org ontology" });
+  await screen.findByRole("heading", { name: "Org Ontology" });
   const sidebar = screen.getByRole("complementary");
   const diagram = screen.getByRole("group", { name: "オブジェクトとつながりの図" });
   return { sidebar, diagram };
@@ -24,7 +24,7 @@ describe("org ontology screen", () => {
   test("opens from the sidebar and draws every object and relation", async () => {
     const { sidebar, diagram } = await open();
     const nav = screen.getByRole("navigation", { name: "メイン" });
-    expect(within(nav).getByRole("link", { name: "Org ontology" }).getAttribute("href")).toBe(
+    expect(within(nav).getByRole("link", { name: "Org Ontology" }).getAttribute("href")).toBe(
       "/org-ontology",
     );
     expect(within(sidebar).getByText("21 / 21")).toBeDefined();
@@ -134,16 +134,14 @@ describe("org ontology screen", () => {
     expect(node(diagram, "発話").getAttribute("class")).toContain("opacity-25");
   });
 
-  test("the detail level shows the name, the key fields, or every field", async () => {
+  test("the detail level shows every field, or the name alone", async () => {
     const { diagram } = await open();
-    const c = node(diagram, "契約");
     const levels = within(screen.getByRole("group", { name: "詳細度" }));
-    expect(c.textContent).toContain("policy_number");
-    expect(c.textContent).not.toContain("end_date");
-    fireEvent.click(levels.getByRole("button", { name: "全項目" }));
     expect(node(diagram, "契約").textContent).toContain("end_date");
     fireEvent.click(levels.getByRole("button", { name: "簡易" }));
     expect(node(diagram, "契約").textContent).toBe("契約");
+    fireEvent.click(levels.getByRole("button", { name: "全項目" }));
+    expect(node(diagram, "契約").textContent).toContain("end_date");
   });
 
   test("relation names show on hover, or always when asked", async () => {

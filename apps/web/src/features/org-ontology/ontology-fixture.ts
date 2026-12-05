@@ -16,12 +16,7 @@ export const NEUTRAL_ONTOLOGY: OntologyData = {
       sub: "サブタイトルA",
       group: "g1",
       actor: "user",
-      fields: [
-        { name: "項目1", key: true },
-        { name: "項目2", key: true },
-        { name: "項目3", key: false },
-        { name: "項目4", key: false },
-      ],
+      fields: [{ name: "項目1" }, { name: "項目2" }, { name: "項目3" }, { name: "項目4" }],
     },
     {
       id: "b",
@@ -29,11 +24,7 @@ export const NEUTRAL_ONTOLOGY: OntologyData = {
       sub: "サブタイトルB",
       group: "g1",
       actor: "user",
-      fields: [
-        { name: "項目1", key: true },
-        { name: "項目2", key: false },
-        { name: "項目3", key: false },
-      ],
+      fields: [{ name: "項目1" }, { name: "項目2" }, { name: "項目3" }],
     },
     {
       id: "c",
@@ -42,11 +33,11 @@ export const NEUTRAL_ONTOLOGY: OntologyData = {
       group: "g1",
       actor: "admin",
       fields: [
-        { name: "項目1", key: true },
-        { name: "項目2", key: true },
-        { name: "項目3", key: false },
-        { name: "項目4", key: false },
-        { name: "項目5", key: false },
+        { name: "項目1" },
+        { name: "項目2" },
+        { name: "項目3" },
+        { name: "項目4" },
+        { name: "項目5" },
       ],
     },
     {
@@ -55,10 +46,7 @@ export const NEUTRAL_ONTOLOGY: OntologyData = {
       sub: "サブタイトルD",
       group: "g1",
       actor: "auto",
-      fields: [
-        { name: "項目1", key: true },
-        { name: "項目2", key: false },
-      ],
+      fields: [{ name: "項目1" }, { name: "項目2" }],
     },
     {
       id: "e",
@@ -66,11 +54,7 @@ export const NEUTRAL_ONTOLOGY: OntologyData = {
       sub: "サブタイトルE",
       group: "g1",
       actor: "user",
-      fields: [
-        { name: "項目1", key: true },
-        { name: "項目2", key: false },
-        { name: "項目3", key: false },
-      ],
+      fields: [{ name: "項目1" }, { name: "項目2" }, { name: "項目3" }],
     },
     {
       id: "f",
@@ -78,11 +62,7 @@ export const NEUTRAL_ONTOLOGY: OntologyData = {
       sub: "サブタイトルF",
       group: "g2",
       actor: "admin",
-      fields: [
-        { name: "項目1", key: true },
-        { name: "項目2", key: true },
-        { name: "項目3", key: false },
-      ],
+      fields: [{ name: "項目1" }, { name: "項目2" }, { name: "項目3" }],
     },
     {
       id: "g",
@@ -90,12 +70,7 @@ export const NEUTRAL_ONTOLOGY: OntologyData = {
       sub: "サブタイトルG",
       group: "g2",
       actor: "user",
-      fields: [
-        { name: "項目1", key: true },
-        { name: "項目2", key: false },
-        { name: "項目3", key: false },
-        { name: "項目4", key: false },
-      ],
+      fields: [{ name: "項目1" }, { name: "項目2" }, { name: "項目3" }, { name: "項目4" }],
     },
     {
       id: "h",
@@ -103,10 +78,7 @@ export const NEUTRAL_ONTOLOGY: OntologyData = {
       sub: "サブタイトルH",
       group: "g2",
       actor: "auto",
-      fields: [
-        { name: "項目1", key: true },
-        { name: "項目2", key: false },
-      ],
+      fields: [{ name: "項目1" }, { name: "項目2" }],
     },
     {
       id: "i",
@@ -114,11 +86,7 @@ export const NEUTRAL_ONTOLOGY: OntologyData = {
       sub: "サブタイトルI",
       group: "g2",
       actor: "admin",
-      fields: [
-        { name: "項目1", key: true },
-        { name: "項目2", key: true },
-        { name: "項目3", key: false },
-      ],
+      fields: [{ name: "項目1" }, { name: "項目2" }, { name: "項目3" }],
     },
     {
       id: "j",
@@ -126,10 +94,7 @@ export const NEUTRAL_ONTOLOGY: OntologyData = {
       sub: "サブタイトルJ",
       group: "g2",
       actor: "user",
-      fields: [
-        { name: "項目1", key: true },
-        { name: "項目2", key: false },
-      ],
+      fields: [{ name: "項目1" }, { name: "項目2" }],
     },
     {
       id: "k",
@@ -137,11 +102,7 @@ export const NEUTRAL_ONTOLOGY: OntologyData = {
       sub: "サブタイトルK",
       group: "g3",
       actor: "auto",
-      fields: [
-        { name: "項目1", key: true },
-        { name: "項目2", key: false },
-        { name: "項目3", key: false },
-      ],
+      fields: [{ name: "項目1" }, { name: "項目2" }, { name: "項目3" }],
     },
     {
       id: "l",
@@ -149,12 +110,7 @@ export const NEUTRAL_ONTOLOGY: OntologyData = {
       sub: "サブタイトルL",
       group: "g3",
       actor: "admin",
-      fields: [
-        { name: "項目1", key: true },
-        { name: "項目2", key: true },
-        { name: "項目3", key: false },
-        { name: "項目4", key: false },
-      ],
+      fields: [{ name: "項目1" }, { name: "項目2" }, { name: "項目3" }, { name: "項目4" }],
     },
     {
       id: "m",
@@ -162,10 +118,7 @@ export const NEUTRAL_ONTOLOGY: OntologyData = {
       sub: "サブタイトルM",
       group: "g3",
       actor: "user",
-      fields: [
-        { name: "項目1", key: true },
-        { name: "項目2", key: false },
-      ],
+      fields: [{ name: "項目1" }, { name: "項目2" }],
     },
     {
       id: "n",
@@ -173,11 +126,7 @@ export const NEUTRAL_ONTOLOGY: OntologyData = {
       sub: "サブタイトルN",
       group: "g3",
       actor: "auto",
-      fields: [
-        { name: "項目1", key: true },
-        { name: "項目2", key: false },
-        { name: "項目3", key: false },
-      ],
+      fields: [{ name: "項目1" }, { name: "項目2" }, { name: "項目3" }],
     },
     {
       id: "o",
@@ -185,10 +134,7 @@ export const NEUTRAL_ONTOLOGY: OntologyData = {
       sub: "サブタイトルO",
       group: "g3",
       actor: "admin",
-      fields: [
-        { name: "項目1", key: true },
-        { name: "項目2", key: false },
-      ],
+      fields: [{ name: "項目1" }, { name: "項目2" }],
     },
     {
       id: "p",
@@ -196,11 +142,7 @@ export const NEUTRAL_ONTOLOGY: OntologyData = {
       sub: "サブタイトルP",
       group: "g4",
       actor: "user",
-      fields: [
-        { name: "項目1", key: true },
-        { name: "項目2", key: true },
-        { name: "項目3", key: false },
-      ],
+      fields: [{ name: "項目1" }, { name: "項目2" }, { name: "項目3" }],
     },
     {
       id: "q",
@@ -208,11 +150,7 @@ export const NEUTRAL_ONTOLOGY: OntologyData = {
       sub: "サブタイトルQ",
       group: "g4",
       actor: "admin",
-      fields: [
-        { name: "項目1", key: true },
-        { name: "項目2", key: false },
-        { name: "項目3", key: false },
-      ],
+      fields: [{ name: "項目1" }, { name: "項目2" }, { name: "項目3" }],
     },
     {
       id: "r",
@@ -220,10 +158,7 @@ export const NEUTRAL_ONTOLOGY: OntologyData = {
       sub: "サブタイトルR",
       group: "g4",
       actor: "auto",
-      fields: [
-        { name: "項目1", key: true },
-        { name: "項目2", key: false },
-      ],
+      fields: [{ name: "項目1" }, { name: "項目2" }],
     },
     {
       id: "s",
@@ -231,12 +166,7 @@ export const NEUTRAL_ONTOLOGY: OntologyData = {
       sub: "サブタイトルS",
       group: "g4",
       actor: "auto",
-      fields: [
-        { name: "項目1", key: true },
-        { name: "項目2", key: false },
-        { name: "項目3", key: false },
-        { name: "項目4", key: false },
-      ],
+      fields: [{ name: "項目1" }, { name: "項目2" }, { name: "項目3" }, { name: "項目4" }],
     },
     {
       id: "t",
@@ -244,10 +174,7 @@ export const NEUTRAL_ONTOLOGY: OntologyData = {
       sub: "サブタイトルT",
       group: "g4",
       actor: "admin",
-      fields: [
-        { name: "項目1", key: true },
-        { name: "項目2", key: false },
-      ],
+      fields: [{ name: "項目1" }, { name: "項目2" }],
     },
   ],
   relations: [

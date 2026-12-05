@@ -2,7 +2,7 @@ import { defineMessages } from "@/i18n/messages.ts";
 
 export const orgOntologyMessages = defineMessages({
   ja: {
-    title: "Org ontology",
+    title: "Org Ontology",
     lead: "顧客の業務とプロダクトを、同じオブジェクトと関係で表す(ADR 0028)。今は架空の会社 Callwell(保険のコールセンター向けの AI エージェント)のデータを表示している。",
     fitAll: "全体を表示",
     objectsHeading: "オブジェクト",
@@ -14,7 +14,6 @@ export const orgOntologyMessages = defineMessages({
     roleAll: "すべて",
     detail: "詳細度",
     detailSimple: "簡易",
-    detailStandard: "標準",
     detailFull: "全項目",
     showAllLabels: "つながりの名前を全部出す",
     search: "オブジェクト・項目・値を検索",
@@ -31,7 +30,7 @@ export const orgOntologyMessages = defineMessages({
     actorAuto: "自動",
   },
   en: {
-    title: "Org ontology",
+    title: "Org Ontology",
     lead: "The customer's work and the product, as the same objects and relations (ADR 0028). Showing data for Callwell, a made-up AI agent for insurance call centers, for now.",
     fitAll: "Fit all",
     objectsHeading: "Objects",
@@ -43,7 +42,6 @@ export const orgOntologyMessages = defineMessages({
     roleAll: "All",
     detail: "Detail",
     detailSimple: "Simple",
-    detailStandard: "Standard",
     detailFull: "All fields",
     showAllLabels: "Show every relation name",
     search: "Search objects, fields, values",
