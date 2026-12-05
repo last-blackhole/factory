@@ -89,9 +89,8 @@ export function AppSidebar() {
               <SidebarMenuItem>
                 <SidebarMenuButton
                   tooltip={t.connectedTo("CallWell")}
-                  aria-label={t.connectedTo("CallWell")}
-                  className="cursor-default hover:bg-transparent active:bg-transparent"
-                  render={<div role="status" />}
+                  className="cursor-default border border-sidebar-border hover:bg-transparent active:bg-transparent"
+                  render={<div />}
                 >
                   <CallWellSymbol className="shrink-0" />
                   <CallWellWordmark className="h-3.5! w-auto! shrink-0" />
