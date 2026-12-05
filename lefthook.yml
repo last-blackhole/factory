@@ -5,6 +5,7 @@
 # Every job only looks at what changed:
 #   pre-commit -> staged files
 #   pre-push   -> projects (and Terraform) affected by the commits not yet on main
+#   post-merge -> after `git pull`, delete local branches whose pull request was merged
 
 pre-commit:
   jobs:
@@ -49,3 +50,9 @@ pre-push:
         else
           mise exec -- ./scripts/terraform-validate.sh
         fi
+
+post-merge:
+  jobs:
+    - name: prune-merged-branches
+      # GitHub deletes the remote branch on merge; this deletes the local one.
+      run: ./scripts/prune-merged-branches.sh

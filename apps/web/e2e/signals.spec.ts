@@ -27,9 +27,9 @@ test("/signals shows the voices and the initiatives in the API's order", async (
   const expected = (await api.json()).initiatives.map((item: { id: string }) => item.id);
   await expect(page.locator("[data-initiative-id]").first()).toBeVisible();
   expect(await initiativeIds(page)).toEqual(expected);
-  expect(expected[0]).toBe("invoice-approval");
+  expect(expected[0]).toBe("instant-ai-answer");
   await expect(
-    page.locator('[data-initiative-id="invoice-approval"]').getByText("96.0"),
+    page.locator('[data-initiative-id="instant-ai-answer"]').getByText("480.0"),
   ).toBeVisible();
 });
 
@@ -38,15 +38,15 @@ test("the EN / 日本語 switch changes the texts and the demo data, not the sco
 }) => {
   await page.goto("/signals");
   await expect(page.getByRole("heading", { name: "シグナル" })).toBeVisible();
-  await expect(page.getByText("請求の承認").first()).toBeVisible();
+  await expect(page.getByText("その場で AI の答え").first()).toBeVisible();
   await page.screenshot({ path: `${screenshotDir}signals-ja.png`, fullPage: true });
 
   await page.getByRole("button", { name: "EN" }).click();
   await expect(page.getByRole("heading", { name: "Signals" })).toBeVisible();
-  await expect(page.getByText("Invoice approval").first()).toBeVisible();
+  await expect(page.getByText("Instant AI answers").first()).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await expect(
-    page.locator('[data-initiative-id="invoice-approval"]').getByText("96.0"),
+    page.locator('[data-initiative-id="instant-ai-answer"]').getByText("480.0"),
   ).toBeVisible();
   await page.screenshot({ path: `${screenshotDir}signals-en.png`, fullPage: true });
 
@@ -58,17 +58,17 @@ test("the EN / 日本語 switch changes the texts and the demo data, not the sco
 test("an initiative opens its Decision room", async ({ page }) => {
   await page.goto("/signals");
   await page
-    .locator('[data-initiative-id="invoice-approval"]')
+    .locator('[data-initiative-id="instant-ai-answer"]')
     .getByRole("link", { name: "Decision room で見る →" })
     .click();
-  await expect(page).toHaveURL(/\/decision-room\/invoice-approval$/);
-  await expect(page.getByRole("heading", { name: "請求の承認" })).toBeVisible();
+  await expect(page).toHaveURL(/\/decision-room\/instant-ai-answer$/);
+  await expect(page.getByRole("heading", { name: "その場で AI の答え" })).toBeVisible();
 });
 
 test("choosing an initiative highlights its voices and the URL remembers it", async ({ page }) => {
   await page.goto("/signals");
-  await page.getByRole("button", { name: "請求の承認" }).click();
-  await expect(page).toHaveURL(/\/signals\?initiative=invoice-approval$/);
+  await page.getByRole("button", { name: "その場で AI の答え" }).click();
+  await expect(page).toHaveURL(/\/signals\?initiative=instant-ai-answer$/);
   await expect(page.locator('[data-signal-id][data-active="true"]')).toHaveCount(3);
 });
 

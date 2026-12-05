@@ -11,6 +11,8 @@ import { DecisionRoomPage } from "./features/decision-room/DecisionRoomPage.tsx"
 import { InitiativeListPage } from "./features/decision-room/InitiativeListPage.tsx";
 import { LedgerPage } from "./features/ledger/LedgerPage.tsx";
 import { SignalsPage } from "./features/signals/SignalsPage.tsx";
+import { OrgOntologyPage } from "./features/org-ontology/OrgOntologyPage.tsx";
+import { WorldOntologyPage } from "./features/world-ontology/WorldOntologyPage.tsx";
 
 const rootRoute = createRootRoute({ component: AppShell });
 
@@ -65,12 +67,26 @@ const ledgerRoute = createRoute({
   component: LedgerPage,
 });
 
+const orgOntologyRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/org-ontology",
+  component: OrgOntologyPage,
+});
+
+const worldOntologyRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/world-ontology",
+  component: WorldOntologyPage,
+});
+
 const routeTree = rootRoute.addChildren([
   indexRoute,
   signalsRoute,
   decisionRoomRoute,
   decisionRoomInitiativeRoute,
   ledgerRoute,
+  orgOntologyRoute,
+  worldOntologyRoute,
 ]);
 
 export const createAppRouter = (history?: RouterHistory) =>

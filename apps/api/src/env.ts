@@ -10,6 +10,10 @@ export type Bindings = {
   // answers 503.
   FACTORY_ROUTINE_URL?: string;
   FACTORY_ROUTINE_TOKEN?: string;
+  // Sentry (ADR 0053). Set at deploy time from the workflow's environment; unset locally.
+  SENTRY_DSN?: string;
+  SENTRY_ENVIRONMENT?: string;
+  SENTRY_RELEASE?: string;
 };
 
 export type Database = DrizzleD1Database<typeof schema>;

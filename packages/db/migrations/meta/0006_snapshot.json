@@ -1,8 +1,8 @@
 {
+  "id": "20ee88a6-ae0b-49fd-95ca-9c983116e1ab",
+  "prevId": "40acb720-cc9d-4588-9568-3dd946669854",
   "version": "6",
   "dialect": "sqlite",
-  "id": "f5524202-0e39-4fc5-b2c6-6c45cf31b948",
-  "prevId": "40acb720-cc9d-4588-9568-3dd946669854",
   "tables": {
     "decision_number_high_water": {
       "name": "decision_number_high_water",
@@ -124,11 +124,11 @@
         "decision_results_decision_number_initiative_decisions_number_fk": {
           "name": "decision_results_decision_number_initiative_decisions_number_fk",
           "tableFrom": "decision_results",
-          "tableTo": "initiative_decisions",
           "columnsFrom": ["decision_number"],
+          "tableTo": "initiative_decisions",
           "columnsTo": ["number"],
-          "onDelete": "no action",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -277,74 +277,20 @@
         "evidence_signal_id_signals_id_fk": {
           "name": "evidence_signal_id_signals_id_fk",
           "tableFrom": "evidence",
-          "tableTo": "signals",
           "columnsFrom": ["signal_id"],
+          "tableTo": "signals",
           "columnsTo": ["id"],
-          "onDelete": "no action",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "no action"
         },
         "evidence_initiative_id_initiatives_id_fk": {
           "name": "evidence_initiative_id_initiatives_id_fk",
           "tableFrom": "evidence",
-          "tableTo": "initiatives",
           "columnsFrom": ["initiative_id"],
+          "tableTo": "initiatives",
           "columnsTo": ["id"],
-          "onDelete": "no action",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "checkConstraints": {}
-    },
-    "factory_runs": {
-      "name": "factory_runs",
-      "columns": {
-        "session_id": {
-          "name": "session_id",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "decision_number": {
-          "name": "decision_number",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "session_url": {
-          "name": "session_url",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "started_at": {
-          "name": "started_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        }
-      },
-      "indexes": {
-        "factory_runs_decision_number_idx": {
-          "name": "factory_runs_decision_number_idx",
-          "columns": ["decision_number", "started_at"],
-          "isUnique": false
-        }
-      },
-      "foreignKeys": {
-        "factory_runs_decision_number_initiative_decisions_number_fk": {
-          "name": "factory_runs_decision_number_initiative_decisions_number_fk",
-          "tableFrom": "factory_runs",
-          "tableTo": "initiative_decisions",
-          "columnsFrom": ["decision_number"],
-          "columnsTo": ["number"],
-          "onDelete": "no action",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -485,11 +431,11 @@
         "initiative_candidates_initiative_id_initiatives_id_fk": {
           "name": "initiative_candidates_initiative_id_initiatives_id_fk",
           "tableFrom": "initiative_candidates",
-          "tableTo": "initiatives",
           "columnsFrom": ["initiative_id"],
+          "tableTo": "initiatives",
           "columnsTo": ["id"],
-          "onDelete": "no action",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -602,20 +548,20 @@
         "initiative_decisions_initiative_id_initiatives_id_fk": {
           "name": "initiative_decisions_initiative_id_initiatives_id_fk",
           "tableFrom": "initiative_decisions",
-          "tableTo": "initiatives",
           "columnsFrom": ["initiative_id"],
+          "tableTo": "initiatives",
           "columnsTo": ["id"],
-          "onDelete": "no action",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "no action"
         },
         "initiative_decisions_initiative_id_candidate_id_initiative_candidates_initiative_id_id_fk": {
           "name": "initiative_decisions_initiative_id_candidate_id_initiative_candidates_initiative_id_id_fk",
           "tableFrom": "initiative_decisions",
-          "tableTo": "initiative_candidates",
           "columnsFrom": ["initiative_id", "candidate_id"],
+          "tableTo": "initiative_candidates",
           "columnsTo": ["initiative_id", "id"],
-          "onDelete": "no action",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -966,9 +912,9 @@
   "views": {},
   "enums": {},
   "_meta": {
+    "columns": {},
     "schemas": {},
-    "tables": {},
-    "columns": {}
+    "tables": {}
   },
   "internal": {
     "indexes": {}

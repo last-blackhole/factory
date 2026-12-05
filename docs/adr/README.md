@@ -71,6 +71,7 @@ Web、API、Developer Docs の技術構成。
 | [0050](0050-mcp-api-key-per-workspace.md) | MCP の書き込みは、ワークスペースごとの API キーで認証する | |
 | [0051](0051-developer-docs-in-japanese-and-english.md) | Developer Docs を日本語と英語で出す | |
 | [0052](0052-report-result-storage.md) | `report_result` の結果は、決定に付けて、足すだけで保存する | |
+| [0053](0053-sentry-setup.md) | Sentry は Web と Worker の両方に入れ、DSN はビルドのときに渡す | |
 
 ### 開発の道具とリポジトリ運用
 
