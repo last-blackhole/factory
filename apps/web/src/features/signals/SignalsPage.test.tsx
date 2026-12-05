@@ -71,13 +71,9 @@ describe("signals screen", () => {
     expect(initiativeIds(container)).toEqual(["high", "low", "none", "done"]);
     const high = container.querySelector('[data-initiative-id="high"]') as HTMLElement;
     expect(within(high).getByText("96.0")).toBeDefined();
-    expect(within(high).getByText("根拠 1 件")).toBeDefined();
-    expect(within(high).getByText("レビュー中")).toBeDefined();
     const none = container.querySelector('[data-initiative-id="none"]') as HTMLElement;
     expect(within(none).getByText("–")).toBeDefined();
-    expect(within(none).getByText("案なし")).toBeDefined();
-    const done = container.querySelector('[data-initiative-id="done"]') as HTMLElement;
-    expect(within(done).getByText("LB-1")).toBeDefined();
+    expect(screen.getByText("合意済み")).toBeDefined();
 
     // Each voice names the initiative it is evidence for.
     const s1 = container.querySelector('[data-signal-id="s1"]') as HTMLElement;
@@ -102,8 +98,7 @@ describe("signals screen", () => {
     expect(initiativeIds(container)).toEqual(["high", "low", "none", "done"]);
     const high = container.querySelector('[data-initiative-id="high"]') as HTMLElement;
     expect(within(high).getByText("96.0")).toBeDefined();
-    expect(within(high).getByText("1 piece of evidence")).toBeDefined();
-    expect(within(high).getByText("In review")).toBeDefined();
+    expect(screen.getByText("Agreed")).toBeDefined();
     expect(container.querySelector('[data-signal-id="s1"]')?.textContent).toContain("Dec 1, 2026");
 
     expect(document.documentElement.lang).toBe("en");
@@ -160,7 +155,6 @@ describe("signals screen", () => {
     const linked = (id: string) =>
       container.querySelector(`[data-initiative-id="${id}"]`)?.getAttribute("data-linked");
     expect([linked("high"), linked("low")]).toEqual(["true", "false"]);
-    expect(screen.getAllByText("つながっている")).toHaveLength(1);
 
     fireEvent.click(screen.getByRole("button", { name: "声 s1" }));
     expect(linked("high")).toBe("false");
@@ -186,6 +180,32 @@ describe("signals screen", () => {
     expect(container.querySelector('[data-signal-id="s1"]')?.getAttribute("data-active")).toBe(
       "true",
     );
+  });
+
+  test("the demo advances a week at a time, feeding that week's voices in one by one", async () => {
+    const { container } = renderApp("/signals");
+    await screen.findByText("声 s1");
+    const voices = () => container.querySelectorAll("[data-signal-id]").length;
+    const ranking = () => container.querySelector("ol") as HTMLElement;
+    // Outside the demo the made-up initiatives are not in the race.
+    expect(within(ranking()).queryByText("ログインの共通化（SSO）")).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "週を進める（デモ）" }));
+    expect(voices()).toBe(0);
+    expect(screen.getByText("第39週")).toBeDefined();
+    // Made-up initiatives join the race; they have no Decision room.
+    const sso = within(ranking()).getByText("ログインの共通化（SSO）").closest("li") as HTMLElement;
+    expect(within(sso).queryByRole("link")).toBeNull();
+
+    await waitFor(() => expect(voices()).toBeGreaterThan(0));
+    expect(screen.getByText("いま投入")).toBeDefined();
+    // The week moves on as soon as the button is pressed.
+    fireEvent.click(screen.getByRole("button", { name: "週を進める（デモ）" }));
+    expect(screen.getByText("第40週")).toBeDefined();
+
+    fireEvent.click(screen.getByRole("button", { name: "デモを終える" }));
+    expect(voices()).toBe(3);
+    expect(within(ranking()).queryByText("ログインの共通化（SSO）")).toBeNull();
   });
 
   test("a kind filter shows only the voices of that kind", async () => {
@@ -258,6 +278,10 @@ describe("app shell", () => {
 });
 
 describe("resetting the demo data", () => {
+  const agreedIds = (container: HTMLElement) =>
+    [...container.querySelectorAll('[aria-labelledby="agreed-heading"] [data-initiative-id]')].map(
+      (li) => li.getAttribute("data-initiative-id"),
+    );
   const openDialog = async () => {
     await screen.findByText("施策 done");
     fireEvent.click(screen.getByRole("button", { name: "デモのデータを消す" }));
@@ -272,8 +296,7 @@ describe("resetting the demo data", () => {
     fireEvent.click(within(dialog).getByRole("button", { name: "やめる" }));
 
     await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
-    const done = container.querySelector('[data-initiative-id="done"]') as HTMLElement;
-    expect(within(done).getByText("合意")).toBeDefined();
+    expect(agreedIds(container)).toEqual(["done"]);
   });
 
   test("deletes the decisions and puts the decided initiative back in review", async () => {
@@ -283,13 +306,11 @@ describe("resetting the demo data", () => {
     fireEvent.click(within(dialog).getByRole("button", { name: "消す" }));
 
     expect((await screen.findByRole("status")).textContent).toBe("決定を 1 件消しました。");
-    await waitFor(() => {
-      const done = container.querySelector('[data-initiative-id="done"]') as HTMLElement;
-      expect(within(done).getByText("レビュー中")).toBeDefined();
-    });
+    // Nothing is agreed any more: the initiative is back in the ranking.
+    await waitFor(() => expect(agreedIds(container)).toEqual([]));
+    expect(container.querySelector('ol [data-initiative-id="done"]')).not.toBeNull();
     expect(screen.queryByRole("alertdialog")).toBeNull();
-    // Nothing is agreed any more.
-    expect(screen.getByText("まだありません")).toBeDefined();
+    expect(screen.queryByText("合意済み")).toBeNull();
   });
 
   test("says so when the environment does not offer the reset", async () => {

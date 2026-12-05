@@ -1,4 +1,4 @@
-import { ChevronDown, ExternalLink } from "lucide-react";
+import { ChevronDown, ChevronRight, ExternalLink } from "lucide-react";
 import { type MouseEvent, useState } from "react";
 import { Badge } from "@/components/ui/badge.tsx";
 import { Button } from "@/components/ui/button.tsx";
@@ -24,6 +24,8 @@ export function PromptCard({ decision }: Props) {
   const t = useMessages(decisionRoomMessages);
   const [locale] = useLocale();
   const [copy, setCopy] = useState<"idle" | "copied" | "failed">("idle");
+  // The prompt is long and is mostly copied rather than read, so it starts folded.
+  const [promptOpen, setPromptOpen] = useState(false);
   const conclusionLabel = {
     build: t.conclusionBuild,
     reuse: t.conclusionReuse,
@@ -85,7 +87,23 @@ export function PromptCard({ decision }: Props) {
         ) : (
           <div className="flex flex-col gap-3">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h3 className="font-medium">{t.prompt}</h3>
+              <h3 className="font-medium">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="-ml-2.5 text-base"
+                  aria-expanded={promptOpen}
+                  aria-controls="decision-prompt"
+                  onClick={() => setPromptOpen((open) => !open)}
+                >
+                  {promptOpen ? (
+                    <ChevronDown aria-hidden className="size-4" />
+                  ) : (
+                    <ChevronRight aria-hidden className="size-4" />
+                  )}
+                  {t.prompt}
+                </Button>
+              </h3>
               <div className="flex flex-wrap items-center gap-3">
                 {copy === "copied" && (
                   <Badge variant="secondary" role="status">
@@ -139,6 +157,8 @@ export function PromptCard({ decision }: Props) {
               </div>
             </div>
             <pre
+              id="decision-prompt"
+              hidden={!promptOpen}
               data-testid="prompt"
               className="overflow-auto rounded-lg border bg-muted p-4 font-mono text-xs whitespace-pre-wrap"
             >

@@ -30,6 +30,7 @@ export const getInitiativeHandler: RouteHandler<
     createDatabase(c.env.DB),
     c.req.valid("param").id,
     c.req.valid("query").locale,
+    new Date(),
   );
   if (initiative === null) return c.json({ error: "initiative_not_found" }, 404);
   return c.json({ initiative }, 200);

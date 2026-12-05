@@ -1,0 +1,92 @@
+[
+  {
+    "id": "amazon-connect",
+    "services": ["Amazon Connect Customer", "Amazon Connect"],
+    "file": "amazon-connect.png",
+    "sourceUrl": "https://assets.aboutamazon.com/58/d9/3c9484924f44bdc4da0db4fc2f7a/connect-customer-wordmark-dark-color.png",
+    "sourcePage": "https://press.aboutamazon.com/logos?p=2",
+    "kind": "product",
+    "note": "Amazon Connect Customer official product wordmark; original image retained unchanged.",
+    "verifiedAt": "2026-12-05"
+  },
+  {
+    "id": "zendesk",
+    "services": ["Zendesk"],
+    "file": "zendesk.png",
+    "sourceUrl": "https://web-assets.zendesk.com/zendesk/pages/company/brand-guidelines/primarylogo.png",
+    "sourcePage": "https://www.zendesk.com/company/brand-guidelines/",
+    "kind": "company",
+    "note": "Official primary company logo from brand resources; original image retained unchanged.",
+    "verifiedAt": "2026-12-05"
+  },
+  {
+    "id": "salesforce",
+    "services": ["Salesforce Voice"],
+    "file": "salesforce.jpg",
+    "sourceUrl": "https://www.salesforce.com/news/wp-content/uploads/sites/3/2021/05/Salesforce-logo.jpg",
+    "sourcePage": "https://www.salesforce.com/news/salesforce-logo/",
+    "kind": "company",
+    "note": "Official Salesforce company logo; a standalone Salesforce Voice mark was not confirmed. Original image retained unchanged.",
+    "verifiedAt": "2026-12-05"
+  },
+  {
+    "id": "twilio",
+    "services": ["Twilio Flex"],
+    "file": "twilio.png",
+    "sourceUrl": "https://www.twilio.com/content/dam/twilio-com/core-assets/social/apple-touch-icon.png",
+    "sourcePage": "https://www.twilio.com/en-us/legal/trademark",
+    "kind": "company",
+    "note": "Official Twilio company symbol served by the website; a standalone Flex mark was not confirmed. Original image retained unchanged.",
+    "verifiedAt": "2026-12-05"
+  },
+  {
+    "id": "genesys-cloud",
+    "services": ["Genesys Cloud"],
+    "file": "genesys-cloud.webp",
+    "sourceUrl": "https://www.genesys.com/media/genesys-cloud-logo-3.webp",
+    "sourcePage": "https://www.genesys.com/company/media-kit",
+    "kind": "product",
+    "note": "Official Genesys Cloud product logo from media kit; original image retained unchanged.",
+    "verifiedAt": "2026-12-05"
+  },
+  {
+    "id": "intercom",
+    "services": ["Intercom"],
+    "file": "intercom.png",
+    "sourceUrl": "https://cdn.sanity.io/images/4bgok82s/monorepo-static-assets/ed46d257e438b1f3263622b570e1ff6d2fa8112b-232x228.webp",
+    "sourcePage": "https://www.intercom.com/",
+    "kind": "company",
+    "note": "Official company logo specified in the homepage Organization metadata. The server returns PNG despite the source URL suffix; original bytes retained unchanged.",
+    "verifiedAt": "2026-12-05"
+  },
+  {
+    "id": "guidewire",
+    "services": ["Guidewire ClaimCenter"],
+    "file": "guidewire.png",
+    "sourceUrl": "https://docs.guidewire.com/landing-page-resources/logo192.png",
+    "sourcePage": "https://docs.guidewire.com/",
+    "kind": "company",
+    "note": "Official Guidewire company symbol referenced as apple-touch-icon by the documentation homepage; a standalone ClaimCenter mark was not confirmed. Original image retained unchanged.",
+    "verifiedAt": "2026-12-05"
+  },
+  {
+    "id": "socotra",
+    "services": ["Socotra"],
+    "file": "socotra.png",
+    "sourceUrl": "https://www.socotra.com/wp-content/uploads/2024/10/Socotra-Logo-Black-768x233.png",
+    "sourcePage": "https://www.socotra.com/",
+    "kind": "company",
+    "note": "Official company wordmark from homepage; original image retained unchanged.",
+    "verifiedAt": "2026-12-05"
+  },
+  {
+    "id": "hl7-fhir",
+    "services": ["HL7 FHIR R5"],
+    "file": "hl7-fhir.png",
+    "sourceUrl": "https://hl7.org/fhir/assets/images/fhir-logo-www.png",
+    "sourcePage": "https://hl7.org/fhir/",
+    "kind": "standard",
+    "note": "Official FHIR flame and wordmark from specification header; original image retained unchanged.",
+    "verifiedAt": "2026-12-05"
+  }
+]

@@ -2,6 +2,7 @@
 export * from "./behavior-event.ts";
 export * from "./conclusion.ts";
 export * from "./decision.ts";
+export * from "./factory-run.ts";
 export * from "./gate.ts";
 export * from "./initiative.ts";
 export * from "./locale.ts";

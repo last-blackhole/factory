@@ -1,69 +1,9 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "a26f9282-c0b9-413b-8162-a554ed8089a1",
+  "id": "5b265479-badd-464a-b44d-6da8ed243773",
   "prevId": "20ee88a6-ae0b-49fd-95ca-9c983116e1ab",
   "tables": {
-    "behavior_events": {
-      "name": "behavior_events",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "name": {
-          "name": "name",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "actor": {
-          "name": "actor",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "session_id": {
-          "name": "session_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "occurred_at": {
-          "name": "occurred_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        }
-      },
-      "indexes": {
-        "behavior_events_name_occurred_at_idx": {
-          "name": "behavior_events_name_occurred_at_idx",
-          "columns": ["name", "occurred_at"],
-          "isUnique": false
-        }
-      },
-      "foreignKeys": {},
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "checkConstraints": {
-        "behavior_events_actor_check": {
-          "name": "behavior_events_actor_check",
-          "value": "\"behavior_events\".\"actor\" IN ('simulated', 'real')"
-        },
-        "behavior_events_not_blank_check": {
-          "name": "behavior_events_not_blank_check",
-          "value": "length(trim(\"behavior_events\".\"name\")) > 0"
-        }
-      }
-    },
     "decision_number_high_water": {
       "name": "decision_number_high_water",
       "columns": {
@@ -349,6 +289,60 @@
           "tableTo": "initiatives",
           "columnsFrom": ["initiative_id"],
           "columnsTo": ["id"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "factory_runs": {
+      "name": "factory_runs",
+      "columns": {
+        "session_id": {
+          "name": "session_id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "decision_number": {
+          "name": "decision_number",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "session_url": {
+          "name": "session_url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "started_at": {
+          "name": "started_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "factory_runs_decision_number_idx": {
+          "name": "factory_runs_decision_number_idx",
+          "columns": ["decision_number", "started_at"],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "factory_runs_decision_number_initiative_decisions_number_fk": {
+          "name": "factory_runs_decision_number_initiative_decisions_number_fk",
+          "tableFrom": "factory_runs",
+          "tableTo": "initiative_decisions",
+          "columnsFrom": ["decision_number"],
+          "columnsTo": ["number"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }

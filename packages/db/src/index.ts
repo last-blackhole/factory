@@ -4,6 +4,7 @@ export {
   decisionNumberHighWater,
   decisionResults,
   decisions,
+  factoryRuns,
   evidence,
   initiativeCandidates,
   initiativeDecisions,

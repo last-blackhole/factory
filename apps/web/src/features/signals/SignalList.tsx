@@ -19,6 +19,8 @@ type Props = {
   kindLabel: Record<Signal["kind"], string>;
   selectedId: string | null;
   highlightedIds: ReadonlySet<string>;
+  // The voice the replay fed in last.
+  freshId?: string | undefined;
   onSelect: (id: string) => void;
 };
 
@@ -30,6 +32,7 @@ export function SignalList({
   kindLabel,
   selectedId,
   highlightedIds,
+  freshId,
   onSelect,
 }: Props) {
   const t = useMessages(signalsMessages);
@@ -43,10 +46,19 @@ export function SignalList({
         const linkedTitles = signal.initiativeIds.flatMap((id) => titleOf.get(id) ?? []);
         return (
           <li key={signal.id} data-signal-id={signal.id} data-active={active}>
-            <Card size="sm" className={cn(active && "ring-2 ring-ring")}>
+            <Card
+              size="sm"
+              className={cn(
+                signal.id === freshId && "ring-2 ring-brand",
+                active && "ring-2 ring-ring",
+              )}
+            >
               <CardHeader>
                 <CardDescription className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                  <Badge variant="outline">{kindLabel[signal.kind]}</Badge>
+                  <span className="flex items-center gap-1.5">
+                    <Badge variant="outline">{kindLabel[signal.kind]}</Badge>
+                    {signal.id === freshId && <Badge>{t.justIn}</Badge>}
+                  </span>
                   <span>
                     {signal.source.location} › {signal.source.position} ·{" "}
                     {formatDate(signal.source.fetchedAt, locale)}

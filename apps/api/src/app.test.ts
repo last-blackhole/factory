@@ -103,6 +103,7 @@ describe("GET /api/openapi.json", () => {
       "/api/initiatives",
       "/api/initiatives/{id}",
       "/api/initiatives/{id}/decisions",
+      "/api/initiatives/{id}/runs",
       "/api/signals",
     ]);
     expect(Object.keys(doc.paths["/api/decisions"] ?? {}).sort()).toEqual(["get", "post"]);
@@ -111,6 +112,9 @@ describe("GET /api/openapi.json", () => {
       "Decision",
       "DecisionConflictResponse",
       "ErrorResponse",
+      "FactoryNotConfiguredResponse",
+      "FactoryRun",
+      "FireFailedResponse",
       "Gate",
       "GateNotPassedResponse",
       "ImpactCounts",
@@ -120,6 +124,8 @@ describe("GET /api/openapi.json", () => {
       "NewBehaviorEvent",
       "NewDecision",
       "NewInitiativeDecision",
+      "NotLaunchableResponse",
+      "RunInProgressResponse",
       "Signal",
     ]);
   });

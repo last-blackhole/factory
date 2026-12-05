@@ -3,6 +3,7 @@
 import { createRoute, z } from "@hono/zod-openapi";
 import {
   decisionSchema,
+  factoryRunSchema,
   gateSchema,
   initiativeDecisionSchema,
   initiativeDetailSchema,
@@ -143,13 +144,42 @@ export const createInitiativeDecisionRoute = createRoute({
   },
 });
 
+const RunError = <T extends string>(error: T, id: string) =>
+  z.object({ error: z.literal(error) }).meta({ id });
+
+export const launchFactoryRunRoute = createRoute({
+  method: "post",
+  path: "/initiatives/{id}/runs",
+  operationId: "launchFactoryRun",
+  tags: ["initiatives"],
+  summary:
+    "Start a factory session (a Claude Code routine) for the current decision of an initiative. The session reports its pull requests back through report_result",
+  request: { params: initiativeParams },
+  responses: {
+    201: json(z.object({ run: factoryRunSchema }), "The run that was started"),
+    404: json(ErrorResponse, "There is no such initiative"),
+    409: json(
+      z.discriminatedUnion("error", [
+        RunError("not_launchable", "NotLaunchableResponse"),
+        RunError("run_in_progress", "RunInProgressResponse"),
+      ]),
+      "not_launchable (no decision, or a decision not to build) or run_in_progress (a run of this decision has not come back yet)",
+    ),
+    502: json(RunError("fire_failed", "FireFailedResponse"), "The routine refused to start"),
+    503: json(
+      RunError("factory_not_configured", "FactoryNotConfiguredResponse"),
+      "The routine's URL and token are not set",
+    ),
+  },
+});
+
 export const resetDemoRoute = createRoute({
   method: "post",
   path: "/demo/reset",
   operationId: "resetDemo",
   tags: ["demo"],
   summary:
-    "Start the demo over: delete every initiative decision and put the decided initiatives back to in_review. Signals, evidence, initiatives and candidates are kept",
+    "Start the demo over: delete every initiative decision, with its results and factory runs, and put the decided initiatives back to in_review. Signals, evidence, initiatives and candidates are kept",
   responses: {
     200: json(z.object({ deletedDecisions: z.int().min(0) }), "How many decisions were deleted"),
     404: json(
