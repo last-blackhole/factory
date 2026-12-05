@@ -17,6 +17,8 @@ const artwork: Record<
   "hl7-fhir": { width: 631, height: 152, x: 1, y: 1, w: 625, h: 151 },
 };
 
+const frame = { width: 144, height: 40 };
+
 export const findServiceLogo = (service: string) =>
   sources.find((logo) => logo.services.includes(service));
 
@@ -25,16 +27,19 @@ export function ServiceLogo({ service }: { service: string }) {
   if (!logo) return null;
   const box = artwork[logo.id];
   const scale = box ? Math.min(136 / box.w, 28 / box.h) : 1;
+  // Laid out in a 144 × 40 frame, but written in percent of it, so the logo shrinks with the frame
+  // when the card is narrower than the frame.
+  const pct = (value: number, of: number) => `${(value / of) * 100}%`;
   const style = box
     ? {
-        width: box.width * scale,
-        height: box.height * scale,
-        left: 2 - box.x * scale,
-        top: (40 - box.h * scale) / 2 - box.y * scale,
+        width: pct(box.width * scale, frame.width),
+        height: pct(box.height * scale, frame.height),
+        left: pct(2 - box.x * scale, frame.width),
+        top: pct((frame.height - box.h * scale) / 2 - box.y * scale, frame.height),
       }
     : undefined;
   return (
-    <span className="relative block h-10 w-36 shrink-0 overflow-hidden">
+    <span className="relative block aspect-[144/40] w-36 max-w-full shrink-0 overflow-hidden">
       <img
         data-service-logo={service}
         src={`/model-atlas-logos/${logo.file}`}
