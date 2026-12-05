@@ -1,0 +1,123 @@
+---
+title: MCP の追加
+description: coding agent に Last Blackhole の MCP サーバーを登録する。
+sidebar:
+  order: 2
+---
+
+Last Blackhole の MCP サーバーは、リモート MCP(Streamable HTTP)です。coding agent の設定に URL を足すと、決定を取りに行けるようになります。
+
+読み取りの 3 つのツール(`list_decisions`、`get_decision`、`search_signals`)は、キーなしで使えます。結果を返す `report_result` には、API キーが要ります。[認証](#認証)を見てください。
+
+## URL
+
+| 環境                              | URL                                                 |
+| --------------------------------- | --------------------------------------------------- |
+| 本番                              | `https://c0mpiled-kfc.taikid16.workers.dev/api/mcp` |
+| 手元(`apps/web` で `bun run dev`) | `http://localhost:5173/api/mcp`                     |
+
+## 登録する
+
+### Claude Code
+
+```bash
+claude mcp add --transport http last-blackhole https://c0mpiled-kfc.taikid16.workers.dev/api/mcp
+```
+
+チームで共有する場合は、リポジトリの `.mcp.json` に書きます。
+
+```json
+{
+  "mcpServers": {
+    "last-blackhole": {
+      "type": "http",
+      "url": "https://c0mpiled-kfc.taikid16.workers.dev/api/mcp"
+    }
+  }
+}
+```
+
+### そのほかの coding agent
+
+リモート MCP(Streamable HTTP)を登録する設定に、同じ URL を入れます。書き方は、それぞれの coding agent のドキュメントに従ってください。
+
+### 認証
+
+認証は、ワークスペースごとの API キーで行います。キーは `Authorization: Bearer <API キー>` で送ります。
+
+| 呼び出し                                                             | キーなし | 正しいキー | 一致しないキー |
+| -------------------------------------------------------------------- | -------- | ---------- | -------------- |
+| 読み取りのツール(`list_decisions`、`get_decision`、`search_signals`) | 通る     | 通る       | 拒まれる       |
+| `report_result`                                                      | 拒まれる | 通る       | 拒まれる       |
+
+- 読み取りのツールが返すのは、Web の画面で誰でも見られる決定と声と同じものです。キーは要りません
+- キーを送ったのに一致しないときは、読み取りでも拒まれます(HTTP 401)。設定の間違いに、結果を返す前に気づくためです。キーがないのか、一致しないのかは、返事からはわかりません
+- `report_result` をキーなしで呼ぶと、キーが必要だという内容のエラーが、ツールの答えとして返ります。結果は保存されません
+- キーは、Last Blackhole のチームが発行します。申し込みの画面はありません。キーを失くした、または漏らしたときも、チームに伝えてください。そのキーを止めて、新しいキーを発行します
+- キーは、リポジトリや Issue、PR に書かないでください。環境変数に入れて、設定から参照します
+
+#### Claude Code
+
+キーを環境変数に入れ、リポジトリの `.mcp.json` の `headers` から、変数の名前で参照します。`.mcp.json` にはキーそのものを書かないので、そのままコミットできます。変数は、Claude Code を起動するシェルで設定します。
+
+```json
+{
+  "mcpServers": {
+    "last-blackhole": {
+      "type": "http",
+      "url": "https://c0mpiled-kfc.taikid16.workers.dev/api/mcp",
+      "headers": {
+        "Authorization": "Bearer ${LAST_BLACKHOLE_API_KEY}"
+      }
+    }
+  }
+}
+```
+
+`claude mcp add` の `--header` に、キーを渡さないでください。シェルがキーを展開してから渡すので、キーがコマンドの引数に入り、登録した設定にも残ります。
+
+#### Codex
+
+`config.toml` に、キーを入れた環境変数の名前を書きます。Codex は、その値を `Authorization: Bearer` で送ります。
+
+```toml
+[mcp_servers.last-blackhole]
+url = "https://c0mpiled-kfc.taikid16.workers.dev/api/mcp"
+bearer_token_env_var = "LAST_BLACKHOLE_API_KEY"
+```
+
+#### 手元で試す
+
+手元の開発サーバーのキーは、手元の D1 に登録したものです。本番のキーは使えません。本番とプレビューも、データベースが別なので、キーも別です。
+
+## 使えるツール
+
+ツールは 4 つです。入力と出力の詳しい形は、[MCP のツール](/mcp-tools)にあります。
+
+| ツール           | 向き     | 内容                                                     |
+| ---------------- | -------- | -------------------------------------------------------- |
+| `list_decisions` | 読み取り | 合意した決定の一覧。状態と順位を含む                     |
+| `get_decision`   | 読み取り | 決定 1 件を、プロンプトの形で返す                        |
+| `search_signals` | 読み取り | 根拠になった声を探す。実装の途中で確かめるために使う     |
+| `report_result`  | 書き込み | 結果を返す。PR、検証の証拠、計測値、やめた場合はその理由 |
+
+- 「作らない」と決めた施策は、どのツールからも返りません
+- MCP から決定を作ったり、合意にしたりはできません。判断は、Decision room で人が行います
+
+## つながったことを確かめる
+
+coding agent に、次のように頼みます。
+
+```txt
+Last Blackhole の決定の一覧を見せて。
+```
+
+`list_decisions` が呼ばれ、合意した決定の一覧が返れば、つながっています。
+
+## MCP を使わずに渡す
+
+MCP を設定しなくても、決定は渡せます。Decision room の「コピー」ボタンでプロンプトをコピーし、coding agent に貼り付けます。中身は、`get_decision` が返すものと同じです。
+
+:::note
+「コピー」ボタンは未実装です。
+:::

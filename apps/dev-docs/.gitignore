@@ -1,0 +1,7 @@
+# Blume regenerates this hidden Astro project on every run.
+.blume/
+
+# Generated from packages/shared/src/mcp-tools.ts on every build (ADR 0048),
+# one page per language (ADR 0051).
+content/mcp-tools.mdx
+content/en/mcp-tools.mdx
