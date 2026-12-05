@@ -1,11 +1,11 @@
 import { formatScore } from "@kfc/shared";
 import { Link } from "@tanstack/react-router";
 import { cn } from "cn";
-import { Alert, AlertDescription } from "@/components/ui/alert.tsx";
 import { Badge } from "@/components/ui/badge.tsx";
 import { Button } from "@/components/ui/button.tsx";
 import { Progress } from "@/components/ui/progress.tsx";
 import { initiativeMessages } from "@/components/initiative-messages.ts";
+import { InitiativesFallback } from "@/components/InitiativesFallback.tsx";
 import { useInitiatives } from "@/components/useInitiatives.ts";
 import type { InitiativeSummary } from "@/generated/api.ts";
 import { useMessages } from "@/i18n/messages.ts";
@@ -30,15 +30,9 @@ export function InitiativeList({ selectedId, highlightedIds, onSelect }: Props) 
   const t = useMessages(initiativeMessages);
   const { data, isError, isPending } = useInitiatives();
 
-  if (isPending) return <p className="text-sm text-muted-foreground">{t.loading}</p>;
-  if (isError) {
-    return (
-      <Alert variant="destructive">
-        <AlertDescription>{t.loadFailed}</AlertDescription>
-      </Alert>
-    );
+  if (isPending || isError || data.length === 0) {
+    return <InitiativesFallback isError={isError} isPending={isPending} />;
   }
-  if (data.length === 0) return <p className="text-sm text-muted-foreground">{t.empty}</p>;
 
   const statusLabel = {
     proposed: t.statusProposed,
