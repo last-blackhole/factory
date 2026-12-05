@@ -125,7 +125,7 @@ Lefthook(ADR 0021)が、変更した部分だけをチェックする。設定�
 
 - フックを `--no-verify` で飛ばさない。失敗したら原因を直す
 - CI(`.github/workflows/ci.yml`)でも同じチェックを回す: format の確認、lint、PR が持ち込む Fallow の指摘、影響を受けるプロジェクトの typecheck / test / build、Terraform の `fmt -check` と `validate`。秘密情報は `secret-scan.yml` がスキャンする
-- PR では、差分の行のテストカバレッジが 80 % 以上あることも確かめる(`scripts/diff-coverage.ts`)。対象は `apps/` と `packages/` の `.ts` / `.tsx` で、テスト、`.d.ts`、`*.config.ts` は除く。どのテストからも読み込まれないファイルは、追加した行がすべて未カバーとして数えられる
+- PR では、差分の行のテストカバレッジが 80 % 以上あることも確かめる(`scripts/diff-coverage.ts`)。対象は `apps/` と `packages/` の `.ts` / `.tsx` で、テスト、`.d.ts`、`*.config.ts`、生成コード(`src/generated/`)は除く。どのテストからも読み込まれないファイルは、追加した行がすべて未カバーとして数えられる
 - Fallow の設定は `.fallowrc.jsonc`。main にもともとある指摘では落ちず、差分で増えた指摘だけで落ちる。生成コード(`src/generated/`)と shadcn/ui の部品(`src/components/ui/`)の指摘は除いている
 - 新しいプロジェクトには、`package.json` の scripts に `typecheck` / `test` / `build` を定義する
 
