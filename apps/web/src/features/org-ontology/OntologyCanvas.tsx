@@ -22,6 +22,18 @@ const actorFill: Record<Actor, string> = {
   auto: "fill-actor-auto",
 };
 
+// The header of a card when every field shows, one color per group.
+const entityFill = [
+  "fill-entity-1",
+  "fill-entity-2",
+  "fill-entity-3",
+  "fill-entity-4",
+  "fill-entity-5",
+  "fill-entity-6",
+];
+const groupFill = (groupIds: string[], group: string) =>
+  entityFill[Math.max(0, groupIds.indexOf(group)) % entityFill.length] ?? "fill-entity-1";
+
 // A press that moves less than this is a click.
 const DRAG_THRESHOLD = 3;
 
@@ -34,6 +46,8 @@ type Props = {
   label: string;
   view: View;
   objects: OntologyObject[];
+  // The groups in order. Each group's objects share a header color.
+  groupIds: string[];
   relations: OntologyRelation[];
   boxes: ReadonlyMap<string, Box>;
   detail: Detail;
@@ -143,6 +157,7 @@ export function OntologyCanvas(props: Props) {
                 object={o}
                 box={box}
                 detail={detail}
+                headerFill={groupFill(props.groupIds, o.group)}
                 actorLabel={props.actorLabel[o.actor]}
                 dimmed={dimmed}
                 selected={o.id === selectedId}
@@ -215,6 +230,7 @@ type NodeProps = {
   object: OntologyObject;
   box: Box;
   detail: Detail;
+  headerFill: string;
   actorLabel: string;
   dimmed: boolean;
   selected: boolean;
@@ -233,7 +249,8 @@ const frame = (selected: boolean, matched: boolean) => {
   return { className: "stroke-border", strokeWidth: 1 };
 };
 
-function Node({ object, box, detail, actorLabel, dimmed, selected, matched, ...on }: NodeProps) {
+function Node(props: NodeProps) {
+  const { object, box, detail, headerFill, actorLabel, dimmed, selected, matched, ...on } = props;
   const { className: outline, ...stroke } = frame(selected, matched);
   return (
     <g
@@ -254,7 +271,7 @@ function Node({ object, box, detail, actorLabel, dimmed, selected, matched, ...o
         on.onActivate();
       }}
     >
-      <rect width={box.w} height={box.h} rx={8} className={cn("fill-card", outline)} {...stroke} />
+      <rect width={box.w} height={box.h} rx={8} className="fill-card" />
       {/* The keyboard focus: a ring around the box, only when focused from the keyboard. */}
       <rect
         data-focus-ring
@@ -267,14 +284,46 @@ function Node({ object, box, detail, actorLabel, dimmed, selected, matched, ...o
         strokeWidth={2}
         className="hidden stroke-ring group-focus-visible:block"
       />
-      <rect x={0} y={6} width={4} height={box.h - 12} rx={2} className={actorFill[object.actor]} />
-      {detail === "simple" ? (
-        <text x={14} y={21} fontSize={NAME_SIZE} className="fill-foreground font-medium">
-          {object.name}
-        </text>
-      ) : (
-        <NodeDetails object={object} width={box.w} detail={detail} actorLabel={actorLabel} />
+      {detail === "simple" && (
+        <>
+          <rect
+            x={0}
+            y={6}
+            width={4}
+            height={box.h - 12}
+            rx={2}
+            className={actorFill[object.actor]}
+          />
+          <text x={14} y={21} fontSize={NAME_SIZE} className="fill-foreground font-medium">
+            {object.name}
+          </text>
+        </>
       )}
+      {detail === "standard" && (
+        <>
+          <rect
+            x={0}
+            y={6}
+            width={4}
+            height={box.h - 12}
+            rx={2}
+            className={actorFill[object.actor]}
+          />
+          <NodeDetails object={object} width={box.w} detail={detail} actorLabel={actorLabel} />
+        </>
+      )}
+      {detail === "full" && (
+        <NodeCard object={object} box={box} headerFill={headerFill} actorLabel={actorLabel} />
+      )}
+      {/* Drawn last, so the outline stays on top of the colored header. */}
+      <rect
+        width={box.w}
+        height={box.h}
+        rx={8}
+        fill="none"
+        className={outline}
+        {...(detail === "full" && !selected && !matched ? { strokeWidth: 1.5 } : stroke)}
+      />
     </g>
   );
 }
@@ -309,6 +358,41 @@ function NodeDetails(props: {
           className={f.key ? "fill-foreground" : "fill-muted-foreground"}
         >
           {f.key ? "◆ " : "· "}
+          {f.name}
+        </text>
+      ))}
+    </>
+  );
+}
+
+// Every field: a card whose header, in the group's color, holds the name, and whose body lists the
+// fields in monospace.
+function NodeCard(props: {
+  object: OntologyObject;
+  box: Box;
+  headerFill: string;
+  actorLabel: string;
+}) {
+  const { object, box } = props;
+  return (
+    <>
+      {/* Rounded at the top only: a rounded rectangle, with its bottom corners squared off. */}
+      <rect width={box.w} height={HEAD} rx={8} className={props.headerFill} />
+      <rect y={HEAD - 8} width={box.w} height={8} className={props.headerFill} />
+      <text x={14} y={21} fontSize={NAME_SIZE} className="fill-brand-foreground font-semibold">
+        {object.name}
+      </text>
+      <text x={14} y={37} fontSize={SMALL_SIZE} className="fill-brand-foreground opacity-80">
+        {object.sub} · {props.actorLabel}
+      </text>
+      {object.fields.map((f, i) => (
+        <text
+          key={f.name}
+          x={14}
+          y={HEAD + 18 + i * FIELD_ROW}
+          fontSize={SMALL_SIZE}
+          className={cn("font-mono", f.key ? "fill-foreground" : "fill-muted-foreground")}
+        >
           {f.name}
         </text>
       ))}

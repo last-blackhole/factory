@@ -102,6 +102,7 @@ export function OrgOntologyPage({ data = SAMPLE_ONTOLOGY }: { data?: OntologyDat
               label={t.diagram}
               view={diagram.view}
               objects={objects}
+              groupIds={data.groups.map((g) => g.id)}
               relations={relations}
               boxes={boxes}
               detail={detail}
