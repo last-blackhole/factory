@@ -232,7 +232,7 @@ describe("signals screen", () => {
 });
 
 describe("app shell", () => {
-  test("shows the three screens in the navigation with the ledger as the current one", async () => {
+  test("shows the four screens in the navigation with the ledger as the current one", async () => {
     renderApp("/ledger");
 
     expect(await screen.findByRole("heading", { name: "決定と根拠" })).toBeDefined();
@@ -241,7 +241,7 @@ describe("app shell", () => {
       within(nav)
         .getAllByRole("link")
         .map((a) => a.getAttribute("aria-label")),
-    ).toEqual(["シグナル", "Decision room", "記録"]);
+    ).toEqual(["シグナル", "Decision room", "記録", "Space ontology"]);
     expect(within(nav).getByRole("link", { name: "記録" }).getAttribute("aria-current")).toBe(
       "page",
     );
