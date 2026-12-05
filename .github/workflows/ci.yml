@@ -1,0 +1,66 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  # A newer push to a pull request replaces the older run. Pushes to main get a
+  # group per commit, so that no merged commit goes unchecked: each run only
+  # checks what its own push changed.
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # Full history is needed to work out which projects are affected.
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: jdx/mise-action@v5
+        with:
+          # Bun runs everything except the cf CLI, which needs Node.js (ADR 0039).
+          # Secrets are scanned by the Secret scan workflow.
+          install_args: bun node
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Format check
+        run: bun run format:check
+
+      - name: Lint
+        run: bun run lint
+
+      - name: Typecheck, test, build (affected projects only)
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+          PUSH_AFTER: ${{ github.sha }}
+          NX_DAEMON: "false"
+        run: |
+          set -euo pipefail
+          if [ "${EVENT_NAME}" = "pull_request" ]; then
+            # HEAD is the merge of the pull request into its base. Unlike the
+            # pull request's own head commit, it is there even when the run
+            # starts after the branch was merged and deleted.
+            base="${PR_BASE}"; head="HEAD"
+          elif [ "${PUSH_BEFORE}" = "0000000000000000000000000000000000000000" ]; then
+            # No previous commit to compare with: check everything.
+            bun nx run-many -t typecheck test build
+            exit 0
+          else
+            base="${PUSH_BEFORE}"; head="${PUSH_AFTER}"
+          fi
+          echo "Affected between ${base} and ${head}"
+          bun nx affected -t typecheck test build --base="${base}" --head="${head}"

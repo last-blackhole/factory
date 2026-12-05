@@ -1,0 +1,46 @@
+# Git hooks (ADR 0021). Installed by `bun install` via the "prepare" script.
+# Commands go through `mise exec` so that hooks use the versions pinned in
+# mise.toml even when the shell that runs git has not activated mise.
+#
+# Every job only looks at what changed:
+#   pre-commit -> staged files
+#   pre-push   -> projects (and Terraform) affected by the commits not yet on main
+
+pre-commit:
+  jobs:
+    - name: secrets
+      # Scan staged changes for secrets (ADR 0025).
+      run: mise exec -- betterleaks git . --staged --redact --no-banner
+
+    - name: format
+      # Format staged files and re-stage the result (ADR 0016).
+      glob: "*.{ts,tsx,mts,cts,js,jsx,mjs,cjs,json,jsonc,css,yml,yaml,toml}"
+      run: mise exec -- bun oxfmt --no-error-on-unmatched-pattern {staged_files}
+      stage_fixed: true
+
+    - name: lint
+      # Lint staged files (ADR 0016).
+      glob: "*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}"
+      run: mise exec -- bun oxlint --deny-warnings {staged_files}
+
+    - name: terraform-fmt
+      # Format staged Terraform files and re-stage the result.
+      glob: "*.tf"
+      run: mise exec -- terraform fmt {staged_files}
+      stage_fixed: true
+
+pre-push:
+  jobs:
+    - name: typecheck-test-build
+      # Run only for affected projects; projects without a target are skipped
+      # (ADR 0023, 0024, 0015).
+      run: mise exec -- bun nx affected -t typecheck test build
+
+    - name: terraform-validate
+      # Only when the commits not yet on main touch Terraform.
+      run: |
+        if git diff --quiet main...HEAD -- infra; then
+          echo "No Terraform changes: skipped."
+        else
+          mise exec -- ./scripts/terraform-validate.sh
+        fi
