@@ -60,3 +60,14 @@ test("a prompt too long for the link does not open the app when the copy is refu
   expect(screen.getByRole("alert").textContent).toContain("コピーできませんでした");
   expect(open).not.toHaveBeenCalled();
 });
+
+test("the prompt starts folded and opens from its heading", () => {
+  const toggle = screen.getByRole("button", { name: "プロンプト" });
+  expect(toggle.getAttribute("aria-expanded")).toBe("false");
+  expect(screen.getByTestId("prompt").hidden).toBe(true);
+
+  fireEvent.click(toggle);
+
+  expect(toggle.getAttribute("aria-expanded")).toBe("true");
+  expect(screen.getByTestId("prompt").hidden).toBe(false);
+});
