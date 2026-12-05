@@ -10,6 +10,7 @@ import { useLocale } from "@/i18n/locale.ts";
 import { useMessages } from "@/i18n/messages.ts";
 import { signalsMessages } from "./messages.ts";
 import { RiceRanking } from "./RiceRanking.tsx";
+import { SignalBranches } from "./SignalBranches.tsx";
 import { SignalList } from "./SignalList.tsx";
 import { useSignalsDemo } from "./useSignalsDemo.ts";
 
@@ -49,6 +50,8 @@ export function SignalsPage({ selectedInitiativeId, onSelectInitiative }: Props)
   const shown = fedIn?.filter((signal) => kind === null || signal.kind === kind);
 
   // Choosing on one side highlights what is linked on the other. No lines are drawn.
+  // The API's initiatives and the ones the demo adds: a voice can be evidence for either.
+  const allInitiatives = [...(initiatives.data ?? []), ...demo.extras];
   const selectedSignal = fedIn?.find((signal) => signal.id === selectedSignalId);
   const highlightedInitiativeIds = new Set(selectedSignal?.initiativeIds);
   const highlightedSignalIds = new Set(
@@ -112,7 +115,7 @@ export function SignalsPage({ selectedInitiativeId, onSelectInitiative }: Props)
           {shown && shown.length > 0 && (
             <SignalList
               signals={shown}
-              initiatives={[...(initiatives.data ?? []), ...demo.extras]}
+              initiatives={allInitiatives}
               kindLabel={kindLabel}
               selectedId={selectedSignalId}
               highlightedIds={highlightedSignalIds}
@@ -158,6 +161,15 @@ export function SignalsPage({ selectedInitiativeId, onSelectInitiative }: Props)
           </Card>
         </section>
       </div>
+
+      <SignalBranches
+        signal={selectedSignal ?? null}
+        kindLabel={kindLabel}
+        linkedTitles={allInitiatives
+          .filter((initiative) => selectedSignal?.initiativeIds.includes(initiative.id))
+          .map((initiative) => initiative.title)}
+        onClose={() => setChosenSignalId(null)}
+      />
     </div>
   );
 }

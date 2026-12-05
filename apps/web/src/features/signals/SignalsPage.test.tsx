@@ -156,8 +156,11 @@ describe("signals screen", () => {
       container.querySelector(`[data-initiative-id="${id}"]`)?.getAttribute("data-linked");
     expect([linked("high"), linked("low")]).toEqual(["true", "false"]);
 
-    fireEvent.click(screen.getByRole("button", { name: "声 s1" }));
-    expect(linked("high")).toBe("false");
+    // The voice opens its branches in a side pane. Closing the pane lets go of the voice.
+    expect(screen.getByRole("dialog", { name: "分岐" })).toBeDefined();
+    expect(screen.getByRole("region", { name: "Callwell オペレーター画面" })).toBeDefined();
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+    await waitFor(() => expect(linked("high")).toBe("false"));
   });
 
   test("going back to a chosen initiative drops the voice chosen after it", async () => {
