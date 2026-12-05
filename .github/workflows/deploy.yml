@@ -213,7 +213,11 @@ jobs:
         if: steps.credentials.outputs.ready == 'true'
         env:
           COMMIT: ${{ github.sha }}
-        run: bun run --silent cf deploy --tag "${COMMIT}" --message "Deploy ${COMMIT} from GitHub Actions"
+        # cloudflare.config.ts is the source of truth for the Worker's config.
+        # Without --force, cf deploy aborts whenever the latest version came
+        # from the dashboard (for example, a person adding a secret there).
+        # Secrets are not part of the config, so --force keeps them.
+        run: bun run --silent cf deploy --force --tag "${COMMIT}" --message "Deploy ${COMMIT} from GitHub Actions"
 
       - name: Notify Slack
         # Deployment success must not depend on Slack availability.
