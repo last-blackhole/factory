@@ -480,6 +480,36 @@ describe("report_result", () => {
     expect(await reports()).toHaveLength(3);
   });
 
+  test("gives a later run its own result when it sends the same report as the run before", async () => {
+    await addTwoInitiatives();
+    await decide("a", "adopt");
+    const key = await addKey("acme");
+    const startRun = (id: string, startedAt: number) =>
+      insertRow(env.DB, "factory_runs", {
+        session_id: id,
+        decision_number: 1,
+        session_url: `https://claude.ai/code/${id}`,
+        started_at: startedAt,
+      });
+    const statuses = async () => {
+      const res = await app.request("/api/initiatives/a", {}, env);
+      const body = (await res.json()) as { initiative: { runs: { status: string }[] } };
+      return body.initiative.runs.map((run) => run.status);
+    };
+
+    await startRun("cse_1", Date.now() - 1000);
+    await report({ outcome: "completed", pullRequests: [pr] }, key);
+    // The next session updates the same pull request and reports it again.
+    await startRun("cse_2", Date.now() + 1);
+    await Bun.sleep(5);
+    await report({ outcome: "completed", pullRequests: [pr] }, key);
+    expect(await statuses()).toEqual(["completed", "completed"]);
+
+    // A retry within the same run is still the same row.
+    await report({ outcome: "completed", pullRequests: [pr] }, key);
+    expect(await reports()).toHaveLength(2);
+  });
+
   test("rejects a result that does not fit its outcome, and stores nothing", async () => {
     await addTwoInitiatives();
     await decide("a", "adopt");
