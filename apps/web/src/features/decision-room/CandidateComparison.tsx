@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/card.tsx";
 import type { Candidate, ImpactCounts } from "@/generated/api.ts";
 import { useMessages } from "@/i18n/messages.ts";
+import { ConfidenceMeter } from "./ConfidenceMeter.tsx";
 import { decisionRoomMessages } from "./messages.ts";
 
 export const candidateLetter = (index: number) => String.fromCharCode(65 + index);
@@ -70,7 +71,13 @@ export function CandidateComparison({ baseline, candidates, chosenId, onChoose }
               data-chosen={chosen}
               data-dimmed={dimmed}
             >
-              <Card className={cn("h-full", chosen && "ring-2 ring-ring", dimmed && "opacity-60")}>
+              <Card
+                className={cn(
+                  "h-full transition-[opacity,box-shadow] duration-200",
+                  chosen && "ring-2 ring-brand",
+                  dimmed && "opacity-60",
+                )}
+              >
                 <CardHeader>
                   <CardTitle className="text-xl">
                     <h3>{approach[candidate.approach]}</h3>
@@ -85,7 +92,10 @@ export function CandidateComparison({ baseline, candidates, chosenId, onChoose }
                     </p>
                     <p className="text-xs text-muted-foreground">{t.rice}</p>
                   </CardAction>
-                  {index === 0 && <Badge>★ {t.topCandidate}</Badge>}
+                  <div className="flex flex-wrap items-center gap-2">
+                    {index === 0 && <Badge variant="info">★ {t.topCandidate}</Badge>}
+                    <ConfidenceMeter confidence={candidate.rice.confidence} />
+                  </div>
                 </CardHeader>
 
                 <CardContent className="flex flex-1 flex-col gap-4">
@@ -160,7 +170,7 @@ function Wire({ approach }: { approach: Candidate["approach"] }) {
   return (
     <div
       aria-hidden
-      className="grid min-h-28 grid-cols-[30%_1fr] overflow-hidden rounded-lg border bg-background"
+      className="grid min-h-28 grid-cols-[30%_1fr] overflow-hidden rounded-xl border bg-background"
     >
       <div className="grid content-start gap-2 border-r p-2.5">
         <div className={bar} />

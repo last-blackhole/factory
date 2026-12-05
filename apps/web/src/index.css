@@ -20,6 +20,33 @@
     "DM Mono", "Noto Sans JP Variable", "Noto Sans JP", ui-monospace, "SFMono-Regular", Menlo,
     monospace;
   --color-brand: var(--brand);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-info: var(--info);
+  /* Beautiful UI (beautifului.dev): white cards float on the page with a soft, wide shadow. */
+  --shadow-float: 0 1px 2px rgb(0 0 0 / 4%), 0 6px 20px -4px rgb(0 0 0 / 8%);
+  --shadow-float-sm: 0 1px 2px rgb(0 0 0 / 5%), 0 2px 8px -2px rgb(0 0 0 / 6%);
+  --animate-shimmer: shimmer 2s linear infinite;
+  --animate-pixel: pixel 1.2s ease-in-out infinite;
+
+  @keyframes shimmer {
+    from {
+      background-position: 100% 0;
+    }
+    to {
+      background-position: -100% 0;
+    }
+  }
+  /* One cell of the pixel loader lights up, then fades back. */
+  @keyframes pixel {
+    0%,
+    100% {
+      opacity: 0.15;
+    }
+    30% {
+      opacity: 1;
+    }
+  }
   --color-actor-user: var(--actor-user);
   --color-actor-admin: var(--actor-admin);
   --color-actor-auto: var(--actor-auto);
@@ -100,6 +127,10 @@
   --ring: #4a7bf2;
   --brand: #4a7bf2;
   --brand-foreground: #ffffff;
+  /* Status chips (Beautiful UI): completed, to do, in progress. */
+  --success: oklch(0.56 0.13 155);
+  --warning: oklch(0.66 0.15 60);
+  --info: #4a7bf2;
   /* Who works with an ontology object (Org Ontology). */
   --actor-user: #4a7bf2;
   --actor-admin: oklch(0.68 0.16 50);

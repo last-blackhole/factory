@@ -20,9 +20,9 @@ type Props = {
 };
 
 const statusVariant = {
-  proposed: "outline",
-  in_review: "secondary",
-  agreed: "default",
+  proposed: "warning",
+  in_review: "info",
+  agreed: "success",
   re_review: "destructive",
 } as const;
 
@@ -58,7 +58,10 @@ export function InitiativeList({ selectedId, highlightedIds, onSelect }: Props) 
         data-initiative-id={initiative.id}
         data-linked={linked}
         data-active={selected || linked}
-        className={cn("-mx-2 flex gap-2 rounded-lg p-2", (selected || linked) && "bg-accent")}
+        className={cn(
+          "-mx-2 flex gap-2 rounded-xl p-2 transition-colors",
+          (selected || linked) && "bg-accent",
+        )}
       >
         <span className="w-4 shrink-0 pt-0.5 text-xs text-muted-foreground tabular-nums">
           {rank}
@@ -93,7 +96,7 @@ export function InitiativeList({ selectedId, highlightedIds, onSelect }: Props) 
             <span>{t.evidence(initiative.evidenceCount)}</span>
             {initiative.decisionId && <span className="font-mono">{initiative.decisionId}</span>}
             {initiative.score === null && <span>{t.noScore}</span>}
-            {linked && <Badge>{t.linked}</Badge>}
+            {linked && <Badge variant="info">{t.linked}</Badge>}
             <Link
               to="/decision-room/$initiativeId"
               params={{ initiativeId: initiative.id }}
