@@ -1,7 +1,5 @@
-import { Maximize2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { PageHead } from "@/components/PageHead.tsx";
-import { Button } from "@/components/ui/button.tsx";
 import { useMessages } from "@/i18n/messages.ts";
 import { type Box, type Detail, layoutOntology, type Point } from "./layout.ts";
 import { ObjectSidebar } from "./ObjectSidebar.tsx";
@@ -63,16 +61,7 @@ export function OrgOntologyPage({ data = SAMPLE_ONTOLOGY }: { data?: OntologyDat
 
   return (
     <div className="flex h-[calc(100svh-6rem)] min-h-[32rem] flex-col gap-4 md:h-[calc(100svh-7.5rem)]">
-      <PageHead
-        title={t.title}
-        lead={t.lead}
-        actions={
-          <Button variant="outline" size="sm" onClick={diagram.fitAll}>
-            <Maximize2 data-icon="inline-start" />
-            {t.fitAll}
-          </Button>
-        }
-      />
+      <PageHead title={t.title} lead={t.lead} />
       <div className="grid min-h-0 flex-1 gap-4 md:grid-cols-[15rem_minmax(0,1fr)]">
         <ObjectSidebar
           data={data}
@@ -122,6 +111,7 @@ export function OrgOntologyPage({ data = SAMPLE_ONTOLOGY }: { data?: OntologyDat
             zoom={diagram.view.k}
             onZoomOut={() => diagram.zoomBy(1 / ZOOM_STEP)}
             onZoomIn={() => diagram.zoomBy(ZOOM_STEP)}
+            onFitAll={diagram.fitAll}
           />
         </section>
       </div>
