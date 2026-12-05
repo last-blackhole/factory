@@ -9,6 +9,7 @@ import { type Signal, useListSignals } from "@/generated/api.ts";
 import { useLocale } from "@/i18n/locale.ts";
 import { useMessages } from "@/i18n/messages.ts";
 import { signalsMessages } from "./messages.ts";
+import { SignalBranches } from "./SignalBranches.tsx";
 import { SignalList } from "./SignalList.tsx";
 
 type Props = {
@@ -135,6 +136,15 @@ export function SignalsPage({ selectedInitiativeId, onSelectInitiative }: Props)
           </Card>
         </section>
       </div>
+
+      <SignalBranches
+        signal={selectedSignal ?? null}
+        kindLabel={kindLabel}
+        linkedTitles={(initiatives.data ?? [])
+          .filter((initiative) => selectedSignal?.initiativeIds.includes(initiative.id))
+          .map((initiative) => initiative.title)}
+        onClose={() => setChosenSignalId(null)}
+      />
     </div>
   );
 }
