@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import type { AtlasModel, AtlasObject, AtlasTopic } from "@kfc/shared/model-atlas";
 import { cn } from "cn";
 import { Button } from "@/components/ui/button.tsx";
+import { Badge } from "@/components/ui/badge.tsx";
 import { useLocale } from "@/i18n/locale.ts";
 import { useMessages } from "@/i18n/messages.ts";
 import { atlasOntology } from "./atlas-view.ts";
@@ -60,8 +61,14 @@ export function ModelAtlasComparison({
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
         <h3 className="text-sm font-medium">{model.title[locale]}</h3>
         <span className="text-xs text-muted-foreground">{t.objectCount(model.objects.length)}</span>
+        {model.basis === "product" && <Badge variant="outline">{t.productModel}</Badge>}
       </div>
       <p className="-mt-2 text-xs leading-relaxed text-muted-foreground">{model.summary[locale]}</p>
+      {model.basis === "product" && (
+        <p className="-mt-2 border-l-2 border-brand/40 pl-3 text-xs leading-relaxed text-muted-foreground">
+          {t.productModelNote}
+        </p>
+      )}
       <ModelAtlasDiagram
         key={model.id}
         data={data}

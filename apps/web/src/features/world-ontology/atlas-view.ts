@@ -25,7 +25,12 @@ export function searchAtlas(topics: readonly AtlasTopic[], query: string): reado
       ]
         .join(" ")
         .toLowerCase();
-      return words.every((word) => text.includes(word));
+      // Short abbreviations such as YC should not match the middle of PolicyCenter.
+      return words.every((word) =>
+        /^[a-z]{2}$/.test(word)
+          ? new RegExp(`(^|[^a-z0-9])${word}($|[^a-z0-9])`).test(text)
+          : text.includes(word),
+      );
     });
     const [first, ...rest] = models;
     if (!first) return [];
