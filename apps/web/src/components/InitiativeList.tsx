@@ -2,7 +2,7 @@ import { formatScore } from "@kfc/shared";
 import { Link } from "@tanstack/react-router";
 import { cn } from "cn";
 import { Badge } from "@/components/ui/badge.tsx";
-import { Button } from "@/components/ui/button.tsx";
+import { Button, buttonVariants } from "@/components/ui/button.tsx";
 import { Progress } from "@/components/ui/progress.tsx";
 import { initiativeMessages } from "@/components/initiative-messages.ts";
 import { InitiativesFallback } from "@/components/InitiativesFallback.tsx";
@@ -100,7 +100,7 @@ export function InitiativeList({ selectedId, highlightedIds, onSelect }: Props) 
             <Link
               to="/decision-room/$initiativeId"
               params={{ initiativeId: initiative.id }}
-              className="text-foreground underline underline-offset-4"
+              className={buttonVariants({ variant: "outline", size: "xs", className: "ml-auto" })}
             >
               {t.openDecisionRoom}
             </Link>
