@@ -163,13 +163,14 @@ describe("POST /api/mcp", () => {
     expect(result.serverInfo?.name).toBe("last-blackhole");
   });
 
-  test("lists all four tools to everyone, and only report_result writes", async () => {
+  test("lists every tool to everyone, and only report_result writes", async () => {
     const { tools } = await rpc("tools/list");
     expect(tools?.map((tool) => [tool.name, tool.annotations?.readOnlyHint])).toEqual([
       ["list_decisions", true],
       ["get_decision", true],
       ["search_signals", true],
       ["report_result", false],
+      ["list_results", true],
     ]);
   });
 });
@@ -240,11 +241,32 @@ describe("get_decision", () => {
 
     const result = await callTool("get_decision", { id: "LB-1" });
     const prompt = result.content?.[0]?.text ?? "";
-    expect(result.structuredContent).toEqual({ id: "LB-1", prompt });
+    expect(result.structuredContent).toEqual({
+      id: "LB-1",
+      conclusion: "reuse",
+      prompt,
+      measurement: {
+        event: "invoice_approved",
+        threshold: "操作回数の中央値が 3 回以下",
+        judgedOn: "2027-01-16",
+      },
+    });
     expect(prompt).toContain("LB-1");
     expect(prompt).toContain("既存の画面で足りる");
     expect(prompt).toContain("承認のたびに画面を行き来している a-signal");
     expect(prompt).toContain("invoice_approved");
+  });
+
+  test("returns the threshold in English when asked, and the prompt as it was written", async () => {
+    await addTwoInitiatives();
+    await decide("a", "adopt");
+
+    const ja = await callTool("get_decision", { id: "LB-1" });
+    const en = await callTool("get_decision", { id: "LB-1", locale: "en" });
+    expect(en.structuredContent).toMatchObject({
+      prompt: ja.structuredContent?.["prompt"],
+      measurement: { event: "invoice_approved", threshold: "EN 操作回数の中央値が 3 回以下" },
+    });
   });
 
   test("does not hand over a 'don't build' decision", async () => {
@@ -315,12 +337,33 @@ describe("search_signals", () => {
     ).toEqual([]);
   });
 
+  test("returns every signal behind a decision when there is no query", async () => {
+    await addTwoInitiatives();
+    await addSignal("a-other", "a", { quote: "履歴を見たい" });
+    await decide("a", "adopt");
+
+    const result = await callTool("search_signals", { decisionId: "LB-1" });
+    expect(quotes(result).toSorted()).toEqual([
+      "履歴を見たい",
+      "承認のたびに画面を行き来している a-signal",
+    ]);
+  });
+
+  test("refuses a search with neither a query nor a decision", async () => {
+    await addTwoInitiatives();
+
+    const result = await callTool("search_signals", {});
+    expect(result.isError).toBe(true);
+    expect(result.content?.[0]?.text).toContain("query か decisionId");
+  });
+
   test("reports a decision that is not handed over", async () => {
     await addTwoInitiatives();
     await decide("a", "dont_build");
 
     const result = await callTool("search_signals", { query: "承認", decisionId: "LB-1" });
     expect(result.isError).toBe(true);
+    expect((await callTool("search_signals", { decisionId: "LB-1" })).isError).toBe(true);
   });
 
   test("searches the English quotes when asked", async () => {
@@ -542,5 +585,88 @@ describe("report_result", () => {
       expect(result.content?.[0]?.text).toStartWith(`決定 ${decisionId} は見つかりません。`);
     }
     expect(await reports()).toEqual([]);
+  });
+});
+
+describe("list_results", () => {
+  const pr = "https://github.com/example/repo/pull/1";
+  const report = (args: Record<string, unknown>, key: string) =>
+    callTool("report_result", { decisionId: "LB-1", ...args }, `Bearer ${key}`);
+  const list = (args: Record<string, unknown>, key: string) =>
+    callTool("list_results", args, `Bearer ${key}`);
+
+  test("is refused as a tool error without a key", async () => {
+    const result = await callTool("list_results");
+    expect(result.isError).toBe(true);
+    expect(result.content?.[0]?.text).toContain("Authorization: Bearer");
+  });
+
+  test("returns what the workspace reported, newest first", async () => {
+    await addTwoInitiatives();
+    await decide("a", "adopt");
+    await decide("b", "adopt");
+    const key = await addKey("acme");
+    await report({ outcome: "completed", pullRequests: [pr], costUsd: 1.5 }, key);
+    // Results are ordered by when they came in.
+    await new Promise((resolve) => setTimeout(resolve, 2));
+    await report({ decisionId: "LB-2", outcome: "abandoned", abandonedReason: "不要だった" }, key);
+
+    const result = await list({}, key);
+    expect(result.structuredContent).toEqual({
+      results: [
+        {
+          decisionId: "LB-2",
+          outcome: "abandoned",
+          pullRequests: [],
+          evidence: [],
+          metrics: [],
+          costUsd: null,
+          snapshots: [],
+          abandonedReason: "不要だった",
+          reportedAt: expect.any(String),
+        },
+        {
+          decisionId: "LB-1",
+          outcome: "completed",
+          pullRequests: [pr],
+          evidence: [],
+          metrics: [],
+          costUsd: 1.5,
+          snapshots: [],
+          abandonedReason: null,
+          reportedAt: expect.any(String),
+        },
+      ],
+    });
+  });
+
+  test("narrows to one decision, and leaves out other workspaces", async () => {
+    await addTwoInitiatives();
+    await decide("a", "adopt");
+    await decide("b", "adopt");
+    const key = await addKey("acme");
+    const other = await addKey("other");
+    await report({ outcome: "completed", pullRequests: [pr] }, key);
+    await report({ decisionId: "LB-2", outcome: "completed", pullRequests: [pr] }, key);
+    await report({ outcome: "completed", pullRequests: [`${pr}0`] }, other);
+
+    const ids = (result: RpcResult) =>
+      ((result.structuredContent?.["results"] ?? []) as { decisionId: string }[]).map(
+        (row) => row.decisionId,
+      );
+    expect(ids(await list({ decisionId: "LB-1" }, key))).toEqual(["LB-1"]);
+    expect(ids(await list({}, other))).toEqual(["LB-1"]);
+  });
+
+  test("answers an empty list, not 'not found', for a decision with no results", async () => {
+    await addTwoInitiatives();
+    await decide("a", "dont_build");
+    const key = await addKey("acme");
+
+    for (const decisionId of ["LB-1", "LB-99"]) {
+      const result = await list({ decisionId }, key);
+      expect(result.isError).toBeUndefined();
+      expect(result.structuredContent).toEqual({ results: [] });
+    }
   });
 });
