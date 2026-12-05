@@ -44,6 +44,8 @@ type Props = {
   selectedId: string | null;
   matches: ReadonlySet<string>;
   onSelect: (id: string | null) => void;
+  // A node got the keyboard focus.
+  onFocusNode: (id: string) => void;
   onMoveNode: (id: string, to: Point) => void;
   onPan: (view: View) => void;
 };
@@ -159,6 +161,7 @@ export function OntologyCanvas(props: Props) {
                 onEnter={() => setHoveredId(o.id)}
                 onLeave={() => setHoveredId(null)}
                 onActivate={() => props.onSelect(o.id === selectedId ? null : o.id)}
+                onFocus={() => props.onFocusNode(o.id)}
               />
             );
           })}
@@ -221,6 +224,7 @@ type NodeProps = {
   onEnter: () => void;
   onLeave: () => void;
   onActivate: () => void;
+  onFocus: () => void;
 };
 
 function Node({ object, box, detail, actorLabel, dimmed, selected, matched, ...on }: NodeProps) {
@@ -234,7 +238,8 @@ function Node({ object, box, detail, actorLabel, dimmed, selected, matched, ...o
       aria-pressed={selected}
       data-object={object.id}
       transform={`translate(${box.x},${box.y})`}
-      className={cn("cursor-pointer transition-opacity outline-none", dimmed && "opacity-25")}
+      className={cn("group cursor-pointer transition-opacity outline-none", dimmed && "opacity-25")}
+      onFocus={on.onFocus}
       onPointerDown={on.onPointerDown}
       onPointerEnter={on.onEnter}
       onPointerLeave={on.onLeave}
@@ -255,6 +260,18 @@ function Node({ object, box, detail, actorLabel, dimmed, selected, matched, ...o
         )}
         strokeWidth={selected ? 2.5 : matched ? 1.8 : 1}
         strokeDasharray={matched && !selected ? "4 3" : undefined}
+      />
+      {/* The keyboard focus: a ring around the box, only when focused from the keyboard. */}
+      <rect
+        data-focus-ring
+        x={-4}
+        y={-4}
+        width={box.w + 8}
+        height={box.h + 8}
+        rx={11}
+        fill="none"
+        strokeWidth={2}
+        className="hidden stroke-ring group-focus-visible:block"
       />
       <rect x={0} y={6} width={4} height={box.h - 12} rx={2} className={actorFill[object.actor]} />
       <text

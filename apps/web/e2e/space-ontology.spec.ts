@@ -222,3 +222,22 @@ test("look at the diagram from one role, at one level of detail", async ({ page 
   await expect(canvas(page).getByText(/^関係\d+$/)).toHaveCount(23);
   await page.screenshot({ path: `${screenshotDir}space-ontology-labels.png` });
 });
+
+test("move through the objects with the keyboard and always see which one has the focus", async ({
+  page,
+}) => {
+  // Zoomed in, most objects are off screen.
+  for (let i = 0; i < 6; i++) await page.getByRole("button", { name: "拡大" }).click();
+  const view = await box(canvas(page));
+
+  const target = node(page, "オブジェクトT");
+  await target.focus();
+  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.press("Tab");
+
+  await expect(target).toBeFocused();
+  await expect(target.locator("[data-focus-ring]")).toBeVisible();
+  await expect.poll(async () => isInside(await box(target), view)).toBe(true);
+  // Focus alone does not select.
+  await expect(target).toHaveAttribute("aria-pressed", "false");
+});

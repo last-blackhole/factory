@@ -45,7 +45,6 @@ export function SpaceOntologyPage({ data = SAMPLE_ONTOLOGY }: { data?: OntologyD
   const [detail, setDetail] = useState<Detail>("standard");
   const [showAllLabels, setShowAllLabels] = useState(false);
   const [query, setQuery] = useState("");
-  const [matchIndex, setMatchIndex] = useState(-1);
   const [chosenId, setChosenId] = useState<string | null>(null);
   // Where the user dragged objects to. They stay there when the layout changes.
   const [moved, setMoved] = useState<ReadonlyMap<string, Point>>(new Map());
@@ -65,6 +64,8 @@ export function SpaceOntologyPage({ data = SAMPLE_ONTOLOGY }: { data?: OntologyD
   const matches = useMemo(() => searchObjects(objects, query), [objects, query]);
   // A hidden object can't stay selected.
   const selectedId = chosenId !== null && checked.has(chosenId) ? chosenId : null;
+  // Where the selection is among the matches: -1 when it is not one of them.
+  const current = selectedId === null ? -1 : matches.indexOf(selectedId);
 
   const size = () => {
     const rect = svgRef.current?.getBoundingClientRect();
@@ -85,10 +86,27 @@ export function SpaceOntologyPage({ data = SAMPLE_ONTOLOGY }: { data?: OntologyD
     const s = size();
     setView((v) => zoomAround(v, factor, s ? { x: s.width / 2, y: s.height / 2 } : { x: 0, y: 0 }));
   };
+  // Brings an object into view when it is not already fully on screen. Keeps the selection.
+  const revealObject = (id: string) => {
+    const s = size();
+    const box = boxes.get(id);
+    if (!s || !box) return;
+    setView((v) => {
+      const left = v.x + box.x * v.k;
+      const top = v.y + box.y * v.k;
+      const inside =
+        left >= 0 && top >= 0 && left + box.w * v.k <= s.width && top + box.h * v.k <= s.height;
+      return inside ? v : centerOn(v, { x: box.x + box.w / 2, y: box.y + box.h / 2 }, s);
+    });
+  };
   const step = (by: 1 | -1) => {
     if (matches.length === 0) return;
-    const next = (matchIndex + by + matches.length) % matches.length;
-    setMatchIndex(next);
+    const next =
+      current === -1
+        ? by === 1
+          ? 0
+          : matches.length - 1
+        : (current + by + matches.length) % matches.length;
     const id = matches[next];
     if (id !== undefined) focusObject(id);
   };
@@ -187,10 +205,7 @@ export function SpaceOntologyPage({ data = SAMPLE_ONTOLOGY }: { data?: OntologyD
                 placeholder={t.search}
                 className="h-7 w-64"
                 value={query}
-                onChange={(e) => {
-                  setQuery(e.target.value);
-                  setMatchIndex(-1);
-                }}
+                onChange={(e) => setQuery(e.target.value)}
                 onKeyDown={(e) => {
                   if (e.key === "Enter") step(e.shiftKey ? -1 : 1);
                 }}
@@ -212,7 +227,7 @@ export function SpaceOntologyPage({ data = SAMPLE_ONTOLOGY }: { data?: OntologyD
                   data-testid="match-count"
                   className="w-14 text-xs text-muted-foreground tabular-nums"
                 >
-                  {matches.length === 0 ? t.noMatch : t.matchCount(matchIndex + 1, matches.length)}
+                  {matches.length === 0 ? t.noMatch : t.matchCount(current + 1, matches.length)}
                 </span>
               )}
             </div>
@@ -232,6 +247,7 @@ export function SpaceOntologyPage({ data = SAMPLE_ONTOLOGY }: { data?: OntologyD
               selectedId={selectedId}
               matches={new Set(matches)}
               onSelect={setChosenId}
+              onFocusNode={revealObject}
               onMoveNode={(id, to) => setMoved((m) => new Map(m).set(id, to))}
               onPan={setView}
             />

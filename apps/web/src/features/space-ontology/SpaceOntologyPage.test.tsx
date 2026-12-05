@@ -100,6 +100,28 @@ describe("space ontology screen", () => {
     expect(node(diagram, "オブジェクトS").getAttribute("aria-pressed")).toBe("true");
   });
 
+  test("the match count follows the selection when the diagram or the selection changes", async () => {
+    const { sidebar, diagram } = await open();
+    fireEvent.change(screen.getByRole("searchbox", { name: "オブジェクト・項目・値を検索" }), {
+      target: { value: "項目4" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "前へ" }));
+    expect(screen.getByTestId("match-count").textContent).toBe("5 / 5");
+
+    // Hiding objects, the selected one among them, leaves no stale position like "5 / 2".
+    for (const name of ["オブジェクトA", "オブジェクトC", "オブジェクトS"])
+      fireEvent.click(within(sidebar).getByRole("checkbox", { name }));
+    expect(screen.getByTestId("match-count").textContent).toBe("0 / 2");
+
+    // Clicking a match on the diagram makes it the current one, and Next goes on from there.
+    fireEvent.pointerDown(node(diagram, "オブジェクトL"), { clientX: 0, clientY: 0, pointerId: 1 });
+    fireEvent.pointerUp(diagram, { clientX: 0, clientY: 0, pointerId: 1 });
+    expect(screen.getByTestId("match-count").textContent).toBe("2 / 2");
+    fireEvent.click(screen.getByRole("button", { name: "次へ" }));
+    expect(screen.getByTestId("match-count").textContent).toBe("1 / 2");
+    expect(node(diagram, "オブジェクトG").getAttribute("aria-pressed")).toBe("true");
+  });
+
   test("a role puts the objects of the other roles out of focus", async () => {
     const { diagram } = await open();
     fireEvent.click(
