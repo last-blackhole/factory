@@ -11,9 +11,9 @@ test.beforeEach(async ({ page }) => {
   await page.goto("/signals");
   await page
     .getByRole("navigation", { name: "メイン" })
-    .getByRole("link", { name: "Space ontology" })
+    .getByRole("link", { name: "Org ontology" })
     .click();
-  await expect(page).toHaveURL(/\/space-ontology$/);
+  await expect(page).toHaveURL(/\/org-ontology$/);
 });
 
 const canvas = (page: Page) => page.getByRole("group", { name: "オブジェクトとつながりの図" });
@@ -56,7 +56,7 @@ test("see the whole ontology at a glance", async ({ page }) => {
   await expect(
     page.getByText("ドラッグで移動・Ctrl/⌘＋スクロールで拡大・クリックで選択"),
   ).toBeVisible();
-  await page.screenshot({ path: `${screenshotDir}space-ontology-overview.png` });
+  await page.screenshot({ path: `${screenshotDir}org-ontology-overview.png` });
 });
 
 test("go to an object from the list and see what it is related to", async ({ page }) => {
@@ -110,7 +110,7 @@ test("narrow the diagram down to one object and its neighbors", async ({ page })
   for (const n of await canvas(page).getByRole("button").all()) {
     expect(isInside(await box(n), frame)).toBe(true);
   }
-  await page.screenshot({ path: `${screenshotDir}space-ontology-narrowed.png` });
+  await page.screenshot({ path: `${screenshotDir}org-ontology-narrowed.png` });
 });
 
 test("find an object by a field and step through the matches", async ({ page }) => {
@@ -219,7 +219,7 @@ test("look at the diagram from one role, at one level of detail", async ({ page 
   await page.getByText("つながりの名前を全部出す").click();
   await expect(canvas(page).getByText("about", { exact: true })).toBeVisible();
   await expect(canvas(page).getByText("transferred to", { exact: true })).toHaveCount(2);
-  await page.screenshot({ path: `${screenshotDir}space-ontology-labels.png` });
+  await page.screenshot({ path: `${screenshotDir}org-ontology-labels.png` });
 });
 
 test("move through the objects with the keyboard and always see which one has the focus", async ({

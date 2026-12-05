@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button.tsx";
 import { Checkbox } from "@/components/ui/checkbox.tsx";
 import { useMessages } from "@/i18n/messages.ts";
 import type { Actor, OntologyData } from "./ontology-data.ts";
-import { spaceOntologyMessages } from "./space-ontology-messages.ts";
+import { orgOntologyMessages } from "./org-ontology-messages.ts";
 
 export const actorBg: Record<Actor, string> = {
   user: "bg-actor-user",
@@ -29,7 +29,7 @@ export function ObjectSidebar({
   onAddRelated,
   onFocus,
 }: Props) {
-  const t = useMessages(spaceOntologyMessages);
+  const t = useMessages(orgOntologyMessages);
   const toggle = (id: string, on: boolean) => {
     const next = new Set(checked);
     if (on) next.add(id);

@@ -10,8 +10,8 @@ beforeEach(() => {
 afterEach(cleanup);
 
 const open = async () => {
-  renderApp("/space-ontology");
-  await screen.findByRole("heading", { name: "Space ontology" });
+  renderApp("/org-ontology");
+  await screen.findByRole("heading", { name: "Org ontology" });
   const sidebar = screen.getByRole("complementary");
   const diagram = screen.getByRole("group", { name: "オブジェクトとつながりの図" });
   return { sidebar, diagram };
@@ -20,12 +20,12 @@ const node = (diagram: HTMLElement, name: string) => within(diagram).getByRole("
 const relations = (diagram: HTMLElement) =>
   [...diagram.querySelectorAll("[data-relation]")].map((e) => e.getAttribute("data-relation"));
 
-describe("space ontology screen", () => {
+describe("org ontology screen", () => {
   test("opens from the sidebar and draws every object and relation", async () => {
     const { sidebar, diagram } = await open();
     const nav = screen.getByRole("navigation", { name: "メイン" });
-    expect(within(nav).getByRole("link", { name: "Space ontology" }).getAttribute("href")).toBe(
-      "/space-ontology",
+    expect(within(nav).getByRole("link", { name: "Org ontology" }).getAttribute("href")).toBe(
+      "/org-ontology",
     );
     expect(within(sidebar).getByText("21 / 21")).toBeDefined();
     expect(within(diagram).getAllByRole("button")).toHaveLength(21);

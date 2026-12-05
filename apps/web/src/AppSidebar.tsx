@@ -35,7 +35,7 @@ export function AppSidebar() {
     { to: "/signals", label: t.signals, icon: Target },
     { to: "/decision-room", label: t.decisionRoom, icon: MessagesSquare },
     { to: "/ledger", label: t.ledger, icon: BookText },
-    { to: "/space-ontology", label: t.spaceOntology, icon: Network },
+    { to: "/org-ontology", label: t.orgOntology, icon: Network },
   ] as const;
 
   return (
