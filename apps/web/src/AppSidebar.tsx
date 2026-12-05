@@ -1,5 +1,5 @@
 import { Link, useLocation } from "@tanstack/react-router";
-import { BookText, Ellipsis, Globe, MessagesSquare, Network, Target } from "lucide-react";
+import { BookText, Ellipsis, Globe, MessagesSquare, Network, Plug, Target } from "lucide-react";
 import { CallWellSymbol, CallWellWordmark } from "@/components/CallWellLogo.tsx";
 import {
   DropdownMenu,
@@ -30,6 +30,9 @@ const languages = [
   { locale: "en", code: "EN", name: "English", label: "EN" },
   { locale: "ja", code: "JA", name: "日本語", label: "日本語" },
 ] as const;
+
+// The Developer Docs are a separate Worker (ADR 0048). Japanese is at the root and English under /en/ (ADR 0051).
+const devDocsUrl = "https://c0mpiled-kfc-dev-docs.taikid16.workers.dev";
 
 // One entry per main screen, and at the foot the rarer screens (under More) and the settings. Collapsed, it shows the icons
 // only: each entry keeps its name for screen readers and as a tooltip.
@@ -101,6 +104,22 @@ export function AppSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
         <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              tooltip={t.mcpDocs}
+              aria-label={t.mcpDocs}
+              render={
+                <a
+                  href={`${devDocsUrl}${locale === "en" ? "/en" : ""}/mcp`}
+                  target="_blank"
+                  rel="noreferrer"
+                />
+              }
+            >
+              <Plug aria-hidden />
+              <span>{t.mcp}</span>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
           <SidebarMenuItem>
             <DropdownMenu>
               <DropdownMenuTrigger

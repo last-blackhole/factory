@@ -63,4 +63,18 @@ describe("the frame around the screens", () => {
     const callwell = await screen.findByRole("img", { name: "CallWell" });
     expect(callwell.parentElement?.textContent).toContain("接続中");
   });
+
+  test("MCP at the sidebar's foot opens the Developer Docs in the reader's language", async () => {
+    renderApp("/signals");
+    const mcp = await screen.findByRole("link", { name: "MCP(Developer Docs を開く)" });
+    expect(mcp.getAttribute("href")).toBe("https://c0mpiled-kfc-dev-docs.taikid16.workers.dev/mcp");
+    expect(mcp.getAttribute("target")).toBe("_blank");
+
+    fireEvent.click(screen.getByRole("button", { name: "EN" }));
+
+    const english = await screen.findByRole("link", { name: "MCP (opens the Developer Docs)" });
+    expect(english.getAttribute("href")).toBe(
+      "https://c0mpiled-kfc-dev-docs.taikid16.workers.dev/en/mcp",
+    );
+  });
 });
