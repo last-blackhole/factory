@@ -70,13 +70,13 @@ sequenceDiagram
 stateDiagram-v2
   state "起動中" as firing
   state "実行中" as running
-  state "完了" as done
+  state "PR を出した / 途中でやめた" as done
   state "応答なし" as silent
 
   [*] --> firing: 「factory を起動」
   firing --> running: fire が成功(セッションの URL を記録)
   firing --> [*]: fire が失敗(記録せず、エラーを表示)
-  running --> done: 起動のあとに report_result が来た
+  running --> done: 起動のあとに report_result が来た(最新の結果)
   running --> silent: 6 時間たっても来ない
   done --> [*]
   silent --> [*]
@@ -98,7 +98,7 @@ flowchart LR
 
   subgraph LB["Last Blackhole(Cloudflare)"]
     ui["決定の画面<br/>起動ボタン、実行、PR の URL"]
-    runs["POST /api/decisions/:id/runs"]
+    runs["POST /api/initiatives/:id/runs"]
     mcp["/api/mcp<br/>get_decision、report_result"]
     db[("D1<br/>決定、実行、結果")]
     secret{{"secrets<br/>routine の ID とトークン"}}

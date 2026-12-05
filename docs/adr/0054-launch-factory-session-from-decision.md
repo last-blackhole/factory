@@ -43,7 +43,7 @@ ADR 0053 は、PR の作成から本番への反映までを、手元のマシ�
 Decision room(合意した決定)
    │ 「factory を起動」ボタン
    ↓
-Worker: POST /api/decisions/{id}/runs
+Worker: POST /api/initiatives/{id}/runs(施策の、いまの決定)
    │ 実行中のセッションがなければ、routine の fire を呼ぶ(text = 決定の ID)
    │ 返ってきたセッションの ID と URL を D1 に記録し、画面に返す
    ↓
@@ -58,18 +58,19 @@ Claude Code の routine(クラウドセッション)
 ### 起動
 
 - 決定の画面に「factory を起動」ボタンを置く。押せるのは、合意した決定だけである
-- ボタンは Worker の API(`POST /api/decisions/{id}/runs`)を呼ぶ。Worker が routine の fire を呼ぶ。ブラウザから直接は呼ばない
+- ボタンは Worker の API(`POST /api/initiatives/{id}/runs`)を呼ぶ。起動するのは、その施策のいまの決定である。Worker が routine の fire を呼ぶ。ブラウザから直接は呼ばない
 - fire の `text` には、決定の ID(例: `LB-42`)だけを入れる。決定の中身は、セッションが MCP の `get_decision` で取りに来る。渡す中身を、コピーや `get_decision` と同じにするため
 - routine の保存済みのプロンプトは、短い固定の指示にする。`<routine-fire-payload>` の決定の ID で `get_decision` を呼ぶこと、`AGENTS.md` に従うこと、PR を REST で作ること、`report_result` を呼ぶこと
 - routine の ID とトークンは、Worker の secrets に置く。登録は人が行う(MCP のキーと同じ。ADR 0050)
 
 ### 実行の記録
 
-- 起動ごとに、決定に「実行」を 1 件記録する。持つのは、決定、セッションの ID と URL、起動した時刻、状態である
-- 状態は 3 つ
-  - 実行中: 起動したが、`report_result` がまだ来ていない
-  - 完了: 起動のあとに、その決定の `report_result` が来た
+- 起動ごとに、決定に「実行」を 1 件記録する。持つのは、決定、セッションの ID と URL、起動した時刻だけである
+- 状態は持たず、読むときに `report_result` の結果から決める。状態を書き換える処理がないので、古くならない
+  - 実行中: 起動したが、そのあとの `report_result` がまだ来ていない
+  - PR を出した / 途中でやめた: 起動のあとに来た `report_result` のうち、最新のものの結果
   - 応答なし: 起動から一定時間(はじめは 6 時間)たっても、`report_result` が来ない
+- `report_result` の結果は、それより前に起動した実行のうち、最も新しいものに付ける。最初の起動より前の結果(人が手で返したものなど)は、どの実行にも付けない
 - 実行中の実行がある決定では、ボタンを押せなくする。API の側でも同じことを確かめ、fire を呼ばない。fire には冪等キーがないため
 - fire が失敗したとき(429 など)は、実行を記録せず、画面にエラーを出す。自動で送り直さない
 
@@ -106,6 +107,7 @@ Claude Code の routine(クラウドセッション)
   - fire の API は experimental で、形や制限が変わることがある
   - PR の URL が画面に出るかは、セッションが `report_result` を呼ぶかに左右される。呼ばなかった実行は「応答なし」になる
   - アプリには認証がない(ADR 0011)。URL を知っていれば誰でもボタンを押せる。重複の禁止と routine の回数の制限で、使いすぎを抑える。チームの外に公開する前に、起動の API を Cloudflare Access の後ろに置く
+  - 実行中かどうかを確かめてから fire を呼ぶまでの間に、2 回目の起動が入ると、セッションが 2 つできる。ボタンは押したあと押せなくなるので、起きるのは同時に 2 人が押したときに限られる
   - クラウドセッションが、リポジトリの `.mcp.json` の MCP サーバーを使えるか、`gh api` で PR を作れるかは、まだ確かめていない。最初の PR で確かめる
 
 ## 5. 他の選択肢を選ばなかった理由
