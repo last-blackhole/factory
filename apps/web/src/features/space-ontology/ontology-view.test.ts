@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { SAMPLE_ONTOLOGY } from "./ontology-data.ts";
+import { NEUTRAL_ONTOLOGY } from "./ontology-fixture.ts";
 import {
   isOutOfRole,
   neighborhood,
@@ -11,9 +12,23 @@ import {
 } from "./ontology-view.ts";
 import { centerOn, fitView, isOnScreen, MAX_ZOOM, zoomAround } from "./viewport.ts";
 
-const data = SAMPLE_ONTOLOGY;
+const data = NEUTRAL_ONTOLOGY;
 
-describe("the dummy data", () => {
+describe("the Callwell sample", () => {
+  test("every relation points at an object, and the pitch's four links are there", () => {
+    const ids = new Set(SAMPLE_ONTOLOGY.objects.map((o) => o.id));
+    for (const r of SAMPLE_ONTOLOGY.relations) expect(ids.has(r.from) && ids.has(r.to)).toBe(true);
+    const groups = new Set(SAMPLE_ONTOLOGY.groups.map((g) => g.id));
+    for (const o of SAMPLE_ONTOLOGY.objects) expect(groups.has(o.group)).toBe(true);
+    const links = SAMPLE_ONTOLOGY.relations.map((r) => `${r.from} ${r.label} ${r.to}`);
+    expect(links).toContain("calls about claims");
+    expect(links).toContain("claims covered by policies");
+    expect(links).toContain("calls handled by users");
+    expect(links).toContain("transfers transferred to users");
+  });
+});
+
+describe("the neutral data", () => {
   test("has 4 groups and 20 objects, and every relation points at an object", () => {
     expect(data.groups).toHaveLength(4);
     expect(data.objects).toHaveLength(20);

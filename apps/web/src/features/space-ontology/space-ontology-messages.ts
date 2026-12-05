@@ -3,7 +3,7 @@ import { defineMessages } from "@/i18n/messages.ts";
 export const spaceOntologyMessages = defineMessages({
   ja: {
     title: "Space ontology",
-    lead: "顧客の業務とプロダクトを、同じオブジェクトと関係で表す(ADR 0028)。今はダミーのデータを表示している。",
+    lead: "顧客の業務とプロダクトを、同じオブジェクトと関係で表す(ADR 0028)。今は架空の会社 Callwell(保険のコールセンター向けの AI エージェント)のデータを表示している。",
     fitAll: "全展開",
     objectsHeading: "オブジェクト",
     objectCount: (shown: number, total: number) => `${shown} / ${total}`,
@@ -32,7 +32,7 @@ export const spaceOntologyMessages = defineMessages({
   },
   en: {
     title: "Space ontology",
-    lead: "The customer's work and the product, as the same objects and relations (ADR 0028). Showing dummy data for now.",
+    lead: "The customer's work and the product, as the same objects and relations (ADR 0028). Showing data for Callwell, a made-up AI agent for insurance call centers, for now.",
     fitAll: "Fit all",
     objectsHeading: "Objects",
     objectCount: (shown: number, total: number) => `${shown} / ${total}`,
