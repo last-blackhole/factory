@@ -8,6 +8,9 @@ name: Deploy
 # Repository secrets:
 #   CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID  required to deploy
 #   SLACK_WEBHOOK_URL                            optional, for the notification
+#
+# Repository variables:
+#   SENTRY_DSN                                   optional, for error monitoring
 
 on:
   push:
@@ -43,6 +46,11 @@ jobs:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       NX_DAEMON: "false"
+      # Sentry (ADR 0053). The build bakes these into the Worker and the
+      # browser bundle. Without the SENTRY_DSN variable, nothing is sent.
+      SENTRY_DSN: ${{ vars.SENTRY_DSN }}
+      SENTRY_ENVIRONMENT: production
+      SENTRY_RELEASE: ${{ github.sha }}
     defaults:
       run:
         working-directory: apps/web
