@@ -1,6 +1,5 @@
 import { Link, useLocation } from "@tanstack/react-router";
 import { BookText, Ellipsis, Globe, MessagesSquare, Network, Target } from "lucide-react";
-import { BlackholeMark } from "@/components/BlackholeMark.tsx";
 import { CallWellSymbol, CallWellWordmark } from "@/components/CallWellLogo.tsx";
 import {
   DropdownMenu,
@@ -20,6 +19,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarRail,
+  SidebarTrigger,
 } from "@/components/ui/sidebar.tsx";
 import { useLocale } from "@/i18n/locale.ts";
 import { useMessages } from "@/i18n/messages.ts";
@@ -31,7 +31,7 @@ const languages = [
   { locale: "ja", code: "JA", name: "日本語", label: "日本語" },
 ] as const;
 
-// The mark, one entry per main screen, and at the foot the rarer screens (under More) and the settings. Collapsed, it shows the icons
+// One entry per main screen, and at the foot the rarer screens (under More) and the settings. Collapsed, it shows the icons
 // only: each entry keeps its name for screen readers and as a tooltip.
 export function AppSidebar() {
   const t = useMessages(shellMessages);
@@ -47,17 +47,9 @@ export function AppSidebar() {
 
   return (
     <Sidebar collapsible="icon">
-      <SidebarHeader>
-        <SidebarMenu>
-          <SidebarMenuItem>
-            <SidebarMenuButton size="lg" render={<Link to="/signals" aria-label={t.appName} />}>
-              <span className="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
-                <BlackholeMark />
-              </span>
-              <span className="font-heading text-lg">{t.appName}</span>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-        </SidebarMenu>
+      {/* As tall as the bar beside it, so their lines meet. Folded, the button sits above the icons. */}
+      <SidebarHeader className="h-12 flex-row items-center justify-end border-b group-data-[collapsible=icon]:justify-center">
+        <SidebarTrigger />
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
