@@ -1,0 +1,2583 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>Demo · Last Blackhole</title>
+    <meta name="title-en" content="Demo · Last Blackhole" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400&family=Instrument+Sans:wght@400..600&family=Instrument+Serif&family=Noto+Sans+JP:wght@300..500&family=Shippori+Mincho:wght@500&display=swap"
+    />
+    <link rel="stylesheet" href="site.css" />
+    <style>
+      /* ── the demos: section heads like the ruled rows, each component on its own stage ── */
+      .dm {
+        margin-top: 112px;
+      }
+      .dm-head {
+        display: grid;
+        grid-template-columns: 120px minmax(0, 1fr);
+        gap: 8px 32px;
+        padding-top: 28px;
+        border-top: var(--hair) solid var(--stroke-card);
+      }
+      .dm-head .n {
+        font: 400 12px/1.8 var(--mono);
+        color: var(--ink-3);
+        letter-spacing: 0.06em;
+      }
+      .dm-head h2 {
+        margin: 0 0 10px;
+        font: 500 clamp(26px, 3vw, 34px)/1.3 var(--serif);
+        letter-spacing: -0.015em;
+        font-feature-settings: "palt";
+      }
+      .dm-head p {
+        margin: 0;
+        max-width: 640px;
+        font-size: 16px;
+        line-height: 1.9;
+        color: var(--ink-2);
+        text-wrap: pretty;
+        word-break: auto-phrase;
+      }
+      .dm-body {
+        margin: 32px 0 0 152px;
+      }
+      .dm-bar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+      .dm-bar .sp {
+        flex: 1;
+      }
+      .dm-btn {
+        height: 32px;
+        padding: 0 13px;
+        border: 0;
+        border-radius: 99px;
+        background: transparent;
+        box-shadow: inset 0 0 0 1px var(--stroke-2);
+        color: var(--ink);
+        font: 400 13px/1 var(--sans);
+        cursor: pointer;
+        transition: background-color 0.15s var(--ease);
+      }
+      .dm-btn:hover {
+        background: rgba(0, 0, 0, 0.04);
+      }
+      .dm-seg {
+        display: flex;
+        gap: 2px;
+        padding: 3px;
+        border-radius: 99px;
+        box-shadow: inset 0 0 0 1px var(--stroke-2);
+      }
+      .dm-seg button {
+        height: 26px;
+        padding: 0 11px;
+        border: 0;
+        border-radius: 99px;
+        background: none;
+        color: var(--ink-2);
+        font: 400 12.5px/1 var(--sans);
+        cursor: pointer;
+      }
+      .dm-seg button[aria-pressed="true"] {
+        background: #000;
+        color: #f8f8f5;
+      }
+      @media (max-width: 800px) {
+        .dm-head {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .dm-body {
+          margin-left: 0;
+        }
+      }
+
+      /* the stage carries the product's own tokens (the same values as the screens on the main page) */
+      .stage {
+        --app: #fafaf6;
+        --app-ink: #151514;
+        --surface: #ffffff;
+        --line: rgba(0, 0, 0, 0.08);
+        --line-strong: rgba(0, 0, 0, 0.18);
+        --inset: rgba(0, 0, 0, 0.035);
+        --hover: rgba(0, 0, 0, 0.05);
+        --hover-2: rgba(0, 0, 0, 0.04);
+        --good: #1d6b35;
+        --good-bg: #e4f2e6;
+        --bad: #b4401a;
+        --bad-bg: #fbeae4;
+        --warn: #c08a1e;
+        --src-bg: #e6edfd;
+        --src-fg: #2a55c4;
+        --sh-card: 0 0 0 1px rgba(0, 0, 0, 0.07), 0 1px 2px rgba(0, 0, 0, 0.04);
+        --sh-over: 0 14px 36px rgba(0, 0, 0, 0.14), 0 0 0 1px rgba(0, 0, 0, 0.08);
+        --spring: cubic-bezier(0.23, 1, 0.32, 1);
+        position: relative;
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        min-height: 360px;
+        padding: 44px 28px;
+        border: var(--hair) solid var(--stroke-card);
+        border-radius: 12px;
+        background: var(--app);
+        color: var(--app-ink);
+        font: 400 13px/1.5 var(--sans);
+      }
+      .stage.flush {
+        display: block;
+        min-height: 0;
+        padding: 0;
+        overflow: hidden;
+      }
+      .stage button {
+        font-family: inherit;
+      }
+      @keyframes fade-up {
+        from {
+          opacity: 0;
+          transform: translateY(6px);
+        }
+      }
+      @keyframes pop-in {
+        from {
+          opacity: 0;
+          transform: scale(0.9);
+        }
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .stage *,
+        .rp,
+        .rp * {
+          animation-duration: 0.01ms !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+
+      /* ── 01 streaming answer ── */
+      .sx {
+        width: 100%;
+        max-width: 440px;
+        min-height: 290px;
+      }
+      .sx-q {
+        width: fit-content;
+        max-width: 85%;
+        margin: 0 0 16px auto;
+        padding: 7px 12px;
+        border-radius: 12px;
+        background: var(--hover);
+        font-size: 13px;
+        line-height: 1.6;
+        animation: fade-up 0.3s var(--spring) both;
+      }
+      .sx-p {
+        margin: 0;
+        font-size: 13.5px;
+        line-height: 1.8;
+      }
+      .sx-w {
+        display: inline-block;
+        animation: sx-in 0.45s var(--out) both;
+      }
+      @keyframes sx-in {
+        from {
+          opacity: 0;
+          filter: blur(5px);
+        }
+      }
+      .sx-caret {
+        display: inline-block;
+        width: 2px;
+        height: 13px;
+        margin-left: 2px;
+        border-radius: 2px;
+        background: var(--app-ink);
+        vertical-align: -2px;
+      }
+      .sx-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        height: 18px;
+        margin: 0 4px 0 3px;
+        padding: 0 5px 0 3px;
+        border-radius: 5px;
+        background: var(--surface);
+        box-shadow: inset 0 0 0 1px var(--line);
+        font: 400 10.5px/1 var(--mono);
+        color: rgba(0, 0, 0, 0.6);
+        vertical-align: 1px;
+        animation: pop-in 0.25s var(--spring) both;
+        transition:
+          background-color 0.15s,
+          color 0.15s;
+      }
+      .sx-chip:hover {
+        background: var(--hover);
+        color: var(--app-ink);
+      }
+      .sx-av {
+        width: 12px;
+        height: 12px;
+        border-radius: 3px;
+      }
+      .sx-acts,
+      .sx-fu {
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.4s var(--ease);
+      }
+      .sx.is-done .sx-acts,
+      .sx.is-done .sx-fu {
+        opacity: 1;
+        pointer-events: auto;
+      }
+      .sx-acts {
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        margin-top: 8px;
+      }
+      .sx-ib {
+        width: 26px;
+        height: 26px;
+        display: grid;
+        place-items: center;
+        border: 0;
+        border-radius: 6px;
+        background: none;
+        color: rgba(0, 0, 0, 0.42);
+        cursor: pointer;
+        transition:
+          background-color 0.1s,
+          color 0.1s;
+      }
+      .sx-ib:hover {
+        background: var(--hover-2);
+        color: rgba(0, 0, 0, 0.66);
+      }
+      .sx-ib[aria-pressed="true"] {
+        color: var(--app-ink);
+      }
+      .sx-srcbtn {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        margin-left: 6px;
+        padding: 3px 6px;
+        border: 0;
+        border-radius: 6px;
+        background: none;
+        color: rgba(0, 0, 0, 0.6);
+        font-size: 12px;
+        cursor: pointer;
+        transition: background-color 0.15s;
+      }
+      .sx-srcbtn:hover {
+        background: var(--hover);
+      }
+      .sx-stack {
+        display: flex;
+      }
+      .sx-stack img {
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        box-shadow: 0 0 0 1.5px var(--app);
+      }
+      .sx-stack img + img {
+        margin-left: -4px;
+      }
+      .sx-list {
+        display: grid;
+        grid-template-rows: 0fr;
+        opacity: 0;
+        transition:
+          grid-template-rows 0.3s var(--spring),
+          opacity 0.3s var(--spring);
+      }
+      .sx.is-open.is-done .sx-list {
+        grid-template-rows: 1fr;
+        opacity: 1;
+      }
+      .sx-list > div {
+        min-height: 0;
+        overflow: hidden;
+      }
+      .sx-li {
+        display: flex;
+        flex-direction: column;
+        margin-top: 6px;
+        padding: 4px;
+        border-radius: 10px;
+        background: var(--surface);
+        box-shadow: inset 0 0 0 1px var(--line);
+      }
+      .sx-li a {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 5px 6px;
+        border-radius: 6px;
+        font-size: 12px;
+        color: rgba(0, 0, 0, 0.62);
+        transition:
+          background-color 0.15s,
+          color 0.15s;
+      }
+      .sx-li a:hover {
+        background: var(--hover);
+        color: var(--app-ink);
+      }
+      .sx-li img {
+        width: 16px;
+        height: 16px;
+        border-radius: 4px;
+      }
+      .sx-li .d {
+        margin-left: auto;
+        font: 400 10.5px/1 var(--mono);
+        color: rgba(0, 0, 0, 0.42);
+      }
+      .sx-fu {
+        margin-top: 12px;
+      }
+      .sx-fu h4 {
+        margin: 0 0 2px;
+        font: 500 12px/1.5 var(--sans);
+        color: rgba(0, 0, 0, 0.6);
+      }
+      .sx-fu button {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        width: calc(100% + 12px);
+        margin: 0 -6px;
+        padding: 7px 6px;
+        border: 0;
+        border-bottom: 1px solid var(--line);
+        background: none;
+        color: var(--app-ink);
+        font-size: 12.5px;
+        line-height: 1.45;
+        text-align: left;
+        cursor: pointer;
+        transition: background-color 0.1s;
+      }
+      .sx-fu button:hover {
+        background: var(--hover-2);
+      }
+      .sx.is-done .sx-fu button {
+        animation: fade-up 0.35s var(--spring) both;
+      }
+      .sx-fu svg {
+        flex: none;
+        color: rgba(0, 0, 0, 0.42);
+      }
+
+      /* ── 02 task rows ── */
+      .tk {
+        width: 100%;
+        max-width: 460px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        min-height: 200px;
+      }
+      .tk.list {
+        gap: 0;
+        min-height: 0;
+        overflow: hidden;
+        border-radius: 12px;
+        background: var(--surface);
+        box-shadow: var(--sh-card);
+      }
+      .tk-row {
+        overflow: hidden;
+        border-radius: 22px;
+        background: var(--surface);
+        box-shadow: var(--sh-card);
+        transition:
+          border-radius 0.3s var(--spring),
+          background-color 0.3s;
+        animation: fade-up 0.45s var(--spring) both;
+      }
+      .tk-row.open {
+        border-radius: 14px;
+      }
+      .tk-row:hover {
+        background: #fcfcfa;
+      }
+      .tk.list .tk-row {
+        border-radius: 0;
+        box-shadow: none;
+        border-bottom: 1px solid var(--line);
+      }
+      .tk.list .tk-row:last-child {
+        border-bottom: 0;
+      }
+      .tk-h {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        height: 44px;
+        padding: 0 10px;
+        border: 0;
+        background: none;
+        color: inherit;
+        text-align: left;
+        cursor: pointer;
+      }
+      .tk-b {
+        width: 24px;
+        height: 24px;
+        flex: none;
+        display: grid;
+        place-items: center;
+      }
+      .tk-l {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-size: 13px;
+        font-weight: 500;
+      }
+      .tk-a {
+        font-size: 12.5px;
+        color: rgba(0, 0, 0, 0.6);
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+      .tk-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 22px;
+        padding: 0 8px;
+        border-radius: 99px;
+        font-size: 11.5px;
+        font-weight: 500;
+        white-space: nowrap;
+        animation: fade-up 0.2s ease-out both;
+      }
+      .tk-pill.ok {
+        background: var(--good-bg);
+        color: var(--good);
+      }
+      .tk-pill.ng {
+        background: var(--bad-bg);
+        color: var(--bad);
+      }
+      .tk-pill.ng svg {
+        animation: spin 1.2s linear infinite;
+      }
+      .tk-chev {
+        width: 28px;
+        height: 28px;
+        flex: none;
+        margin-left: -8px;
+        display: grid;
+        place-items: center;
+        color: rgba(0, 0, 0, 0.42);
+      }
+      .tk-chev svg {
+        transition: transform 0.3s var(--spring);
+      }
+      .tk-row.open .tk-chev svg {
+        transform: rotate(180deg);
+      }
+      .tk-badge {
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        color: #fff;
+        animation: pop-in 0.3s var(--spring) both;
+      }
+      .tk-badge.ok {
+        background: var(--good);
+      }
+      .tk-badge.ng {
+        background: var(--bad);
+      }
+      .tk-ring {
+        position: relative;
+        width: 24px;
+        height: 24px;
+        display: grid;
+        place-items: center;
+      }
+      .tk-ring svg {
+        position: absolute;
+        inset: 0;
+      }
+      .tk-ring.on svg {
+        animation: spin 1.1s linear infinite;
+      }
+      .tk-ring span {
+        position: relative;
+        font-size: 10.5px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+      }
+      .tk-d {
+        display: grid;
+        grid-template-rows: 0fr;
+        opacity: 0;
+        transition:
+          grid-template-rows 0.3s var(--spring),
+          opacity 0.3s var(--spring);
+      }
+      .tk-row.open .tk-d {
+        grid-template-rows: 1fr;
+        opacity: 1;
+      }
+      .tk-d > div {
+        min-height: 0;
+        overflow: hidden;
+      }
+      .tk-di {
+        display: grid;
+        grid-template-columns: 24px minmax(0, 1fr);
+        gap: 10px;
+        padding: 0 10px 10px;
+      }
+      .tk-di > i {
+        justify-self: center;
+        width: 1px;
+        background: var(--line);
+      }
+      .tk-dl {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .tk-dl div {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        font-size: 12px;
+        color: rgba(0, 0, 0, 0.6);
+      }
+      .tk-row.open .tk-dl div {
+        animation: fade-up 0.3s var(--spring) both;
+      }
+      .tk-dl div span:last-child {
+        font: 400 11.5px/1.5 var(--mono);
+        color: rgba(0, 0, 0, 0.42);
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* ── 03 records table ── */
+      .rt-scroll {
+        max-height: 520px;
+        overflow: auto;
+        outline: none;
+      }
+      .rt-scroll:focus-visible {
+        box-shadow: inset 0 0 0 2px var(--accent);
+      }
+      .rt {
+        min-width: 100%;
+        table-layout: fixed;
+        border-collapse: separate;
+        border-spacing: 0;
+        font-size: 13px;
+      }
+      .rt th,
+      .rt td {
+        position: relative;
+        height: 36px;
+        padding: 0 10px;
+        overflow: hidden;
+        border-right: 1px solid var(--line);
+        border-bottom: 1px solid var(--line);
+        background: var(--surface);
+        text-align: left;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .rt th:last-child,
+      .rt td:last-child {
+        border-right: 0;
+      }
+      .rt thead th {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        padding: 0;
+        font-weight: 400;
+        color: rgba(0, 0, 0, 0.6);
+      }
+      .rt tfoot td {
+        position: sticky;
+        bottom: 0;
+        z-index: 2;
+        border-top: 1px solid var(--line);
+        border-bottom: 0;
+        color: rgba(0, 0, 0, 0.6);
+        font-size: 12px;
+      }
+      .rt .stk {
+        position: sticky;
+        left: 0;
+        z-index: 1;
+      }
+      .rt thead .stk,
+      .rt tfoot .stk {
+        z-index: 3;
+      }
+      .rt tbody tr:hover td {
+        background: #fbfbf9;
+      }
+      .rt tbody tr.sel td {
+        background: #f1f5fe;
+      }
+      .rt .colsel {
+        background: #f4f7fe !important;
+      }
+      .rt thead .colsel {
+        color: var(--app-ink);
+      }
+      .rt-hb {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        width: 100%;
+        height: 36px;
+        padding: 0 10px;
+        border: 0;
+        background: none;
+        color: inherit;
+        font-size: 13px;
+        text-align: left;
+        cursor: pointer;
+      }
+      .rt-hb:hover {
+        background: var(--hover-2);
+      }
+      .rt-hb .lb {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .rt-hb svg {
+        flex: none;
+      }
+      .rt-pin {
+        color: var(--accent);
+      }
+      .rt-sort {
+        margin-left: auto;
+        width: 20px;
+        height: 20px;
+        flex: none;
+        display: grid;
+        place-items: center;
+        border-radius: 5px;
+        opacity: 0;
+        transition:
+          opacity 0.1s,
+          transform 0.15s var(--spring);
+      }
+      .rt-hb:hover .rt-sort,
+      .rt-sort.on,
+      .rt-sort:focus-visible {
+        opacity: 1;
+      }
+      .rt-sort:hover {
+        background: var(--hover);
+      }
+      .rt-rz {
+        position: absolute;
+        top: 0;
+        right: 0;
+        z-index: 4;
+        width: 7px;
+        height: 100%;
+        cursor: col-resize;
+        touch-action: none;
+      }
+      .rt-rz::after {
+        content: "";
+        position: absolute;
+        top: 6px;
+        bottom: 6px;
+        right: 0;
+        width: 2px;
+        border-radius: 2px;
+        background: var(--accent);
+        opacity: 0;
+        transition: opacity 0.1s;
+      }
+      .rt-rz:hover::after,
+      .rt-rz.on::after {
+        opacity: 1;
+      }
+      .rt-co {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        height: 36px;
+        padding: 0 10px;
+        cursor: pointer;
+      }
+      .rt-co:hover {
+        background: var(--hover-2);
+      }
+      .rt-slot {
+        width: 18px;
+        flex: none;
+        display: grid;
+        place-items: center;
+      }
+      .rt-num {
+        font: 400 11px/1 var(--mono);
+        color: rgba(0, 0, 0, 0.36);
+        font-variant-numeric: tabular-nums;
+      }
+      .rt-slot .rt-ck {
+        display: none;
+      }
+      .rt tbody tr:hover .rt-slot .rt-ck,
+      .rt tbody tr.sel .rt-slot .rt-ck,
+      .rt-slot:focus-within .rt-ck {
+        display: inline-grid;
+      }
+      .rt tbody tr:hover .rt-num,
+      .rt tbody tr.sel .rt-num,
+      .rt-slot:focus-within .rt-num {
+        display: none;
+      }
+      .rt-ck {
+        position: relative;
+        display: inline-grid;
+        place-items: center;
+        width: 16px;
+        height: 16px;
+        flex: none;
+        cursor: pointer;
+      }
+      .rt-ck input {
+        position: absolute;
+        inset: 0;
+        margin: 0;
+        opacity: 0;
+        cursor: pointer;
+      }
+      .rt-ck span {
+        width: 14px;
+        height: 14px;
+        display: grid;
+        place-items: center;
+        border-radius: 4px;
+        background: var(--surface);
+        box-shadow: inset 0 0 0 1px var(--line-strong);
+        color: #fff;
+      }
+      .rt-ck span.on {
+        background: var(--accent);
+        box-shadow: none;
+      }
+      .rt-ck span.on i {
+        width: 7px;
+        height: 1.6px;
+        border-radius: 1px;
+        background: #fff;
+      }
+      .rt-ck input:focus-visible + span {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      .rt-mark {
+        width: 20px;
+        height: 20px;
+        flex: none;
+        display: grid;
+        place-items: center;
+        border-radius: 5px;
+        background: var(--inset);
+        box-shadow: inset 0 0 0 1px var(--line);
+        font-size: 11px;
+        font-weight: 500;
+      }
+      .rt-name {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        font-weight: 500;
+      }
+      .rt-name.has-link:hover {
+        text-decoration: underline;
+        text-underline-offset: 3px;
+        text-decoration-color: rgba(0, 0, 0, 0.3);
+      }
+      .rt-tags {
+        display: flex;
+        gap: 4px;
+        overflow: hidden;
+      }
+      .rt-tag,
+      .rt-more {
+        flex: none;
+        height: 20px;
+        padding: 0 6px;
+        border-radius: 5px;
+        font-size: 12px;
+        line-height: 20px;
+      }
+      .rt-tag {
+        background: color-mix(in oklch, var(--tb) 15%, white);
+        color: color-mix(in oklch, var(--tb) 58%, black);
+        box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--tb) 24%, transparent);
+      }
+      .rt-more {
+        background: var(--inset);
+        color: rgba(0, 0, 0, 0.55);
+      }
+      .rt-muted {
+        color: rgba(0, 0, 0, 0.42);
+      }
+      .rt-dot {
+        display: inline-block;
+        width: 7px;
+        height: 7px;
+        margin-right: 7px;
+        border-radius: 50%;
+        vertical-align: 1px;
+      }
+      .rt-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        max-width: 100%;
+        color: rgba(0, 0, 0, 0.6);
+      }
+      .rt-link span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .rt-link:hover {
+        color: var(--app-ink);
+      }
+      .rt-calc {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        color: rgba(0, 0, 0, 0.42);
+      }
+      .rt-calc i {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--accent);
+        animation: rt-pulse 1s ease-in-out infinite;
+      }
+      @keyframes rt-pulse {
+        50% {
+          opacity: 0.25;
+          transform: scale(0.7);
+        }
+      }
+      .rt tbody td.fresh {
+        animation: rt-fresh 0.5s var(--out) both;
+      }
+      @keyframes rt-fresh {
+        from {
+          color: var(--accent);
+        }
+      }
+      .rt-ib {
+        width: 28px;
+        height: 28px;
+        display: grid;
+        place-items: center;
+        border: 0;
+        border-radius: 7px;
+        background: none;
+        color: rgba(0, 0, 0, 0.6);
+        cursor: pointer;
+        transition:
+          background-color 0.1s,
+          color 0.1s;
+      }
+      .rt-ib:hover {
+        background: var(--hover);
+        color: var(--app-ink);
+      }
+      .rt-acts {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        height: 36px;
+        padding: 0 8px;
+      }
+      .rt-addcalc {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 6px;
+        margin-left: -6px;
+        border: 0;
+        border-radius: 6px;
+        background: none;
+        color: rgba(0, 0, 0, 0.45);
+        font-size: 12px;
+        cursor: pointer;
+      }
+      .rt-addcalc:hover {
+        background: var(--hover);
+        color: var(--app-ink);
+      }
+      .rt-cnt {
+        color: var(--app-ink);
+        font-weight: 500;
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* popovers: fixed to the viewport, outside the stage, so the tokens are repeated */
+      .rp-layer {
+        --app-ink: #151514;
+        --line: rgba(0, 0, 0, 0.08);
+        --line-strong: rgba(0, 0, 0, 0.18);
+        --inset: rgba(0, 0, 0, 0.035);
+        --hover: rgba(0, 0, 0, 0.05);
+        --src-bg: #e6edfd;
+        --src-fg: #2a55c4;
+        --sh-over: 0 14px 36px rgba(0, 0, 0, 0.14), 0 0 0 1px rgba(0, 0, 0, 0.08);
+        --spring: cubic-bezier(0.23, 1, 0.32, 1);
+      }
+      .rp {
+        position: fixed;
+        z-index: 60;
+        width: 320px;
+        padding: 12px 12px 6px;
+        border-radius: 14px;
+        background: #fff;
+        box-shadow: var(--sh-over);
+        color: var(--app-ink);
+        font: 400 13px/1.4 var(--sans);
+        transform-origin: top left;
+      }
+      .rp.in {
+        animation: rp-in 0.16s var(--spring) both;
+      }
+      .rp.menu {
+        width: 260px;
+        padding: 6px;
+      }
+      @keyframes rp-in {
+        from {
+          opacity: 0;
+          transform: scale(0.96);
+        }
+      }
+      .rp button {
+        font-family: inherit;
+      }
+      .rp-t {
+        padding-bottom: 8px;
+        font-size: 13.5px;
+        font-weight: 500;
+      }
+      .rp-h {
+        padding: 4px 8px 4px;
+        font-size: 12px;
+        font-weight: 500;
+        color: rgba(0, 0, 0, 0.45);
+      }
+      .rp-row {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 32px;
+      }
+      .rp-row > span:first-child {
+        color: rgba(0, 0, 0, 0.45);
+      }
+      .rp-btn {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        max-width: 220px;
+        padding: 4px 6px;
+        border: 0;
+        border-radius: 6px;
+        background: none;
+        color: var(--app-ink);
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: background-color 0.1s;
+      }
+      .rp-btn:hover {
+        background: var(--hover);
+      }
+      .rp-btn svg {
+        flex: none;
+      }
+      .rp-btn .k {
+        color: rgba(0, 0, 0, 0.42);
+      }
+      .rp-btn .acc {
+        color: var(--accent);
+      }
+      .rp-btn.light {
+        font-weight: 400;
+        color: rgba(0, 0, 0, 0.6);
+      }
+      .rp-chips {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        min-width: 0;
+      }
+      .rp-chip {
+        max-width: 92px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        padding: 2px 6px;
+        border-radius: 5px;
+        background: var(--src-bg);
+        color: var(--src-fg);
+        font-size: 12px;
+        font-weight: 500;
+      }
+      .rp-plus {
+        font-size: 11px;
+        font-weight: 500;
+        color: rgba(0, 0, 0, 0.42);
+      }
+      .rp-sw {
+        position: relative;
+        width: 30px;
+        height: 18px;
+        flex: none;
+        border: 0;
+        border-radius: 99px;
+        background: var(--line-strong);
+        cursor: pointer;
+        transition: background-color 0.15s;
+      }
+      .rp-sw::after {
+        content: "";
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: #fff;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+        transition: transform 0.15s var(--spring);
+      }
+      .rp-sw[aria-checked="true"] {
+        background: var(--accent);
+      }
+      .rp-sw[aria-checked="true"]::after {
+        transform: translateX(12px);
+      }
+      .rp-ri {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .rp-q {
+        width: 24px;
+        height: 24px;
+        display: grid;
+        place-items: center;
+        border: 0;
+        border-radius: 6px;
+        background: none;
+        color: rgba(0, 0, 0, 0.42);
+        cursor: pointer;
+      }
+      .rp-q:hover {
+        background: var(--hover);
+        color: var(--app-ink);
+      }
+      .rp-help {
+        position: absolute;
+        top: 30px;
+        right: 0;
+        z-index: 3;
+        width: 230px;
+        padding: 10px 12px;
+        border-radius: 10px;
+        background: #151514;
+        color: #f4f4ee;
+        font-size: 12px;
+        line-height: 1.65;
+      }
+      .rp-prompt {
+        min-height: 88px;
+        margin-top: 8px;
+        padding: 12px;
+        border-radius: 10px;
+        background: var(--inset);
+        box-shadow: inset 0 0 0 1px var(--line);
+        line-height: 1.75;
+        outline: none;
+        cursor: text;
+        transition: box-shadow 0.15s;
+      }
+      .rp-prompt:focus {
+        box-shadow: 0 0 0 2px var(--accent);
+      }
+      .rp-prompt .ph {
+        color: rgba(0, 0, 0, 0.42);
+      }
+      .rp-go {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        width: 100%;
+        height: 36px;
+        margin-top: 10px;
+        border: 0;
+        border-radius: 9px;
+        background: #fff;
+        box-shadow:
+          0 0 0 1px rgba(0, 0, 0, 0.1),
+          0 1px 2px rgba(0, 0, 0, 0.06);
+        color: var(--app-ink);
+        font-size: 12.5px;
+        font-weight: 500;
+        cursor: pointer;
+        transition:
+          background-color 0.15s,
+          transform 0.15s;
+      }
+      .rp-go:hover {
+        background: var(--hover);
+      }
+      .rp-go:active {
+        transform: scale(0.98);
+      }
+      .rp-go:disabled {
+        opacity: 0.6;
+        cursor: default;
+      }
+      .rp-sep {
+        margin-top: 12px;
+        padding-top: 8px;
+        border-top: 1px solid var(--line);
+      }
+      .rp-menu {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
+      }
+      .rp-glide {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 0;
+        height: 32px;
+        border-radius: 8px;
+        background: var(--hover);
+        opacity: 0;
+        pointer-events: none;
+        transition:
+          top 0.18s var(--spring),
+          height 0.18s var(--spring),
+          opacity 0.12s;
+      }
+      .rp-mi {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        height: 32px;
+        padding: 0 6px;
+        border: 0;
+        border-radius: 8px;
+        background: none;
+        color: var(--app-ink);
+        font-size: 13px;
+        text-align: left;
+        cursor: pointer;
+      }
+      .rp-mi.tall {
+        height: 36px;
+        padding: 0 8px;
+      }
+      .rp-mi > svg {
+        flex: none;
+        color: rgba(0, 0, 0, 0.6);
+      }
+      .rp-mi .on {
+        color: var(--accent);
+      }
+      .rp-mi .f {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .rp-mi .ck {
+        color: var(--app-ink);
+      }
+      .rp-mi .ck.off {
+        visibility: hidden;
+      }
+      .rp-mi .cb {
+        width: 16px;
+        height: 16px;
+        flex: none;
+        display: grid;
+        place-items: center;
+        border-radius: 5px;
+        box-shadow: inset 0 0 0 1px var(--line-strong);
+        color: transparent;
+      }
+      .rp-mi .cb.on {
+        background: var(--accent);
+        box-shadow: none;
+        color: #fff;
+      }
+      .rp-mi .rot {
+        margin-left: auto;
+        color: rgba(0, 0, 0, 0.42);
+        transition: transform 0.15s;
+      }
+      .rp-mi .rot.open {
+        transform: rotate(90deg);
+      }
+      .rp-sub {
+        position: absolute;
+        top: 0;
+        left: 100%;
+        z-index: 3;
+        width: 214px;
+        margin-left: 20px;
+        padding: 6px;
+        border-radius: 12px;
+        background: #fff;
+        box-shadow: var(--sh-over);
+      }
+      .rp-sub.in {
+        animation: rp-in 0.14s var(--spring) both;
+      }
+      .rp-more {
+        margin-top: 8px;
+        padding-top: 8px;
+        border-top: 1px solid var(--line);
+        animation: fade-up 0.16s var(--spring) both;
+      }
+      .rp-div {
+        height: 1px;
+        margin: 4px 0;
+        background: var(--line);
+      }
+      @media (max-width: 760px) {
+        .rp-sub {
+          left: auto;
+          right: 0;
+          top: 100%;
+          margin: 4px 0 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <symbol id="mark" viewBox="0 0 24 24">
+        <path fill="currentColor" d="M17.72 1.45A12 12 0 1 0 23.62 9A7 7 0 1 1 17.72 1.45Z" />
+      </symbol>
+    </svg>
+    <header class="site-header">
+      <nav class="pill nav-main" aria-label="Last Blackhole">
+        <a class="brand" href="index.html"
+          ><svg aria-hidden="true"><use href="#mark" /></svg><span>Last Blackhole</span></a
+        >
+        <a href="index.html#atlas">Model atlas</a>
+      </nav>
+      <div class="nav-end">
+        <div class="pill lang">
+          <button type="button" data-lang="ja" aria-pressed="true">日本語</button
+          ><button type="button" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+        <a class="pill nav-cta" href="contact.html" data-en="Contact">お問い合わせ</a>
+      </div>
+    </header>
+    <main class="page">
+      <div class="wrap">
+        <span class="eyebrow">Demo</span>
+        <h1 class="page-h" data-en="From requirements to the first build.">
+          要件から、作りはじめるまで。
+        </h1>
+        <p
+          class="lead"
+          data-en="The first three stages of the Software Factory, cut out so you can try them: specs and requirements, design, and code generation with agents. All the data is made up, and nothing leaves this page."
+        >
+          ソフトウェアファクトリーの最初の 3
+          段、要件、設計、エージェントによる生成を、触れる形で切り出しました。データはすべて架空で、このページの外には何も送りません。
+        </p>
+
+        <section class="dm" id="answer" aria-labelledby="answer-title">
+          <div class="dm-head">
+            <span class="n">01 · Specs &amp; requirements</span>
+            <div>
+              <h2 id="answer-title" data-en="Write the requirements from the evidence">
+                根拠から、要件を書く
+              </h2>
+              <p
+                data-en="Ask Demand to write up the requirements, and it drafts them from the deals and interviews. The evidence sits inside the sentences; once it finishes, the list of sources and the next requests open up."
+              >
+                「その場で AI
+                が答える機能の要件をまとめて」と頼むと、商談とインタビューを根拠に要件を書きます。根拠は文の中に小さく差し込まれ、流れ終わると、根拠の一覧と次の頼みごとが使えるようになります。
+              </p>
+            </div>
+          </div>
+          <div class="dm-body">
+            <div class="dm-bar">
+              <span class="sp"></span
+              ><button class="dm-btn" type="button" data-sx-replay data-en="Play from the start">
+                最初から流す
+              </button>
+            </div>
+            <div class="stage"><div class="sx" data-sx></div></div>
+          </div>
+        </section>
+
+        <section class="dm" id="records" aria-labelledby="records-title">
+          <div class="dm-head">
+            <span class="n">02 · Design</span>
+            <div>
+              <h2 id="records-title" data-en="Match a design to every screen">
+                画面ごとに、設計を当てる
+              </h2>
+              <p
+                data-en="The screens to build, in one table. Add a column with +, write what you want to know, such as the pattern to follow, and Model atlas fills in a candidate for each screen. Click a column header to change what it is based on."
+              >
+                作る画面を並べた表です。＋ で列を足し、「参考にする設計」のように知りたいことを書いて埋めると、Model
+                atlas
+                から一画面ずつ候補が入ります。列の見出しを押すと、何をもとに埋めるかを変えられます。
+              </p>
+            </div>
+          </div>
+          <div class="dm-body">
+            <div class="stage flush"><div data-rt></div></div>
+          </div>
+        </section>
+
+        <section class="dm" id="tasks" aria-labelledby="tasks-title">
+          <div class="dm-head">
+            <span class="n">03 · Code generation &amp; agents</span>
+            <div>
+              <h2 id="tasks-title" data-en="Agents put it together">エージェントが、組み立てる</h2>
+              <p
+                data-en="Agents build what was decided, one row per piece of work. A ring turns while a row is in progress; a row that did not go through tries again before it turns complete. Open a row to see what was done."
+              >
+                決まった要件と設計を、エージェントが作業ごとに一行で組み立てます。進んでいる行は輪が回り、うまくいかなかった行はやり直してから完了に変わります。行を開くと、中で何をしたかが見えます。
+              </p>
+            </div>
+          </div>
+          <div class="dm-body">
+            <div class="dm-bar">
+              <div class="dm-seg" role="group" aria-label="表示" data-en-label="View">
+                <button type="button" data-tk-v="cap" aria-pressed="true" data-en="Rows">行</button
+                ><button type="button" data-tk-v="list" aria-pressed="false" data-en="List">
+                  リスト
+                </button>
+              </div>
+              <span class="sp"></span
+              ><button class="dm-btn" type="button" data-tk-replay data-en="Play from the start">
+                最初から流す
+              </button>
+            </div>
+            <div class="stage"><div class="tk" data-tk></div></div>
+          </div>
+        </section>
+      </div>
+    </main>
+    <footer class="footer">
+      <div class="wrap">
+        <div class="cols">
+          <div class="mark-col">
+            <svg aria-label="Last Blackhole"><use href="#mark" /></svg>
+          </div>
+          <div>
+            <h3><small>01</small>Product</h3>
+            <a href="index.html#how">Strategy &amp; OKR</a><a href="index.html#how">Decision room</a
+            ><a href="index.html">Living roadmap</a><a href="index.html#how">Software Factory</a
+            ><a href="index.html#atlas">Model atlas</a>
+          </div>
+          <div>
+            <h3><small>02</small>Method</h3>
+            <a href="index.html#factory">Demand Factory</a><a href="method.html">Field guide</a
+            ><a href="demo.html">Demo</a><a href="changelog.html">Changelog</a>
+          </div>
+          <div>
+            <h3><small>03</small>Company</h3>
+            <a href="about.html">About</a><a href="careers.html">Careers</a
+            ><a href="brand.html">Brand</a>
+          </div>
+          <div>
+            <h3><small>04</small>Follow</h3>
+            <span class="soon">X<i data-en="Soon">準備中</i></span
+            ><span class="soon">LinkedIn<i data-en="Soon">準備中</i></span
+            ><span class="soon">Note<i data-en="Soon">準備中</i></span>
+          </div>
+        </div>
+        <svg class="footer-wordmark" viewBox="0 -76 560 82" aria-hidden="true">
+          <text x="0" y="0" textLength="630" lengthAdjust="spacingAndGlyphs">Last Blackhole</text>
+        </svg>
+        <div class="legal">
+          <span>© 2026 Last Blackhole</span><span>Direction takes shape.</span>
+        </div>
+      </div>
+    </footer>
+    <script src="site.js"></script>
+    <script>
+      (() => {
+        const $ = (s, r = document) => r.querySelector(s),
+          $$ = (s, r = document) => [...r.querySelectorAll(s)];
+        const en = () => document.documentElement.lang === "en",
+          L = (ja, e) => (en() ? e : ja),
+          LP = (p) => (Array.isArray(p) ? L(p[0], p[1]) : p);
+        const esc = (s) =>
+          String(s).replace(
+            /[&<>"]/g,
+            (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c],
+          );
+        const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const ico = (g, size = 14, sw = 1.8) =>
+          `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${g}</svg>`;
+        const G = {
+          copy: '<rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+          retry: '<path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6"/>',
+          up: '<path d="M7 10v12M15 5.88L14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88z"/>',
+          down: '<path d="M17 14V2M9 18.12L10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88z"/>',
+          check: '<path d="M20 6L9 17l-5-5"/>',
+          x: '<path d="M18 6L6 18M6 6l12 12"/>',
+          reply: '<path d="M9 10l-5 5 5 5"/><path d="M20 4v7a4 4 0 0 1-4 4H4"/>',
+          chev: '<path d="M6 9l6 6 6-6"/>',
+          right: '<path d="M9 6l6 6-6 6"/>',
+          plus: '<path d="M12 5v14M5 12h14"/>',
+          down2: '<path d="M12 5v14M5 12l7 7 7-7"/>',
+          out: '<path d="M14 5h5v5M19 5l-8 8"/>',
+          pin: '<path d="M12 17v5M8 3h8l-1 7 3 3H6l3-3-1-7z"/>',
+          gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/>',
+          hide: '<path d="M10.6 5.1A9.8 9.8 0 0 1 12 5c7 0 10 7 10 7a16.3 16.3 0 0 1-2.1 3M6.6 6.6A16 16 0 0 0 2 12s3 7 10 7a9.7 9.7 0 0 0 5.4-1.6M3 3l18 18"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
+          info: '<circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/>',
+          widths: '<path d="M4 8h16M7 4 3 8l4 4M17 4l4 4-4 4M4 16h16"/>',
+          reset: '<path d="M3 12a9 9 0 1 0 3-6.7M3 4v6h6"/>',
+          clear: '<path d="M5 5l14 14M19 5 5 19"/>',
+          dots: "",
+        };
+        const langHooks = [];
+        new MutationObserver(() => langHooks.forEach((f) => f())).observe(
+          document.documentElement,
+          { attributes: true, attributeFilter: ["lang"] },
+        );
+        const whenSeen = (el, f) => {
+          if (!("IntersectionObserver" in window)) return f();
+          const io = new IntersectionObserver(
+            (es) => {
+              if (es.some((e) => e.isIntersecting)) {
+                io.disconnect();
+                f();
+              }
+            },
+            { threshold: 0.35 },
+          );
+          io.observe(el);
+        };
+        $$("[data-en-label]").forEach((el) => {
+          const ja = el.getAttribute("aria-label");
+          const set = () => el.setAttribute("aria-label", L(ja, el.dataset.enLabel));
+          set();
+          langHooks.push(set);
+        });
+
+        /* ───────── 01 streaming answer ───────── */
+        (() => {
+          const root = $("[data-sx]");
+          if (!root) return;
+          const uri = (s) => "data:image/svg+xml," + encodeURIComponent(s);
+          const SRC = [
+            {
+              n: ["転送の削減が条件になっている商談", "Deals that hinge on fewer transfers"],
+              d: ["商談 12 件", "12 deals"],
+              href: "index.html#how",
+              img: uri(
+                `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect width="24" height="24" rx="5" fill="#151514"/><path d="M7 17V12M12 17V7M17 17v-3" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>`,
+              ),
+            },
+            {
+              n: ["オペレーターへのインタビュー", "Operator interviews"],
+              d: ["インタビュー 8 件", "8 interviews"],
+              href: "index.html#how",
+              img: uri(
+                `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect width="24" height="24" rx="5" fill="#DCE6FC"/><path d="M6.5 8.5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v4.5a2 2 0 0 1-2 2H11l-3 2.5v-2.5h0.5a2 2 0 0 1-2-2z" fill="#151514"/></svg>`,
+              ),
+            },
+            {
+              n: ["Call と Transfer のモデル", "Call and Transfer model"],
+              d: ["Call モデル", "Call model"],
+              href: "index.html#models",
+              img: uri(
+                `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect width="24" height="24" rx="5" fill="#4A7BF2"/><path d="M8 8l8 4-8 4z" fill="none" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/><circle cx="8" cy="8" r="2" fill="#fff"/><circle cx="16" cy="12" r="2" fill="#fff"/><circle cx="8" cy="16" r="2" fill="#fff"/></svg>`,
+              ),
+            },
+          ];
+          const ANS = [
+            {
+              q: [
+                "その場で AI が答える機能の要件をまとめて",
+                "Write up the requirements for in-call AI answers",
+              ],
+              ja: "要件は|3 つです。|保険金の質問に|通話画面の|中で|答えられること、|答えに|約款の条文と|似た通話を|根拠として|出すこと、|否認・係争中の|請求には AI が|答えず|担当に|回すこと。|{1}|つなぐ|契約管理システムは、|商談で|使われている|2 社に|絞ります。|{0}",
+              en: "Three requirements: answer claims questions inside the call screen, show the policy clause and similar calls as the evidence for each answer, and send denied or disputed claims to a specialist instead of answering. {1} Connect only the two policy admin systems the deals actually use. {0}",
+              fu: [1, 2],
+            },
+            {
+              q: ["受け入れ条件にして", "Turn them into acceptance criteria"],
+              ja: "受け入れ条件は|4 つです。|答えられなかった質問が|一覧の先頭に|出ること。|答えが|通話画面から|1 回で|送れること。|否認された|請求には AI が|答えないこと。|{2}|加入者が|最初から|説明し直さずに|済むこと。|{1}",
+              en: "Four acceptance criteria. Unanswered questions come first in the list. An answer goes out in one step from the call screen. A denied claim never gets an AI answer. {2} The policyholder never has to explain from the start again. {1}",
+              fu: [2, 0],
+            },
+            {
+              q: ["作らないことも決めて", "Decide what we won’t build"],
+              ja: "今回は、|すべての|契約管理システムへの|対応と、|答えだけの|別画面は|作りません。|つなぐのは、|商談で|使われている|2 社、|PolicyCore と Claimbase だけです。|{0}|別画面は、|いまの Call と Transfer を|二重に|持つことに|なるからです。|{2}",
+              en: "This time we won’t support every policy admin system, and we won’t build a separate answer screen. We connect only PolicyCore and Claimbase, the two the deals use. {0} A separate screen would duplicate the Call and Transfer we already have. {2}",
+              fu: [1, 0],
+            },
+          ];
+          const tokens = (a) =>
+            (en() ? a.en.split(" ") : a.ja.split("|")).map((t) =>
+              /^\{\d\}$/.test(t) ? { cite: +t[1] } : { t },
+            );
+          const plain = (a) =>
+            (en() ? a.en : a.ja.split("|").join(""))
+              .replace(/\s?\{\d\}\s?/g, " ")
+              .replace(/\s+/g, " ")
+              .trim();
+          let cur = 0,
+            timer = 0,
+            fb = null;
+          const chip = (s) =>
+            `<a class="sx-chip" href="${s.href}"><img class="sx-av" src="${s.img}" alt="">${esc(LP(s.d))}</a>`;
+          function frame() {
+            const a = ANS[cur];
+            root.className = "sx";
+            root.innerHTML = `<p class="sx-q">${esc(LP(a.q))}</p><p class="sx-p" aria-hidden="true"><i class="sx-caret"></i></p><p class="sr" aria-live="polite"></p>
+        <div class="sx-acts">
+          <button class="sx-ib" type="button" data-sx-copy aria-label="${L("回答をコピー", "Copy the answer")}" title="${L("コピー", "Copy")}">${ico(G.copy, 15)}</button>
+          <button class="sx-ib" type="button" data-sx-again aria-label="${L("もう一度答えさせる", "Answer again")}" title="${L("もう一度", "Retry")}">${ico(G.retry, 15)}</button>
+          <button class="sx-ib" type="button" data-sx-fb="up" aria-pressed="${fb === "up"}" aria-label="${L("役に立った", "Helpful")}" title="${L("役に立った", "Helpful")}">${ico(G.up, 15)}</button>
+          <button class="sx-ib" type="button" data-sx-fb="down" aria-pressed="${fb === "down"}" aria-label="${L("役に立たなかった", "Not helpful")}" title="${L("役に立たなかった", "Not helpful")}">${ico(G.down, 15)}</button>
+          <button class="sx-srcbtn" type="button" data-sx-src aria-expanded="false"><span class="sx-stack">${SRC.map((s) => `<img src="${s.img}" alt="">`).join("")}</span><span>${L(`${SRC.length} 件の根拠`, `${SRC.length} sources`)}</span></button>
+        </div>
+        <div class="sx-list"><div><div class="sx-li">${SRC.map((s) => `<a href="${s.href}"><img src="${s.img}" alt=""><span>${esc(LP(s.n))}</span><span class="d">${esc(LP(s.d))}</span></a>`).join("")}</div></div></div>
+        <div class="sx-fu"><h4>${L("続けて頼む", "Follow-ups")}</h4>${a.fu.map((k, i) => `<button type="button" data-sx-fu="${k}" style="animation-delay:${i * 90}ms">${ico(G.reply, 11, 2)}${esc(LP(ANS[k].q))}</button>`).join("")}</div>`;
+          }
+          function play(k = cur) {
+            clearTimeout(timer);
+            cur = k;
+            fb = null;
+            frame();
+            const toks = tokens(ANS[cur]),
+              p = $(".sx-p", root),
+              caret = $(".sx-caret", p);
+            let n = 0;
+            const put = (t) => {
+              const el =
+                t.cite != null
+                  ? Object.assign(document.createElement("span"), { innerHTML: chip(SRC[t.cite]) })
+                      .firstChild
+                  : Object.assign(document.createElement("span"), {
+                      className: "sx-w",
+                      textContent: t.t,
+                    });
+              p.insertBefore(el, caret);
+              if (en() && t.cite == null) p.insertBefore(document.createTextNode(" "), caret);
+            };
+            const finish = () => {
+              caret.remove();
+              p.removeAttribute("aria-hidden");
+              root.classList.add("is-done");
+              $(".sr[aria-live]", root).textContent = plain(ANS[cur]);
+            };
+            if (reduced) {
+              toks.forEach(put);
+              return finish();
+            }
+            const step = () => {
+              if (n >= toks.length) return finish();
+              put(toks[n++]);
+              timer = setTimeout(step, en() ? 55 : 75);
+            };
+            timer = setTimeout(step, 250);
+          }
+          root.addEventListener("click", (e) => {
+            const t = e.target.closest("button");
+            if (!t) return;
+            if (t.matches("[data-sx-src]")) {
+              const open = root.classList.toggle("is-open");
+              t.setAttribute("aria-expanded", open);
+            } else if (t.matches("[data-sx-again]")) play();
+            else if (t.matches("[data-sx-fu]")) play(+t.dataset.sxFu);
+            else if (t.matches("[data-sx-fb]")) {
+              fb = fb === t.dataset.sxFb ? null : t.dataset.sxFb;
+              $$("[data-sx-fb]", root).forEach((b) =>
+                b.setAttribute("aria-pressed", b.dataset.sxFb === fb),
+              );
+            } else if (t.matches("[data-sx-copy]")) {
+              navigator.clipboard?.writeText(plain(ANS[cur])).catch(() => {});
+              t.innerHTML = ico(G.check, 15, 2);
+              t.title = L("コピーしました", "Copied");
+              setTimeout(() => {
+                t.innerHTML = ico(G.copy, 15);
+                t.title = L("コピー", "Copy");
+              }, 1400);
+            }
+          });
+          $("[data-sx-replay]")?.addEventListener("click", () => play(0));
+          frame();
+          whenSeen(root, () => play(0));
+          langHooks.push(() => play());
+        })();
+
+        /* ───────── 03 task rows: code generation & agents ───────── */
+        (() => {
+          const root = $("[data-tk]");
+          if (!root) return;
+          // 0 rows enter · 600ms the running ring turns · 1.5s that row opens · 3.9s it closes and the last row fails · 5.3s the retry completes
+          const TICKS = [600, 900, 2400, 1400, 2400, 600];
+          const ROWS = [
+            {
+              k: "model",
+              l: ["データモデルを組んだ", "Built the data model"],
+              a: ["2 オブジェクト", "2 objects"],
+              s: "done",
+              d: [
+                [["Call と Transfer を再利用", "Reused Call and Transfer"], "11/12"],
+                [["新しく足したテーブル", "New tables added"], "0"],
+              ],
+            },
+            {
+              k: "index",
+              l: ["画面を作っている", "Building the screens"],
+              a: ["4 画面", "4 screens"],
+              s: "running",
+              step: 2,
+              d: [
+                [
+                  ["通話画面に答えのパネルを組み込む", "Answer panel inside the call screen"],
+                  "2/4",
+                ],
+                [
+                  ["転送の引き継ぎメモ", "Transfer handoff note"],
+                  ["作成中", "in progress"],
+                ],
+              ],
+            },
+            {
+              k: "draft",
+              l: ["契約管理システムとつなぐ", "Connect the policy admin systems"],
+              a: ["2 社", "2 systems"],
+              s: "seq",
+              step: 3,
+              d: [
+                [
+                  ["PolicyCore", "PolicyCore"],
+                  ["接続済み", "connected"],
+                ],
+                [
+                  ["Claimbase", "Claimbase"],
+                  ["つなぎ直した", "reconnected"],
+                ],
+              ],
+            },
+          ];
+          let tick = 0,
+            timer = 0,
+            manual = {},
+            variant = "cap";
+          const ring = (n, on) => {
+            const s = 24,
+              w = 2,
+              r = (s - w) / 2,
+              c = 2 * Math.PI * r;
+            return `<span class="tk-ring${on ? " on" : ""}"><svg width="${s}" height="${s}" aria-hidden="true"><circle cx="12" cy="12" r="${r}" fill="none" stroke="rgba(0,0,0,.08)" stroke-width="${w}"/>${on ? `<circle cx="12" cy="12" r="${r}" fill="none" stroke="rgba(0,0,0,.45)" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${(c * 0.28).toFixed(2)} ${(c * 0.72).toFixed(2)}"/>` : ""}</svg><span>${n}</span></span>`;
+          };
+          const seq = () => (tick < 3 ? "pending" : tick === 3 ? "failed" : "done");
+          const stateOf = (r) => (r.s === "done" ? "done" : r.s === "running" ? "running" : seq());
+          const badge = (r, st) =>
+            st === "done"
+              ? `<span class="tk-badge ok">${ico(G.check, 13, 3.5)}</span>`
+              : st === "failed"
+                ? `<span class="tk-badge ng">${ico(G.x, 12, 3.5)}</span>`
+                : ring(r.step, st === "running");
+          const pill = (st) =>
+            st === "done"
+              ? `<span class="tk-pill ok">${L("完了", "Completed")}</span>`
+              : st === "failed"
+                ? `<span class="tk-pill ng">${L("失敗", "Failed")}<span style="display:flex">${ico(G.retry, 12, 3)}</span></span>`
+                : "";
+          function build() {
+            root.className = "tk" + (variant === "list" ? " list" : "");
+            root.innerHTML = ROWS.map(
+              (r, i) => `<div class="tk-row" data-k="${r.k}" style="animation-delay:${i * 80}ms">
+        <button class="tk-h" type="button" aria-expanded="false" aria-controls="tk-d-${r.k}"><span class="tk-b"></span><span class="tk-l">${esc(LP(r.l))}</span><span class="tk-a">${esc(LP(r.a))}</span><span class="tk-p"></span><span class="tk-chev" aria-hidden="true">${ico(G.chev, 15, 2.2)}</span></button>
+        <div class="tk-d" id="tk-d-${r.k}"><div><div class="tk-di"><i aria-hidden="true"></i><div class="tk-dl">${r.d.map((d, j) => `<div style="animation-delay:${120 + j * 100}ms"><span>${esc(LP(d[0]))}</span><span>${esc(LP(d[1]))}</span></div>`).join("")}</div></div></div></div></div>`,
+            ).join("");
+            $$(".tk-row", root).forEach((el) => {
+              el.dataset.st = "";
+            });
+            update();
+          }
+          function update() {
+            ROWS.forEach((r) => {
+              const el = $(`.tk-row[data-k="${r.k}"]`, root),
+                st = stateOf(r),
+                open = manual[r.k] ?? (r.k === "index" && tick === 2);
+              el.classList.toggle("open", open);
+              $(".tk-h", el).setAttribute("aria-expanded", open);
+              if (el.dataset.st !== st) {
+                el.dataset.st = st;
+                $(".tk-b", el).innerHTML = badge(r, st);
+                $(".tk-p", el).innerHTML = pill(st);
+              }
+            });
+          }
+          const run = () => {
+            if (tick >= TICKS.length - 1) return;
+            timer = setTimeout(() => {
+              tick++;
+              update();
+              run();
+            }, TICKS[tick]);
+          };
+          function play() {
+            clearTimeout(timer);
+            tick = reduced ? TICKS.length - 1 : 0;
+            manual = {};
+            build();
+            run();
+          }
+          root.addEventListener("click", (e) => {
+            const h = e.target.closest(".tk-h");
+            if (!h) return;
+            const k = h.closest(".tk-row").dataset.k;
+            manual[k] = h.getAttribute("aria-expanded") !== "true";
+            update();
+          });
+          $("[data-tk-replay]")?.addEventListener("click", play);
+          $$("[data-tk-v]").forEach((b) =>
+            b.addEventListener("click", () => {
+              variant = b.dataset.tkV;
+              $$("[data-tk-v]").forEach((x) => x.setAttribute("aria-pressed", x === b));
+              build();
+            }),
+          );
+          tick = 0;
+          build();
+          whenSeen(root, play);
+          langHooks.push(build);
+        })();
+
+        /* ───────── 02 records table: design, one screen per row ───────── */
+        (() => {
+          const host = $("[data-rt]");
+          if (!host) return;
+          const TAG = {
+            一覧: ["List", "oklch(.62 .09 255)"],
+            詳細: ["Detail", "oklch(.66 .08 200)"],
+            設定: ["Settings", "oklch(.6 .04 60)"],
+            ダイアログ: ["Dialog", "oklch(.65 .07 300)"],
+            転送: ["Transfers", "oklch(.66 .1 30)"],
+            約款: ["Policy terms", "oklch(.74 .1 95)"],
+            通話: ["Calls", "oklch(.55 .1 280)"],
+            答え: ["Answers", "oklch(.64 .09 160)"],
+            契約管理: ["Policy admin", "oklch(.68 .11 75)"],
+            新規: ["New", "oklch(.66 .11 140)"],
+            既存: ["Existing", "oklch(.6 .02 250)"],
+          };
+          const STR = {
+            strong: [["合っている", "Fits"], "var(--good)", 3],
+            weak: [["一部だけ", "Partly"], "var(--warn)", 2],
+            veryweak: [["ずれている", "Off"], "var(--bad)", 1],
+            none: [["未確認", "Not checked"], "rgba(0,0,0,.32)", 0],
+          };
+          const ROWS = [
+            [["通話の一覧", "Call list"], ["一覧", "通話", "既存"], 9, "strong", "call-list"],
+            [["通話画面", "Call screen"], ["詳細", "通話", "既存"], 2, "strong", "call-screen"],
+            [
+              ["答えのパネル", "Answer panel"],
+              ["詳細", "答え", "新規"],
+              15,
+              "weak",
+              "answer-panel",
+            ],
+            [
+              ["転送のダイアログ", "Transfer dialog"],
+              ["ダイアログ", "転送"],
+              21,
+              "weak",
+              "transfer-dialog",
+            ],
+            [
+              ["契約管理システムの接続設定", "Policy admin connection"],
+              ["設定", "契約管理", "新規"],
+              4,
+              "strong",
+              "policy-admin-connect",
+            ],
+            [
+              ["答えられなかった質問", "Unanswered questions"],
+              ["一覧", "答え", "新規"],
+              11,
+              "strong",
+              "unanswered",
+            ],
+            [["約款の検索", "Policy terms search"], ["一覧", "約款"], 35, "weak", "terms-search"],
+            [["引き継ぎメモ", "Handoff note"], ["詳細", "転送"], 60, "veryweak", ""],
+            [["似た通話", "Similar calls"], ["一覧", "通話", "新規"], 9, "weak", "similar-calls"],
+            [["通話後の記録", "After-call notes"], ["一覧", "通話"], 150, "veryweak", "after-call"],
+            [["シフトの予定", "Shift schedule"], ["一覧", "既存"], 240, "veryweak", "shifts"],
+            [["加入者の詳細", "Policyholder detail"], ["詳細", "既存"], 420, "veryweak", ""],
+            [["権限の設定", "Permissions"], ["設定", "答え"], -1, "none", ""],
+            [["通知の設定", "Notifications"], ["設定", "転送"], -1, "none", ""],
+            [
+              ["約款の取り込み", "Policy terms import"],
+              ["ダイアログ", "約款"],
+              90,
+              "weak",
+              "terms-import",
+            ],
+            [
+              ["担当に回す理由", "Reason for handing off"],
+              ["ダイアログ", "転送", "新規"],
+              35,
+              "weak",
+              "handoff-reason",
+            ],
+            [
+              ["契約管理の同期の状況", "Policy admin sync status"],
+              ["詳細", "契約管理", "新規"],
+              4,
+              "strong",
+              "sync-status",
+            ],
+            [["操作の記録", "Activity log"], ["一覧", "既存"], 700, "none", ""],
+          ].map((r, i) => ({ i, name: r[0], tags: r[1], days: r[2], str: r[3], web: r[4] }));
+          const nm = (r) => LP(r.name);
+          const PAT = [
+            ["通話画面の中で答える", "Answer inside the call screen"],
+            ["右のペインで開く", "Open in a side pane"],
+            ["確からしさを添える", "Show the confidence"],
+            ["要対応を先頭に出す", "Needs attention first"],
+            ["根拠を並べて見せる", "Show the evidence side by side"],
+            ["1 画面で終える", "Finish on one screen"],
+            ["通知から直接開く", "Open from the notification"],
+            ["状態のタイムライン", "Status timeline"],
+          ];
+          const patOf = (r) => LP(PAT[(r.i * 3) % PAT.length]);
+          const ago = (d) =>
+            d < 0
+              ? L("未着手", "Not started")
+              : d < 14
+                ? L(`${d} 日前`, `${d} day${d === 1 ? "" : "s"} ago`)
+                : d < 60
+                  ? L(`${Math.round(d / 7)} 週間前`, `${Math.round(d / 7)} weeks ago`)
+                  : d < 365
+                    ? L(`${Math.round(d / 30)} か月前`, `${Math.round(d / 30)} months ago`)
+                    : L(
+                        `${Math.floor(d / 365)} 年以上前`,
+                        `over ${Math.floor(d / 365)} year${d >= 730 ? "s" : ""} ago`,
+                      );
+
+          const TYPES = {
+            Text: [["テキスト", "Text"], '<path d="M4 6h16M4 12h10M4 18h7"/>'],
+            File: [
+              ["ファイル", "File"],
+              '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/>',
+            ],
+            Single: [
+              ["単一選択", "Single select"],
+              '<circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.4 2.4 4.6-4.9"/>',
+            ],
+            Multi: [
+              ["複数選択", "Multi select"],
+              '<path d="M11 6h9M11 12h9M11 18h9"/><path d="M4 6l1.5 1.5L8 5M4 12l1.5 1.5L8 11M4 18l1.5 1.5L8 17"/>',
+            ],
+            URL: [
+              ["URL", "URL"],
+              '<path d="M10 13a5 5 0 0 0 7.1.1l2-2a5 5 0 0 0-7.1-7.1l-1.1 1.1"/><path d="M14 11a5 5 0 0 0-7.1-.1l-2 2A5 5 0 0 0 12 20l1.1-1.1"/>',
+            ],
+            Number: [["数値", "Number"], '<path d="M9 4 7 20M17 4l-2 16M4 9h16M3 15h16"/>'],
+            Date: [
+              ["日付", "Date"],
+              '<rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M8 3v4M16 3v4M3 10h18"/>',
+            ],
+          };
+          const NEW_TYPES = ["Text", "Number", "Single", "Multi", "Date", "URL", "File"];
+          const SPARK =
+            '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3l1.7 5.1a2 2 0 0 0 1.2 1.2L20 11l-5.1 1.7a2 2 0 0 0-1.2 1.2L12 19l-1.7-5.1a2 2 0 0 0-1.2-1.2L4 11l5.1-1.7a2 2 0 0 0 1.2-1.2z"/></svg>';
+          const TOOL_G = {
+            web: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a13.5 13.5 0 0 1 3.5 9 13.5 13.5 0 0 1-3.5 9 13.5 13.5 0 0 1-3.5-9A13.5 13.5 0 0 1 12 3z"/>',
+            user: '<circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/>',
+          };
+          const MODELS = ["Demand 5", "Demand 4.2", "Demand Mini"];
+          const COLS = [
+            { k: "company", l: ["画面", "Screen"] },
+            { k: "categories", l: ["種類", "Kind"] },
+            { k: "last", l: ["最後の変更", "Last changed"], sort: "last" },
+            { k: "strength", l: ["要件との整合", "Fit with requirements"], sort: "strength" },
+            { k: "links", l: ["プロトタイプ", "Prototype"] },
+            { k: "ai", l: ["参考にする設計", "Pattern to follow"], ai: true },
+          ];
+          const META = {
+            company: { type: "Text", tool: ["手入力", "User input"], kind: "user" },
+            categories: {
+              type: "Multi",
+              tool: "Demand 5",
+              kind: "model",
+              inputs: "company",
+              prompt: [
+                ["", " を、画面の種類と扱うもので分類する。"],
+                ["Tag each ", " by screen kind and what it handles."],
+              ],
+            },
+            last: { type: "Date", tool: ["手入力", "User input"], kind: "user" },
+            strength: {
+              type: "Single",
+              tool: "Demand 5",
+              kind: "model",
+              inputs: "company",
+              prompt: [
+                ["", " が要件に合っているか、受け入れ条件と照らして判定する。"],
+                ["Check each ", " against the acceptance criteria."],
+              ],
+            },
+            links: {
+              type: "URL",
+              tool: ["ファクトリー", "Factory"],
+              kind: "model",
+              inputs: "company",
+              prompt: [
+                ["", " のプロトタイプを作る。"],
+                ["Build a prototype of ", "."],
+              ],
+            },
+            ai: {
+              type: "Text",
+              tool: "Model atlas",
+              kind: "web",
+              inputs: "company",
+              prompt: [
+                ["", " に合う設計を、Model atlas から探す。"],
+                ["Find a pattern in Model atlas that fits ", "."],
+              ],
+            },
+          };
+          const INPUTS = ["company", "categories", "last", "strength", "links"];
+          const W0 = {
+              company: 250,
+              categories: 210,
+              last: 150,
+              strength: 170,
+              links: 220,
+              ai: 210,
+            },
+            ACT = 84,
+            MINW = { company: 180 };
+          const colL = (k) => LP(COLS.find((c) => c.k === k).l);
+          const S = {
+            sel: new Set(),
+            sort: { k: "name", d: 1 },
+            w: { ...W0 },
+            prop: null,
+            cfg: null,
+            help: false,
+            more: false,
+            add: null,
+            menu: null,
+            anim: false,
+            subAnim: false,
+            over: {},
+            inputs: {},
+            prompt: {},
+            pinned: new Set(),
+            grounding: false,
+            adv: { required: false, empty: true, conf: false },
+            ai: false,
+            aiDone: false,
+            calc: null,
+            fresh: -1,
+          };
+
+          host.innerHTML = `<div class="rt-scroll" tabindex="0"><table class="rt"></table></div>`;
+          const scroller = $(".rt-scroll", host),
+            table = $(".rt", host);
+          const layer = Object.assign(document.createElement("div"), { className: "rp-layer" });
+          document.body.appendChild(layer);
+          let ignoreScroll = false;
+
+          const visible = () =>
+            [...ROWS].sort(
+              (a, b) =>
+                S.sort.d *
+                (S.sort.k === "name"
+                  ? nm(a).localeCompare(nm(b), en() ? "en" : "ja")
+                  : S.sort.k === "last"
+                    ? (a.days < 0 ? 1e9 : a.days) - (b.days < 0 ? 1e9 : b.days)
+                    : STR[b.str][2] - STR[a.str][2]),
+            );
+          const cols = () => COLS.filter((c) => !c.ai || S.ai);
+          const meta = (k) => ({ ...META[k], ...S.over[k] });
+          const inputsOf = (k) => S.inputs[k] ?? (META[k].inputs ? [META[k].inputs] : []);
+          const calcing = (k, i) => S.calc && S.calc.k === k && i >= S.calc.n;
+          const calcCell = `<span class="rt-calc">${L("調べています…", "Looking it up…")}<i></i></span>`;
+          const ck = (on, mixed, label, attr) =>
+            `<label class="rt-ck" title="${esc(label)}"><input type="checkbox" ${attr} ${on ? "checked" : ""} aria-label="${esc(label)}"><span class="${on || mixed ? "on" : ""}">${mixed ? "<i></i>" : on ? ico('<path d="m5 12 4 4L19 6"/>', 12, 2.4) : ""}</span></label>`;
+          const tags = (t) =>
+            `<div class="rt-tags" title="${esc(t.map((x) => L(x, TAG[x][0])).join(", "))}">${t.map((x) => `<span class="rt-tag" style="--tb:${TAG[x][1]}">${esc(L(x, TAG[x][0]))}</span>`).join("")}<span class="rt-more" hidden></span></div>`;
+
+          function render() {
+            const cs = cols(),
+              rows = visible(),
+              total = cs.reduce((a, c) => a + S.w[c.k], 0) + ACT,
+              P = S.prop?.k;
+            const all = rows.every((r) => S.sel.has(r.i)),
+              some = !all && rows.some((r) => S.sel.has(r.i));
+            const sel = (k) => (P === k ? " colsel" : "");
+            const head =
+              cs
+                .map((c) => {
+                  const rz = `<span class="rt-rz${S.rz === c.k ? " on" : ""}" data-rz="${c.k}" role="separator" aria-orientation="vertical" aria-label="${esc(L(`${colL(c.k)} の幅を変える`, `Resize ${colL(c.k)} column`))}"></span>`;
+                  const pin = S.pinned.has(c.k)
+                    ? `<span class="rt-pin">${ico(G.pin, 12)}</span>`
+                    : "";
+                  if (c.k === "company")
+                    return `<th class="stk${sel("company")}" data-col="company"><div class="rt-co" data-pick="company"><span class="rt-slot">${ck(all, some, L("すべて選ぶ", "Select all screens"), "data-all")}</span><span class="lb">${esc(colL("company"))}</span>${pin}</div>${rz}</th>`;
+                  const ic = c.ai ? TYPES[meta("ai").type][1] : TYPES[META[c.k].type][1];
+                  const sort = c.sort
+                    ? `<span class="rt-sort${S.sort.k === c.sort ? " on" : ""}" role="button" tabindex="0" data-sort="${c.sort}" aria-label="${esc(L(`${colL(c.k)} で並べ替え`, `Sort by ${colL(c.k)}`))}" style="${S.sort.k === c.sort && S.sort.d < 0 ? "transform:rotate(180deg)" : ""}">${ico(G.down2, 12)}</span>`
+                    : "";
+                  return `<th class="${sel(c.k).trim()}" data-col="${c.k}"><button type="button" class="rt-hb" data-pick="${c.k}" aria-haspopup="dialog"><span style="display:flex">${ico(ic, 15)}</span><span class="lb">${esc(colL(c.k))}</span>${pin}${sort}</button>${rz}</th>`;
+                })
+                .join("") +
+              `<th><div class="rt-acts"><button type="button" class="rt-ib" data-add aria-label="${L("プロパティを足す", "New property")}" title="${L("プロパティを足す", "New property")}">${ico(G.plus, 15, 2)}</button><button type="button" class="rt-ib" data-tmenu aria-label="${L("表の設定", "Table options")}" aria-expanded="${!!S.menu}"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button></div></th>`;
+            const body = rows
+              .map((r, i) => {
+                const s = STR[r.str],
+                  on = S.sel.has(r.i);
+                const cell = {
+                  company: `<td class="stk${sel("company")}"><div style="display:flex;align-items:center;gap:8px"><span class="rt-slot"><span class="rt-num">${i + 1}</span>${ck(on, false, L(`${nm(r)} を選ぶ`, `Select ${nm(r)}`), `data-row="${r.i}"`)}</span><span class="rt-mark" aria-hidden="true">${esc(nm(r)[0])}</span><span class="rt-name" title="${esc(nm(r))}">${esc(nm(r))}</span></div></td>`,
+                  categories: `<td class="${sel("categories").trim()}">${calcing("categories", i) ? calcCell : tags(r.tags)}</td>`,
+                  last: `<td class="${(r.days < 0 ? "rt-muted" : "") + sel("last")}">${calcing("last", i) ? calcCell : ago(r.days)}</td>`,
+                  strength: `<td class="${sel("strength").trim()}">${calcing("strength", i) ? calcCell : `<span class="rt-dot" style="background:${s[1]}"></span>${LP(s[0])}`}</td>`,
+                  links: `<td class="${sel("links").trim()}">${calcing("links", i) ? calcCell : r.web ? `<a class="rt-link" href="index.html#how" title="proto/${r.web}"><span>proto/${r.web}</span>${ico(G.out, 12)}</a>` : '<span class="rt-muted">—</span>'}</td>`,
+                  ai: `<td class="${sel("ai").trim()}${S.calc?.k === "ai" && i === S.calc.n - 1 ? " fresh" : ""}">${S.calc?.k === "ai" ? (i < S.calc.n ? esc(patOf(r)) : calcCell) : S.aiDone ? esc(patOf(r)) : '<span class="rt-muted">—</span>'}</td>`,
+                };
+                return `<tr class="${on ? "sel" : ""}">${cs.map((c) => cell[c.k]).join("")}<td></td></tr>`;
+              })
+              .join("");
+            const avg = Math.round(
+              (ROWS.reduce((a, r) => a + STR[r.str][2], 0) / ROWS.length / 3) * 100,
+            );
+            const foot = {
+              company: `<td class="stk"><span class="rt-cnt">${ROWS.length}</span> ${L("画面", "screens")}</td>`,
+              categories: `<td><button type="button" class="rt-addcalc">${ico(G.plus, 14)}${L("集計を足す", "Add a summary")}</button></td>`,
+              last: '<td class="rt-muted">—</td>',
+              strength: `<td><span class="rt-dot" style="background:var(--warn)"></span>${L(`整合 ${avg}%`, `${avg}% fit`)}</td>`,
+              links: `<td class="rt-muted">${L(`試作 ${ROWS.filter((r) => r.web).length} 件`, `${ROWS.filter((r) => r.web).length} prototypes`)}</td>`,
+              ai: `<td class="rt-muted">${S.aiDone ? L(`${ROWS.length} 件入力済み`, `${ROWS.length} filled`) : "—"}</td>`,
+            };
+            table.style.width = total + "px";
+            table.innerHTML = `<colgroup>${cs.map((c) => `<col data-k="${c.k}" style="width:${S.w[c.k]}px">`).join("")}<col></colgroup><thead><tr>${head}</tr></thead><tbody>${body}</tbody><tfoot><tr>${cs.map((c) => foot[c.k]).join("")}<td></td></tr></tfoot>`;
+            table.setAttribute("aria-label", L("作る画面", "Screens to build"));
+            scroller.setAttribute(
+              "aria-label",
+              L(
+                "作る画面の表。縦と横にスクロールできます。",
+                "Screens table. Scroll horizontally and vertically to see every column and row.",
+              ),
+            );
+            fitTags();
+          }
+          function fitTags() {
+            $$(".rt-tags", table).forEach((box) => {
+              const ts = $$(".rt-tag", box),
+                more = $(".rt-more", box);
+              ts.forEach((t) => {
+                t.hidden = false;
+              });
+              more.hidden = false;
+              more.textContent = "+" + ts.length;
+              const avail = box.clientWidth,
+                ws = ts.map((t) => t.offsetWidth),
+                mw = more.offsetWidth;
+              let used = 0,
+                n = 0;
+              for (let i = 0; i < ws.length; i++) {
+                const next = used + (n ? 4 : 0) + ws[i],
+                  after = ws.length - i - 1;
+                if (next + (after ? 4 + mw : 0) > avail) break;
+                used = next;
+                n++;
+              }
+              ts.forEach((t, i) => {
+                t.hidden = i >= n;
+              });
+              more.hidden = n === ts.length;
+              more.textContent = "+" + (ts.length - n);
+            });
+          }
+
+          /* popovers */
+          const glideHTML = '<i class="rp-glide" aria-hidden="true"></i>';
+          const mi = (attrs, inner, cls = "") =>
+            `<button type="button" class="rp-mi ${cls}" data-row-g ${attrs}>${inner}</button>`;
+          const chevR = ico(G.right, 12, 2.2);
+          function propHTML() {
+            const k = S.prop.k,
+              m = meta(k),
+              ins = inputsOf(k),
+              tool = LP(m.tool),
+              toolIc =
+                m.kind === "model"
+                  ? `<span class="acc">${SPARK}</span>`
+                  : `<span class="k">${ico(TOOL_G[m.kind], 14)}</span>`;
+            const sub = (label, rows) =>
+              `<div class="rp-sub${S.subAnim ? " in" : ""}" role="menu" aria-label="${esc(label)}"><div class="rp-h">${esc(label)}</div><div class="rp-menu" data-glide>${glideHTML}${rows}</div></div>`;
+            const typeSub =
+              S.cfg === "type"
+                ? sub(
+                    L("プロパティの種類", "Property type"),
+                    NEW_TYPES.map((t) =>
+                      mi(
+                        `role="menuitemradio" aria-checked="${m.type === t}" data-set-type="${t}"`,
+                        `${ico(TYPES[t][1], 15)}<span class="f">${esc(LP(TYPES[t][0]))}</span><span class="ck${m.type === t ? "" : " off"}">${ico(G.check, 14, 2.2)}</span>`,
+                      ),
+                    ).join(""),
+                  )
+                : "";
+            const toolSub =
+              S.cfg === "tool"
+                ? sub(
+                    L("調べ方", "Method"),
+                    MODELS.map((t) =>
+                      mi(
+                        `role="menuitemradio" aria-checked="${tool === t}" data-set-tool="${t}"`,
+                        `<span class="on" style="display:flex">${SPARK}</span><span class="f">${t}</span><span class="ck${tool === t ? "" : " off"}">${ico(G.check, 14, 2.2)}</span>`,
+                      ),
+                    ).join(""),
+                  )
+                : "";
+            const inSub =
+              S.cfg === "inputs"
+                ? sub(
+                    L("もとにする列", "Based on"),
+                    INPUTS.filter((x) => x !== k)
+                      .map((x) =>
+                        mi(
+                          `role="menuitemcheckbox" aria-checked="${ins.includes(x)}" data-set-input="${x}"`,
+                          `<span class="cb${ins.includes(x) ? " on" : ""}">${ico(G.check, 11, 2.4)}</span><span class="f">${esc(colL(x))}</span>`,
+                        ),
+                      )
+                      .join(""),
+                  )
+                : "";
+            const pr = m.prompt
+              ? `${esc(L(m.prompt[0][0], m.prompt[1][0]))}<span class="rp-chip" contenteditable="false">${esc(colL(META[k].inputs))}</span>${esc(L(m.prompt[0][1], m.prompt[1][1]))}`
+              : `<span class="ph">${L("知りたいことを書く（@ で列を指す）", "Write what you want to know (@ to mention a column)")}</span>`;
+            const sw = (on, label, attr) =>
+              `<button type="button" class="rp-sw" role="switch" aria-checked="${on}" aria-label="${esc(label)}" ${attr}></button>`;
+            return `<div class="rp${S.anim ? " in" : ""}" data-recpop role="dialog" aria-label="${esc(colL(k))}" style="left:${S.prop.x}px;top:${S.prop.y}px">
+        <div class="rp-t">${esc(colL(k))}</div>
+        <div class="rp-row"><span>${L("種類", "Type")}</span><button type="button" class="rp-btn" data-cfg="type" aria-haspopup="menu" aria-expanded="${S.cfg === "type"}"><span class="k">${ico(TYPES[m.type][1], 14)}</span>${esc(LP(TYPES[m.type][0]))}<span class="k">${chevR}</span></button>${typeSub}</div>
+        <div class="rp-row"><span>${L("調べ方", "Method")}</span><button type="button" class="rp-btn" data-cfg="tool" aria-haspopup="menu" aria-expanded="${S.cfg === "tool"}">${toolIc}${esc(tool)}<span class="k">${chevR}</span></button>${toolSub}</div>
+        <div class="rp-row"><span>${L("出典で確かめる", "Check sources")}</span><span class="rp-ri">${sw(S.grounding, L("出典で確かめる", "Check sources"), "data-ground")}<button type="button" class="rp-q" data-help aria-expanded="${S.help}" aria-label="${L("出典で確かめるとは", "About checking sources")}">${ico(G.info, 13)}</button></span>${S.help ? `<div class="rp-help" role="status">${L("埋めた値を、つながっている出典と照らし合わせて確かめます。", "Checks each value it fills in against the connected sources.")}</div>` : ""}</div>
+        <div class="rp-row"><span>${L("もとにする列", "Based on")}</span><button type="button" class="rp-btn light" data-cfg="inputs" aria-haspopup="menu" aria-expanded="${S.cfg === "inputs"}">${
+          ins.length
+            ? `<span class="rp-chips">${ins
+                .slice(0, 2)
+                .map((x) => `<span class="rp-chip">${esc(colL(x))}</span>`)
+                .join(
+                  "",
+                )}${ins.length > 2 ? `<span class="rp-plus">+${ins.length - 2}</span>` : ""}</span>`
+            : `<span>${L("列を選ぶ", "Pick columns")}</span>`
+        }<span class="k">${chevR}</span></button>${inSub}</div>
+        <div class="rp-prompt" contenteditable="true" role="textbox" aria-multiline="true" spellcheck="true" data-prompt aria-label="${esc(L(`${colL(k)} で知りたいこと`, `What ${colL(k)} should find`))}">${S.prompt[k + en()] ?? pr}</div>
+        <button type="button" class="rp-go" data-go ${S.calc ? "disabled" : ""}>${ico(G.retry, 14, 1.9)}${L("埋める", "Fill in")}</button>
+        <div class="rp-menu rp-sep" data-glide>${glideHTML}
+          ${mi(`aria-pressed="${S.pinned.has(k)}" data-pin`, `<span class="${S.pinned.has(k) ? "on" : ""}" style="display:flex">${ico(G.pin, 15)}</span>${S.pinned.has(k) ? L("固定を外す", "Unpin") : L("固定する", "Pin")}`)}
+          ${mi(`aria-expanded="${S.more}" data-more`, `${ico(G.gear, 15)}<span class="f">${L("その他の設定", "More settings")}</span><span class="rot${S.more ? " open" : ""}">${chevR}</span>`)}
+          ${k === "ai" ? mi("data-hide", `${ico(G.hide, 15)}${L("表示から外す", "Hide from view")}`) : ""}
+        </div>
+        ${
+          S.more
+            ? `<div class="rp-more"><div class="rp-h" style="padding-left:0">${L("動作", "Behavior")}</div>
+          <div class="rp-row"><span>${L("値を必須にする", "Required value")}</span>${sw(S.adv.required, L("値を必須にする", "Required value"), 'data-adv="required"')}</div>
+          <div class="rp-row"><span>${L("空の結果を許す", "Allow empty results")}</span>${sw(S.adv.empty, L("空の結果を許す", "Allow empty results"), 'data-adv="empty"')}</div>
+          <div class="rp-row"><span>${L("確からしさを出す", "Show confidence")}</span>${sw(S.adv.conf, L("確からしさを出す", "Show confidence"), 'data-adv="conf"')}</div></div>`
+            : ""
+        }
+      </div>`;
+          }
+          const menuHTML = (cls, pos, title, rows) =>
+            `<div class="rp menu${S.anim ? " in" : ""}" data-recpop role="menu" aria-label="${esc(title)}" style="left:${pos.x}px;top:${pos.y}px;${cls}"><div class="rp-h">${esc(title)}</div><div class="rp-menu" data-glide>${glideHTML}${rows}</div></div>`;
+          function renderPop() {
+            let h = "";
+            if (S.prop) h = propHTML();
+            else if (S.add)
+              h = menuHTML(
+                "",
+                S.add,
+                L("新しいプロパティ", "New property"),
+                NEW_TYPES.map((t) =>
+                  mi(`data-new="${t}"`, `${ico(TYPES[t][1], 15)}${esc(LP(TYPES[t][0]))}`, "tall"),
+                ).join(""),
+              );
+            else if (S.menu)
+              h = menuHTML(
+                "width:220px;transform-origin:top right",
+                S.menu,
+                L("表の設定", "Table options"),
+                mi(
+                  'data-t="add"',
+                  `${ico(G.plus, 15, 2)}${L("プロパティを足す", "Add property")}`,
+                  "tall",
+                ) +
+                  mi(
+                    'data-t="compact"',
+                    `${ico(G.widths, 15)}${L("列を詰める", "Compact columns")}`,
+                    "tall",
+                  ) +
+                  mi(
+                    'data-t="reset"',
+                    `${ico(G.reset, 15)}${L("列幅を戻す", "Reset column widths")}`,
+                    "tall",
+                  ) +
+                  '<div class="rp-div"></div>' +
+                  mi(
+                    'data-t="clear"',
+                    `${ico(G.clear, 15)}${L("選択を外す", "Clear selection")}`,
+                    "tall",
+                  ),
+              );
+            layer.innerHTML = h;
+            S.anim = false;
+            S.subAnim = false;
+            const pop = $(".rp", layer);
+            if (pop) {
+              const r = pop.getBoundingClientRect();
+              if (r.bottom > innerHeight - 8)
+                pop.style.top = Math.max(8, innerHeight - 8 - r.height) + "px";
+            }
+            $$("[data-glide]", layer).forEach((m) => {
+              const g = $(".rp-glide", m);
+              m.addEventListener("pointerover", (e) => {
+                const row = e.target.closest("[data-row-g]");
+                if (!row || row.parentElement !== m) return;
+                g.style.top = row.offsetTop + "px";
+                g.style.height = row.offsetHeight + "px";
+                g.style.opacity = 1;
+              });
+              m.addEventListener("pointerleave", () => {
+                g.style.opacity = 0;
+              });
+            });
+          }
+          const closeAll = () => {
+            const had = S.prop || S.add || S.menu;
+            S.prop = S.add = S.menu = null;
+            S.cfg = null;
+            S.help = S.more = false;
+            if (had) {
+              renderPop();
+              render();
+            }
+          };
+          const anchor = (el) => {
+            const r = el.getBoundingClientRect();
+            return { x: Math.max(8, Math.min(r.left, innerWidth - 336)), y: r.bottom + 6 };
+          };
+          function openProp(k) {
+            const th = $(`th[data-col="${k}"]`, table);
+            if (!th) return;
+            S.add = S.menu = null;
+            S.cfg = null;
+            S.help = S.more = false;
+            S.anim = true;
+            S.prop = { k, ...anchor(th) };
+            render();
+            renderPop();
+          }
+          function runCalc(k) {
+            S.calc = { k, n: 0 };
+            S.prop = null;
+            renderPop();
+            render();
+            const step = () => {
+              if (S.calc.n > ROWS.length) {
+                if (k === "ai") S.aiDone = true;
+                S.calc = null;
+                render();
+                return;
+              }
+              S.calc.n++;
+              render();
+              setTimeout(step, reduced ? 0 : 110);
+            };
+            setTimeout(step, reduced ? 0 : 110);
+          }
+
+          let downClosed = null;
+          document.addEventListener("pointerdown", (e) => {
+            if (!(S.prop || S.add || S.menu) || e.target.closest("[data-recpop]")) return;
+            downClosed = S.prop?.k ?? (S.add ? "add" : S.menu ? "menu" : null);
+            if (e.target.closest("[data-pick],[data-add],[data-tmenu]")) return; // the click on a header decides
+            closeAll();
+            downClosed = null;
+          });
+          document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape" && (S.prop || S.add || S.menu)) closeAll();
+          });
+          addEventListener("resize", () => {
+            if (S.prop || S.add || S.menu) closeAll();
+            fitTags();
+          });
+          scroller.addEventListener("scroll", () => {
+            if (ignoreScroll) return;
+            if (S.prop || S.add || S.menu) closeAll();
+          });
+
+          table.addEventListener("click", (e) => {
+            const t = e.target;
+            if (t.closest("[data-nolink]")) {
+              e.preventDefault();
+              return;
+            }
+            if (t.closest(".rt-ck")) {
+              e.stopPropagation();
+              const inp = t.closest(".rt-ck").querySelector("input");
+              if (t !== inp) return; // the label forwards a click to the input; act once
+              if (inp.hasAttribute("data-all")) {
+                const rows = visible(),
+                  all = rows.every((r) => S.sel.has(r.i));
+                rows.forEach((r) => (all ? S.sel.delete(r.i) : S.sel.add(r.i)));
+              } else {
+                const i = +inp.dataset.row;
+                S.sel.has(i) ? S.sel.delete(i) : S.sel.add(i);
+              }
+              render();
+              return;
+            }
+            const so = t.closest("[data-sort]");
+            if (so) {
+              e.stopPropagation();
+              const k = so.dataset.sort;
+              S.sort = S.sort.k === k ? { k, d: -S.sort.d } : { k, d: 1 };
+              closeAll();
+              render();
+              return;
+            }
+            const pk = t.closest("[data-pick]");
+            if (pk) {
+              const k = pk.dataset.pick;
+              if (downClosed === k && S.prop?.k === k) {
+                downClosed = null;
+                closeAll();
+                return;
+              }
+              downClosed = null;
+              if (S.prop?.k === k) closeAll();
+              else openProp(k);
+              return;
+            }
+            const ad = t.closest("[data-add]");
+            if (ad) {
+              const was = S.add;
+              S.prop = S.menu = null;
+              S.add = was ? null : anchor(ad);
+              S.add && (S.add.x = Math.min(S.add.x, innerWidth - 276));
+              S.anim = true;
+              downClosed = null;
+              render();
+              renderPop();
+              return;
+            }
+            const tm = t.closest("[data-tmenu]");
+            if (tm) {
+              const was = S.menu,
+                r = tm.getBoundingClientRect();
+              S.prop = S.add = null;
+              S.menu = was
+                ? null
+                : { x: Math.max(8, Math.min(r.right - 220, innerWidth - 228)), y: r.bottom + 6 };
+              S.anim = true;
+              downClosed = null;
+              render();
+              renderPop();
+            }
+          });
+          table.addEventListener("keydown", (e) => {
+            const so = e.target.closest("[data-sort]");
+            if (so && (e.key === "Enter" || e.key === " ")) {
+              e.preventDefault();
+              so.click();
+            }
+          });
+
+          // column resize: only the dragged column and the table's width change
+          table.addEventListener("pointerdown", (e) => {
+            const h = e.target.closest("[data-rz]");
+            if (!h) return;
+            e.preventDefault();
+            e.stopPropagation();
+            closeAll();
+            const k = h.dataset.rz,
+              x0 = e.clientX,
+              w0 = S.w[k],
+              min = MINW[k] ?? 120,
+              col = $(`col[data-k="${k}"]`, table);
+            const cur = document.body.style.cursor,
+              us = document.body.style.userSelect;
+            document.body.style.cursor = "col-resize";
+            document.body.style.userSelect = "none";
+            h.classList.add("on");
+            S.rz = k;
+            let raf = 0;
+            const move = (ev) => {
+              S.w[k] = Math.max(min, w0 + ev.clientX - x0);
+              col.style.width = S.w[k] + "px";
+              table.style.width = cols().reduce((a, c) => a + S.w[c.k], 0) + ACT + "px";
+              cancelAnimationFrame(raf);
+              raf = requestAnimationFrame(fitTags);
+            };
+            const end = () => {
+              removeEventListener("pointermove", move);
+              removeEventListener("pointerup", end);
+              removeEventListener("pointercancel", end);
+              document.body.style.cursor = cur;
+              document.body.style.userSelect = us;
+              h.classList.remove("on");
+              S.rz = null;
+            };
+            addEventListener("pointermove", move);
+            addEventListener("pointerup", end);
+            addEventListener("pointercancel", end);
+          });
+
+          layer.addEventListener("input", (e) => {
+            if (e.target.matches("[data-prompt]") && S.prop)
+              S.prompt[S.prop.k + en()] = e.target.innerHTML;
+          });
+          layer.addEventListener("click", (e) => {
+            const t = e.target.closest("button");
+            if (!t) return;
+            const k = S.prop?.k;
+            if (t.matches("[data-cfg]")) {
+              S.cfg = S.cfg === t.dataset.cfg ? null : t.dataset.cfg;
+              S.subAnim = !!S.cfg;
+              S.help = false;
+            } else if (t.matches("[data-set-type]")) {
+              S.over[k] = { ...S.over[k], type: t.dataset.setType };
+              S.cfg = null;
+              render();
+            } else if (t.matches("[data-set-tool]")) {
+              S.over[k] = { ...S.over[k], tool: t.dataset.setTool, kind: "model" };
+              S.cfg = null;
+            } else if (t.matches("[data-set-input]")) {
+              const x = t.dataset.setInput,
+                cur = inputsOf(k);
+              S.inputs[k] = cur.includes(x) ? cur.filter((y) => y !== x) : [...cur, x];
+            } else if (t.matches("[data-ground]")) S.grounding = !S.grounding;
+            else if (t.matches("[data-help]")) {
+              S.help = !S.help;
+              S.cfg = null;
+            } else if (t.matches("[data-adv]")) S.adv[t.dataset.adv] = !S.adv[t.dataset.adv];
+            else if (t.matches("[data-pin]")) {
+              S.pinned.has(k) ? S.pinned.delete(k) : S.pinned.add(k);
+              render();
+            } else if (t.matches("[data-more]")) S.more = !S.more;
+            else if (t.matches("[data-hide]")) {
+              S.ai = false;
+              S.aiDone = false;
+              S.prop = null;
+              render();
+            } else if (t.matches("[data-go]")) return runCalc(k);
+            else if (t.matches("[data-new]")) {
+              S.add = null;
+              S.ai = true;
+              S.aiDone = false;
+              S.over.ai = { type: t.dataset.new };
+              render();
+              ignoreScroll = true;
+              scroller.scrollLeft = scroller.scrollWidth;
+              setTimeout(() => {
+                ignoreScroll = false;
+              }, 120);
+              return requestAnimationFrame(() => openProp("ai"));
+            } else if (t.matches("[data-t]")) {
+              const a = t.dataset.t,
+                pos = S.menu;
+              S.menu = null;
+              if (a === "add") {
+                S.add = { x: Math.min(pos.x, innerWidth - 276), y: pos.y };
+                S.anim = true;
+              } else if (a === "compact") {
+                S.w = {
+                  company: 200,
+                  categories: 170,
+                  last: 130,
+                  strength: 140,
+                  links: 180,
+                  ai: 170,
+                };
+                render();
+              } else if (a === "reset") {
+                S.w = { ...W0 };
+                render();
+              } else if (a === "clear") {
+                S.sel.clear();
+                render();
+              }
+            }
+            renderPop();
+          });
+
+          render();
+          langHooks.push(() => {
+            closeAll();
+            render();
+          });
+        })();
+      })();
+    </script>
+  </body>
+</html>

@@ -4,6 +4,9 @@
   "entry": [
     "apps/*/cloudflare.config.ts",
     "apps/web/orval.config.ts",
+    // Static landing-page assets are loaded directly by HTML, outside the SPA.
+    "apps/web/public/landing/site.css",
+    "apps/web/public/landing/site.js",
     "apps/dev-docs/blume.config.ts",
     "apps/dev-docs/content/**/*.mdx",
     "apps/dev-docs/theme.css",

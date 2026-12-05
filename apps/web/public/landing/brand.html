@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>Brand · Last Blackhole</title>
+    <meta name="title-en" content="Brand · Last Blackhole" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400&family=Instrument+Sans:wght@400..600&family=Instrument+Serif&family=Noto+Sans+JP:wght@300..500&family=Shippori+Mincho:wght@500&display=swap"
+    />
+    <link rel="stylesheet" href="site.css" />
+    <style>
+      .sw {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 16px;
+      }
+      .sw div {
+        display: grid;
+        gap: 6px;
+      }
+      .sw i {
+        display: block;
+        height: 120px;
+        border-radius: 10px;
+        box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.2);
+      }
+      .marks {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 16px;
+      }
+      .marks .tile {
+        display: grid;
+        place-items: center;
+        height: 220px;
+        border-radius: 12px;
+        border: 0.5px solid var(--stroke-card);
+      }
+      .marks .tile.dk {
+        background: var(--void);
+        color: var(--on-void);
+        border: 0;
+      }
+      .marks svg.m {
+        width: 72px;
+        height: 72px;
+      }
+      .wm {
+        font: 400 clamp(44px, 6vw, 72px)/1 var(--serif);
+        letter-spacing: -0.045em;
+      }
+      .type {
+        display: grid;
+        gap: 0;
+        border-top: 0.5px solid var(--stroke-card);
+      }
+      .type > div {
+        display: grid;
+        grid-template-columns: 200px minmax(0, 1fr);
+        gap: 24px;
+        align-items: baseline;
+        padding: 26px 0;
+        border-bottom: 0.5px solid var(--stroke-card);
+      }
+      .bgs {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 16px;
+      }
+      .bgs div {
+        display: grid;
+        gap: 8px;
+      }
+      .bgs i {
+        display: block;
+        aspect-ratio: 1;
+        border-radius: 12px;
+        background: var(--void) center / cover no-repeat;
+      }
+      @media (max-width: 800px) {
+        .type > div {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 8px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <symbol id="mark" viewBox="0 0 24 24">
+        <path fill="currentColor" d="M17.72 1.45A12 12 0 1 0 23.62 9A7 7 0 1 1 17.72 1.45Z" />
+      </symbol>
+    </svg>
+    <header class="site-header">
+      <nav class="pill nav-main" aria-label="Last Blackhole">
+        <a class="brand" href="index.html"
+          ><svg aria-hidden="true"><use href="#mark" /></svg><span>Last Blackhole</span></a
+        >
+        <a href="index.html#atlas">Model atlas</a>
+      </nav>
+      <div class="nav-end">
+        <div class="pill lang">
+          <button type="button" data-lang="ja" aria-pressed="true">日本語</button
+          ><button type="button" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+        <a class="pill nav-cta" href="contact.html" data-en="Contact">お問い合わせ</a>
+      </div>
+    </header>
+    <main class="page">
+      <div class="wrap">
+        <span class="eyebrow">Brand</span>
+        <h1 class="page-h" data-en="Direction takes shape.">Direction takes shape.</h1>
+        <p
+          class="lead"
+          data-en="Black, off-white and one blue. Serif to narrate, sans to explain, mono to classify."
+        >
+          黒とオフホワイト、そしてひとつの青。見出しはセリフ、説明はサンセリフ、分類はモノ。
+        </p>
+        <section class="sec">
+          <h2 class="h2" data-en="Mark and wordmark">マークとワードマーク</h2>
+          <div class="marks">
+            <div class="tile">
+              <svg class="m" aria-label="mark"><use href="#mark" /></svg>
+            </div>
+            <div class="tile dk">
+              <svg class="m" aria-label="mark"><use href="#mark" /></svg>
+            </div>
+            <div class="tile"><span class="wm">Last Blackhole</span></div>
+            <div class="tile dk"><span class="wm">Last Blackhole</span></div>
+          </div>
+        </section>
+        <section class="sec">
+          <h2 class="h2" data-en="Colour">色</h2>
+          <div class="sw">
+            <div>
+              <i style="background: #0b0b0a"></i><b>Void</b><span class="mono cap">#0B0B0A</span>
+            </div>
+            <div>
+              <i style="background: #f4f4ee"></i><b>Off-white</b
+              ><span class="mono cap">#F4F4EE</span>
+            </div>
+            <div>
+              <i style="background: #f6f5f0"></i><b>Paper</b><span class="mono cap">#F6F5F0</span>
+            </div>
+            <div>
+              <i style="background: #4a7bf2"></i><b>Accent</b><span class="mono cap">#4A7BF2</span>
+            </div>
+          </div>
+          <p
+            class="note"
+            style="margin-top: 16px"
+            data-en="Blue is used sparingly: for what is selected, what is new, and the light on the horizon."
+          >
+            青は 1 か所だけ。選んでいるもの、新しいもの、地平線の光に使います。
+          </p>
+        </section>
+        <section class="sec">
+          <h2 class="h2" data-en="Type">書体</h2>
+          <div class="type">
+            <div>
+              <span class="cap">Instrument Serif · 見出し</span
+              ><span style="font: 400 48px/1.1 var(--serif); letter-spacing: -0.03em"
+                >Direction takes shape.</span
+              >
+            </div>
+            <div>
+              <span class="cap">Instrument Sans · 本文</span
+              ><span style="font: 400 20px/1.6 var(--sans)"
+                ><span data-en="From teams that build fast to teams that choose right, fast."
+                  >速く作るチームより、速く正しく選ぶチームへ。</span
+                ></span
+              >
+            </div>
+            <div>
+              <span class="cap">DM Mono · 分類</span
+              ><span
+                style="
+                  font: 400 14px/1.6 var(--mono);
+                  letter-spacing: 0.1em;
+                  text-transform: uppercase;
+                "
+                >Decision room · Week 48 · RICE 480</span
+              >
+            </div>
+          </div>
+        </section>
+        <section class="sec">
+          <h2 class="h2" data-en="Backgrounds">背景</h2>
+          <div class="bgs">
+            <div>
+              <i style="background-image: url(bg/last-blackhole-particles-white.svg)"></i
+              ><span class="cap">Particles</span>
+            </div>
+            <div>
+              <i style="background-image: url(bg/last-blackhole-halftone-white.svg)"></i
+              ><span class="cap">Halftone</span>
+            </div>
+            <div>
+              <i style="background-image: url(bg/last-blackhole-grid-white.svg)"></i
+              ><span class="cap">Curved grid</span>
+            </div>
+            <div>
+              <i style="background-image: url(bg/last-blackhole-contours-white.svg)"></i
+              ><span class="cap">Contours</span>
+            </div>
+          </div>
+          <p
+            class="note"
+            style="margin-top: 16px"
+            data-en="White lines and dots, laid lightly on dark surfaces only."
+          >
+            白い線とドットで、暗い面にだけ薄く敷きます。
+          </p>
+        </section>
+      </div>
+    </main>
+    <footer class="footer">
+      <div class="wrap">
+        <div class="cols">
+          <div class="mark-col">
+            <svg aria-label="Last Blackhole"><use href="#mark" /></svg>
+          </div>
+          <div>
+            <h3><small>01</small>Product</h3>
+            <a href="index.html#how">Strategy &amp; OKR</a><a href="index.html#how">Decision room</a
+            ><a href="index.html">Living roadmap</a><a href="index.html#how">Software Factory</a
+            ><a href="index.html#atlas">Model atlas</a>
+          </div>
+          <div>
+            <h3><small>02</small>Method</h3>
+            <a href="index.html#factory">Demand Factory</a><a href="method.html">Field guide</a
+            ><a href="changelog.html">Changelog</a>
+          </div>
+          <div>
+            <h3><small>03</small>Company</h3>
+            <a href="about.html">About</a><a href="careers.html">Careers</a
+            ><a href="brand.html">Brand</a>
+          </div>
+          <div>
+            <h3><small>04</small>Follow</h3>
+            <span class="soon">X<i data-en="Soon">準備中</i></span
+            ><span class="soon">LinkedIn<i data-en="Soon">準備中</i></span
+            ><span class="soon">Note<i data-en="Soon">準備中</i></span>
+          </div>
+        </div>
+        <svg class="footer-wordmark" viewBox="0 -76 560 82" aria-hidden="true">
+          <text x="0" y="0" textLength="630" lengthAdjust="spacingAndGlyphs">Last Blackhole</text>
+        </svg>
+        <div class="legal">
+          <span>© 2026 Last Blackhole</span><span>Direction takes shape.</span>
+        </div>
+      </div>
+    </footer>
+    <script src="site.js"></script>
+  </body>
+</html>
