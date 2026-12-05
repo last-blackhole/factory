@@ -71,3 +71,22 @@ jobs:
           fi
           echo "Affected between ${base} and ${head}"
           bun nx affected -t typecheck test build --base="${base}" --head="${head}"
+
+  terraform:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: jdx/mise-action@v5
+        with:
+          install_args: terraform
+
+      - name: Format check
+        run: terraform fmt -check -recursive -diff infra
+
+      - name: Validate
+        # Needs no credentials: providers are downloaded, state is not read.
+        run: ./scripts/terraform-validate.sh
