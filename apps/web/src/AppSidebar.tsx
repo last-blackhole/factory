@@ -1,6 +1,7 @@
 import { Link, useLocation } from "@tanstack/react-router";
 import { BookText, Ellipsis, Globe, MessagesSquare, Network, Target } from "lucide-react";
 import { BlackholeMark } from "@/components/BlackholeMark.tsx";
+import { CallWellSymbol, CallWellWordmark } from "@/components/CallWellLogo.tsx";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -81,6 +82,28 @@ export function AppSidebar() {
         </SidebarGroup>
       </SidebarContent>
       <SidebarFooter>
+        <SidebarGroup className="p-0">
+          <SidebarGroupLabel>{t.connectedProducts}</SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  tooltip={t.connectedTo("CallWell")}
+                  aria-label={t.connectedTo("CallWell")}
+                  className="cursor-default hover:bg-transparent active:bg-transparent"
+                  render={<div role="status" />}
+                >
+                  <CallWellSymbol className="shrink-0" />
+                  <CallWellWordmark className="h-3.5! w-auto! shrink-0" />
+                  <span className="ml-auto flex items-center gap-1.5 text-xs text-muted-foreground">
+                    <span aria-hidden className="size-1.5 rounded-full bg-success" />
+                    {t.connected}
+                  </span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
         <SidebarMenu>
           <SidebarMenuItem>
             <DropdownMenu>
